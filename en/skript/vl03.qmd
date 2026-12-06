@@ -1,0 +1,12 @@
+---
+title: "Session 3 · NoSQL and time-series databases"
+subtitle: "Study script: all slides on one page for reading, searching and printing"
+format:
+  html:
+    toc: true
+    toc-depth: 2
+---
+
+[▶ Slides](../vorlesung/vl03.html) · [⬇ PDF](../vorlesung/downloads/vl03.pdf) · [⬇ PPTX](../vorlesung/downloads/vl03.pptx)
+
+{{< include ../vorlesung/_vl03-inhalt.qmd >}}

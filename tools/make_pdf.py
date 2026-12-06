@@ -9,7 +9,7 @@ port = srv.server_address[1]
 threading.Thread(target=srv.serve_forever, daemon=True).start()
 with sync_playwright() as p:
     b = p.chromium.launch()
-    for sub in ("vorlesung",):
+    for sub in ("vorlesung", "en/vorlesung"):
       for f in sorted(glob.glob(os.path.join(site, sub, "vl[0-9][0-9].html"))):
         name = os.path.basename(f)[:-5]
         pg = b.new_page(viewport={"width": 1280, "height": 720})

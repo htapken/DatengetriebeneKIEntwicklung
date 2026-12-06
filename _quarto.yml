@@ -13,12 +13,22 @@ project:
     - "skript/*.qmd"
     - "uebung/*.qmd"
     - "loesungen/*.qmd"
+    - "en/index.qmd"
+    - "en/plan.qmd"
+    - "en/downloads.qmd"
+    - "en/vorlesung/vl*.qmd"
+    - "en/skript/*.qmd"
+    - "en/uebung/*.qmd"
+    - "en/loesungen/*.qmd"
     - "!README.md"
   resources:
     - vorlesung/downloads/
     - uebung/downloads/
     - uebung/daten/
+    - en/vorlesung/downloads/
+    - en/uebung/downloads/
     - code/
+    - requirements.txt
 
 lang: de
 website:

@@ -1,0 +1,16 @@
+---
+title: "Applications, limits, law and conclusion"
+subtitle: "Session 11 · Module 11M2000 Data-Driven (AI) Development"
+author: "Prof. Dr. Heiko Tapken · Osnabrück University of Applied Sciences · Faculty of Engineering and Computer Science"
+format:
+  revealjs:
+    footer: 'Prof. Dr. Heiko Tapken · <a href="../skript/vl11.html">📖 Study script</a> · <a href="../index.html">Overview</a>'
+    include-in-header:
+      text: |
+        <style>
+        .reveal .slides section#title-slide::before { background-image: url("bilder/titel_vl11.png") !important; background-size: cover; background-position: center; }
+        .reveal .slides section.level1::before { background-image: url("bilder/titel_vl11.png") !important; background-size: cover; background-position: center; }
+        </style>
+---
+
+{{< include _vl11-inhalt.qmd >}}

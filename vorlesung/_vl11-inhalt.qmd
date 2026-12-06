@@ -606,7 +606,7 @@ Entscheidung und Werkzeug dokumentieren, Tests behalten
 ::::
 
 ::: {.callout-note appearance="simple" icon="false"}
-**Hinweis:** AGENTS.md ist ein offenes Format (Agentic AI Foundation); manche Werkzeuge lesen zusätzlich eigene Dateien. Die Datei gehört ins Repository und wird wie Code gepflegt.
+**Hinweis:** [AGENTS.md](../code/AGENTS.md){download="AGENTS.md"} ist ein offenes Format (Agentic AI Foundation); manche Werkzeuge lesen zusätzlich eigene Dateien. Die Datei gehört ins Repository und wird wie Code gepflegt.
 :::
 
 ## Beispiel: Funktion mit Tests als Leitplanke {.fs24 .codeslide}

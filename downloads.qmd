@@ -43,6 +43,7 @@ Alle Dateien lassen sich herunterladen. Python ab 3.10 (`pip install numpy panda
 - [erzeuge_daten.py](uebung/daten/erzeuge_daten.py){download="erzeuge_daten.py"}
 - [lager_merkmale.csv](uebung/daten/lager_merkmale.csv){download="lager_merkmale.csv"}
 - [lager_signal.csv](uebung/daten/lager_signal.csv){download="lager_signal.csv"}
+- [schema.sql](uebung/daten/schema.sql){download="schema.sql"}
 
 ## Quellcode
 

@@ -708,7 +708,7 @@ Sprachmodell mit Werkzeugaufruf (Tool Use); austauschbar, lokal oder als Dienst
 Anweisungen und Kontext
 :::
 ::: {.layer-b}
-Systemvorgabe, Schemabeschreibung, Beispiele, Projektregeln (zum Beispiel in einer AGENTS.md)
+Systemvorgabe, Schemabeschreibung, Beispiele, Projektregeln (zum Beispiel in einer [AGENTS.md](../code/AGENTS.md){download="AGENTS.md"})
 :::
 :::
 ::: {.layer}
@@ -754,7 +754,7 @@ Protokoll der Schritte, Kosten, Latenz; Auswertung der Verläufe (Trajektorien)
 | Name | Zweck | Stand |
 |---|---|---|
 | Model Context Protocol (MCP) | einheitliche Anbindung von Werkzeugen, Daten und Prompts an Modelle | Anthropic, Nov. 2024; seit Dez. 2025 bei der Agentic AI Foundation (Linux Foundation); Spezifikation 2026-07-28 |
-| AGENTS.md | Projektanweisungen für Coding-Agenten (Build, Tests, Konventionen) | OpenAI, Aug. 2025; ebenfalls bei der Agentic AI Foundation |
+| [AGENTS.md](../code/AGENTS.md){download="AGENTS.md"} | Projektanweisungen für Coding-Agenten (Build, Tests, Konventionen) | OpenAI, Aug. 2025; ebenfalls bei der Agentic AI Foundation |
 | Agent2Agent (A2A)† | Kommunikation zwischen Agenten verschiedener Anbieter | Google, 2025; Linux Foundation† |
 | goose | quelloffener lokaler Agent | Block; bei der Agentic AI Foundation |
 | OpenTelemetry GenAI | einheitliche Messgrößen und Spuren für Modellaufrufe | Konventionen in Entwicklung† |
@@ -832,7 +832,7 @@ def agent(aufgabe: str, modell: Modell, max_schritte: int = 8, freigabe: Callabl
 [⬇ agent.py](../code/python/agent.py){download="agent.py"} · [⬇ test_agent.py](../code/python/test_agent.py){download="test_agent.py"} · [⬇ Agent.java](../code/java/Agent.java){download="Agent.java"}
 
 ::: {.callout-note appearance="simple" icon="false"}
-**Hinweis:** Vollständige, getestete Dateien: Python 3.12+ und Java 21+ (Java 25 LTS). Ausführung im Terminal: python code/python/agent.py oder java -ea code/java/Agent.java
+**Hinweis:** Vollständige, getestete Dateien: Python 3.12+ und Java 21+ (Java 25 LTS). Ausführung im Terminal: python [code/python/agent.py](../code/python/agent.py){download="agent.py"} oder java -ea [code/java/Agent.java](../code/java/Agent.java){download="Agent.java"}
 :::
 
 ## Agenten für Datenaufgaben: Chancen und Grenzen {.fs28}

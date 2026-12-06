@@ -1,0 +1,56 @@
+---
+title: "Exercise 9: Forecasting and agents"
+subtitle: "Session 9 · Module 11M2000"
+---
+
+**Learning objectives:** Baselines; Rolling origin and MASE; Interval coverage; Exchangeable interface; Agent tool.
+
+**Data:** [antrieb_messung.csv](../../uebung/daten/antrieb_messung.csv) · [lager_merkmale.csv](../../uebung/daten/lager_merkmale.csv) · [lager_signal.csv](../../uebung/daten/lager_signal.csv) · [erzeuge_daten.py](../../uebung/daten/erzeuge_daten.py)
+
+## Task 1: Baselines
+
+Implement naive and seasonal-naive forecasts (period 24).
+
+::: {.callout-tip collapse="true"}
+## Hint
+Last value; value one period ago
+:::
+
+## Task 2: Rolling origin
+
+Evaluate both methods over several origins using the MASE (scaling: in-sample error of the seasonal-naive forecast).
+
+::: {.callout-tip collapse="true"}
+## Hint
+MASE < 1: better than the scale
+:::
+
+## Task 3: Interval
+
+Build an 80 % interval from empirical residuals and check the coverage.
+
+::: {.callout-tip collapse="true"}
+## Hint
+10 % and 90 % quantiles
+:::
+
+## Task 4: Interface
+
+Define an interface `Prognose` behind which a foundation model (e.g. Chronos-2) can later stand, and evaluate the baseline with it.
+
+::: {.callout-tip collapse="true"}
+## Hint
+`typing.Protocol`
+:::
+
+## Task 5: Agent tool
+
+Extend [code/python/agent.py](../../code/python/agent.py){download="agent.py"} (Java: [Agent.java](../../code/java/Agent.java){download="Agent.java"}) with a new, read-only tool. Does it need approval?
+
+::: {.callout-tip collapse="true"}
+## Hint
+Reading yes/no determines the approval
+:::
+
+
+[Worksheet as Word file](downloads/Exercise09_Worksheet.docx){download="Exercise09_Worksheet.docx"}

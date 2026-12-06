@@ -1,0 +1,56 @@
+---
+title: "Exercise 2: SQL for measurement data"
+subtitle: "Session 2 · Module 11M2000"
+---
+
+**Learning objectives:** Design a schema and import measurement data; Aggregation and window functions; Indexes and query plan; Understand SQL injection.
+
+**Data:** [antrieb_messung.csv](../../uebung/daten/antrieb_messung.csv) · [lager_merkmale.csv](../../uebung/daten/lager_merkmale.csv) · [lager_signal.csv](../../uebung/daten/lager_signal.csv) · [erzeuge_daten.py](../../uebung/daten/erzeuge_daten.py)
+
+## Task 1: Schema and import
+
+Design three tables (drive, sensor, measured value) with keys and foreign keys and import the CSV into SQLite. How do you avoid duplicate timestamps, and how do you store missing values?
+
+::: {.callout-tip collapse="true"}
+## Hint
+Primary key (sensor_id, zeit); `INSERT OR IGNORE`
+:::
+
+## Task 2: Aggregation
+
+Compute the count, mean, RMS and peak value of the vibration per second.
+
+::: {.callout-tip collapse="true"}
+## Hint
+`GROUP BY CAST(zeit AS INTEGER)`
+:::
+
+## Task 3: Window function
+
+Compute a moving average over 5 values directly in SQL.
+
+::: {.callout-tip collapse="true"}
+## Hint
+`AVG(...) OVER (ORDER BY zeit ROWS BETWEEN 4 PRECEDING AND CURRENT ROW)`
+:::
+
+## Task 4: Index and EXPLAIN
+
+Measure the same range query with and without an index and read the query plan. What is the speed-up factor?
+
+::: {.callout-tip collapse="true"}
+## Hint
+`EXPLAIN QUERY PLAN`
+:::
+
+## Task 5: Injection
+
+Show how the input `1 OR 1=1` returns all rows with string concatenation, and fix it with parameters.
+
+::: {.callout-tip collapse="true"}
+## Hint
+Placeholder `?`
+:::
+
+
+[Worksheet as Word file](downloads/Exercise02_Worksheet.docx){download="Exercise02_Worksheet.docx"}

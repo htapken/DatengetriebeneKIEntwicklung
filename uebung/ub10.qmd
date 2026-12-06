@@ -18,7 +18,7 @@ Trainiere eine logistische Regression auf standardisierten Merkmalen (gesund / S
 
 ## Aufgabe 2: Quantisierung
 
-Quantisiere die Gewichte symmetrisch auf int8 und vergleiche die Genauigkeit. Java: `Quantisierung.java`.
+Quantisiere die Gewichte symmetrisch auf int8 und vergleiche die Genauigkeit. Java: [Quantisierung.java](../code/java/Quantisierung.java){download="Quantisierung.java"}.
 
 ::: {.callout-tip collapse="true"}
 ## Hinweis

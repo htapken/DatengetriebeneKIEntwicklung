@@ -2,3 +2,4 @@
 project:
   render:
     - "!loesungen/*.qmd"
+    - "!en/loesungen/*.qmd"

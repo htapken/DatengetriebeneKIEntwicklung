@@ -1,0 +1,56 @@
+---
+title: "Exercise 5: Pipeline and storage formats"
+subtitle: "Session 5 · Module 11M2000"
+---
+
+**Learning objectives:** Parquet; Analytical query with DuckDB; Star schema with temporal validity; Merkle tree; Lake or warehouse.
+
+**Data:** [antrieb_messung.csv](../../uebung/daten/antrieb_messung.csv) · [lager_merkmale.csv](../../uebung/daten/lager_merkmale.csv) · [lager_signal.csv](../../uebung/daten/lager_signal.csv) · [erzeuge_daten.py](../../uebung/daten/erzeuge_daten.py)
+
+## Task 1: Parquet
+
+Write the measurement data as Parquet and compare the size with the CSV.
+
+::: {.callout-tip collapse="true"}
+## Hint
+`df.to_parquet`
+:::
+
+## Task 2: DuckDB
+
+Aggregate per 5 s block directly on the Parquet file with DuckDB SQL.
+
+::: {.callout-tip collapse="true"}
+## Hint
+`duckdb.sql("SELECT ... FROM 'file.parquet'")`
+:::
+
+## Task 3: Star schema
+
+Model a sensor dimension with temporal validity (SCD type 2, firmware change at 10 s) and join it to the fact table. Compute the RMS per firmware.
+
+::: {.callout-tip collapse="true"}
+## Hint
+Join over validity interval
+:::
+
+## Task 4: Merkle tree
+
+Build a Merkle tree over five events, create a proof for the third and verify it, also with tampered content.
+
+::: {.callout-tip collapse="true"}
+## Hint
+SHA-256; with an odd number duplicate the last hash
+:::
+
+## Task 5: Architecture
+
+Decide for the scenario: what belongs in the lake, what in the warehouse? Justify in two sentences.
+
+::: {.callout-tip collapse="true"}
+## Hint
+Raw data vs. curated key figures
+:::
+
+
+[Worksheet as Word file](downloads/Exercise05_Worksheet.docx){download="Exercise05_Worksheet.docx"}

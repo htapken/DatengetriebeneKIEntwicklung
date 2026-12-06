@@ -1,0 +1,56 @@
+---
+title: "Exercise 11: Working with AI support: checking, classifying"
+subtitle: "Session 11 · Module 11M2000"
+---
+
+**Learning objectives:** Check an AI suggestion; Write tests; Recompute a report; Transparency statement; AI Act classification.
+
+**Data:** [antrieb_messung.csv](../../uebung/daten/antrieb_messung.csv) · [lager_merkmale.csv](../../uebung/daten/lager_merkmale.csv) · [lager_signal.csv](../../uebung/daten/lager_signal.csv) · [erzeuge_daten.py](../../uebung/daten/erzeuge_daten.py)
+
+## Task 1: Check a suggestion
+
+An AI suggests a moving average (see the solution file). Find two errors and correct them.
+
+::: {.callout-tip collapse="true"}
+## Hint
+Edge cases: last window, n ≤ 0
+:::
+
+## Task 2: Tests
+
+Write tests that expose the faulty suggestion and secure the corrected version.
+
+::: {.callout-tip collapse="true"}
+## Hint
+Test first, then code
+:::
+
+## Task 3: Check a report
+
+A report claims RMS = 0.50 for four values. Recompute it.
+
+::: {.callout-tip collapse="true"}
+## Hint
+Never trust the summary
+:::
+
+## Task 4: Transparency
+
+Fill in a transparency statement (tool, purpose, checks, adoption, responsibility) for this exercise.
+
+::: {.callout-tip collapse="true"}
+## Hint
+Template from session 11
+:::
+
+## Task 5: AI Act
+
+Roughly assign three use cases to risk levels (chatbot, pre-screening of job applications, warehouse condition). Not legal advice.
+
+::: {.callout-tip collapse="true"}
+## Hint
+Art. 5, Art. 6/Annex III, Art. 50
+:::
+
+
+[Worksheet as Word file](downloads/Exercise11_Worksheet.docx){download="Exercise11_Worksheet.docx"}

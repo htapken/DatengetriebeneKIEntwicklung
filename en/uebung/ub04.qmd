@@ -1,0 +1,56 @@
+---
+title: "Exercise 4: Integration and data quality"
+subtitle: "Session 4 · Module 11M2000"
+---
+
+**Learning objectives:** Estimate the time offset; Decimate without aliasing; Fill gaps; Detect outliers; Quality rules as code.
+
+**Data:** [antrieb_messung.csv](../../uebung/daten/antrieb_messung.csv) · [lager_merkmale.csv](../../uebung/daten/lager_merkmale.csv) · [lager_signal.csv](../../uebung/daten/lager_signal.csv) · [erzeuge_daten.py](../../uebung/daten/erzeuge_daten.py)
+
+## Task 1: Time offset
+
+Two devices measure the same signal with an unknown offset. Estimate it by cross-correlation. Why is a periodic signal alone not unambiguous?
+
+::: {.callout-tip collapse="true"}
+## Hint
+`scipy.signal.correlate`
+:::
+
+## Task 2: Decimation
+
+Reduce 1 kHz to 100 Hz: naively and with a low-pass filter (`decimate`). Demonstrate the aliasing with a 430 Hz sine.
+
+::: {.callout-tip collapse="true"}
+## Hint
+Nyquist: new limit 50 Hz
+:::
+
+## Task 3: Fill gaps
+
+Fill the gap linearly and by holding (`ffill`). When is which method acceptable?
+
+::: {.callout-tip collapse="true"}
+## Hint
+Mind the gap length
+:::
+
+## Task 4: Hampel filter
+
+Detect the three spikes with [code/python/hampel.py](../../code/python/hampel.py){download="hampel.py"} (Java: [Hampel.java](../../code/java/Hampel.java){download="Hampel.java"}).
+
+::: {.callout-tip collapse="true"}
+## Hint
+Median and MAD instead of mean and standard deviation
+:::
+
+## Task 5: Rules
+
+Formulate five quality rules as code and check the file. Which rules fail as expected?
+
+::: {.callout-tip collapse="true"}
+## Hint
+Range, monotonicity and gap checks
+:::
+
+
+[Worksheet as Word file](downloads/Exercise04_Worksheet.docx){download="Exercise04_Worksheet.docx"}

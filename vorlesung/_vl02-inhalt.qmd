@@ -907,7 +907,7 @@ public class JdbcZeitreihe {
 
 | Schritt | Aufgabe | Ergebnis |
 |---|---|---|
-| 1 | ER-Skizze und DDL für den eigenen Datensatz entwerfen | schema.sql |
+| 1 | ER-Skizze und DDL für den eigenen Datensatz entwerfen | [schema.sql](../uebung/daten/schema.sql){download="schema.sql"} |
 | 2 | Messdaten importieren (COPY oder Python-Treiber) | Importskript, Zeilenzahlen |
 | 3 | Kennzahlen je Zustand und Betriebspunkt berechnen (Mittel, RMS, Std) | Abfragen mit Ausgabe |
 | 4 | Gleitenden Mittelwert und Ausreißer (über 3 Sigma) bestimmen | Fensterfunktion-Abfragen |

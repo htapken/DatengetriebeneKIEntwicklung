@@ -1,0 +1,47 @@
+---
+title: "Exercise 10: Edge: quantisation and drift"
+subtitle: "Session 10 · Module 11M2000"
+---
+
+**Learning objectives:** Small model; int8 quantisation; Size and latency; Drift with PSI.
+
+**Data:** [antrieb_messung.csv](../../uebung/daten/antrieb_messung.csv) · [lager_merkmale.csv](../../uebung/daten/lager_merkmale.csv) · [lager_signal.csv](../../uebung/daten/lager_signal.csv) · [erzeuge_daten.py](../../uebung/daten/erzeuge_daten.py)
+
+## Task 1: Small model
+
+Train a logistic regression on standardised features (healthy / defect).
+
+::: {.callout-tip collapse="true"}
+## Hint
+`LogisticRegression`
+:::
+
+## Task 2: Quantisation
+
+Quantise the weights symmetrically to int8 and compare the accuracy. Java: [Quantisierung.java](../../code/java/Quantisierung.java){download="Quantisierung.java"}.
+
+::: {.callout-tip collapse="true"}
+## Hint
+Scale = max|w| / 127
+:::
+
+## Task 3: Size and latency
+
+Compare memory requirement and latency per prediction.
+
+::: {.callout-tip collapse="true"}
+## Hint
+`time.perf_counter`
+:::
+
+## Task 4: PSI
+
+Implement the population stability index and show it for stable and shifted data. At which value do you raise an alarm?
+
+::: {.callout-tip collapse="true"}
+## Hint
+Common: < 0.1 stable, > 0.25 significant
+:::
+
+
+[Worksheet as Word file](downloads/Exercise10_Worksheet.docx){download="Exercise10_Worksheet.docx"}

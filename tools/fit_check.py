@@ -5,6 +5,7 @@ import sys, glob, os, re, json, threading, http.server, socketserver, functools
 from playwright.sync_api import sync_playwright
 
 site = sys.argv[1] if len(sys.argv) > 1 else "_site"
+SUB = os.environ.get("FIT_SUB", "vorlesung")
 fitfile = sys.argv[2] if len(sys.argv) > 2 and not sys.argv[2].startswith("--") else "fit.json"
 screens = sys.argv[sys.argv.index("--screens") + 1] if "--screens" in sys.argv else None
 STEPS = [26, 24, 22, 20, 18, 17, 16, 15, 14, 13, 12]
@@ -64,10 +65,10 @@ threading.Thread(target=srv.serve_forever, daemon=True).start()
 bad = 0
 with sync_playwright() as p:
     b = p.chromium.launch()
-    for f in sorted(glob.glob(os.path.join(site, "vorlesung", "vl[0-9][0-9].html"))):
+    for f in sorted(glob.glob(os.path.join(site, SUB, "vl[0-9][0-9].html"))):
         name = os.path.basename(f)[:-5]; lec = name[2:]
         pg = b.new_page(viewport={"width": 1280, "height": 720})
-        pg.goto(f"http://127.0.0.1:{port}/vorlesung/{name}.html", wait_until="networkidle")
+        pg.goto(f"http://127.0.0.1:{port}/{SUB}/{name}.html", wait_until="networkidle")
         pg.wait_for_timeout(1200)
         if GROW:
             for title, fs in pg.evaluate(JS_GROW, [[30, 28, 26, 24, 22, 20, 18, 17, 16, 15, 14, 13, 12], CAP["tbl"], CAP["codeslide"]]):

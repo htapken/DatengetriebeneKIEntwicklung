@@ -1,0 +1,12 @@
+---
+title: "Session 4 · Data integration, data quality and process models"
+subtitle: "Study script: all slides on one page for reading, searching and printing"
+format:
+  html:
+    toc: true
+    toc-depth: 2
+---
+
+[▶ Slides](../vorlesung/vl04.html) · [⬇ PDF](../vorlesung/downloads/vl04.pdf) · [⬇ PPTX](../vorlesung/downloads/vl04.pptx)
+
+{{< include ../vorlesung/_vl04-inhalt.qmd >}}

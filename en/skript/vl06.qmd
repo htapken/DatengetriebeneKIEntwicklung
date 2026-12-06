@@ -1,0 +1,12 @@
+---
+title: "Session 6 · Data analysis, learning methods and features"
+subtitle: "Study script: all slides on one page for reading, searching and printing"
+format:
+  html:
+    toc: true
+    toc-depth: 2
+---
+
+[▶ Slides](../vorlesung/vl06.html) · [⬇ PDF](../vorlesung/downloads/vl06.pdf) · [⬇ PPTX](../vorlesung/downloads/vl06.pptx)
+
+{{< include ../vorlesung/_vl06-inhalt.qmd >}}

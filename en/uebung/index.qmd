@@ -1,0 +1,15 @@
+---
+title: "Exercises"
+---
+
+- [Exercise 1: Data inspection and datasheet](ub01.qmd) · [Word](downloads/Exercise01_Worksheet.docx){download="Exercise01_Worksheet.docx"}
+- [Exercise 2: SQL for measurement data](ub02.qmd) · [Word](downloads/Exercise02_Worksheet.docx){download="Exercise02_Worksheet.docx"}
+- [Exercise 3: Storing time series](ub03.qmd) · [Word](downloads/Exercise03_Worksheet.docx){download="Exercise03_Worksheet.docx"}
+- [Exercise 4: Integration and data quality](ub04.qmd) · [Word](downloads/Exercise04_Worksheet.docx){download="Exercise04_Worksheet.docx"}
+- [Exercise 5: Pipeline and storage formats](ub05.qmd) · [Word](downloads/Exercise05_Worksheet.docx){download="Exercise05_Worksheet.docx"}
+- [Exercise 6: Features and spectrum](ub06.qmd) · [Word](downloads/Exercise06_Worksheet.docx){download="Exercise06_Worksheet.docx"}
+- [Exercise 7: Evaluating classification honestly](ub07.qmd) · [Word](downloads/Exercise07_Worksheet.docx){download="Exercise07_Worksheet.docx"}
+- [Exercise 8: Unsupervised learning and anomalies](ub08.qmd) · [Word](downloads/Exercise08_Worksheet.docx){download="Exercise08_Worksheet.docx"}
+- [Exercise 9: Forecasting and agents](ub09.qmd) · [Word](downloads/Exercise09_Worksheet.docx){download="Exercise09_Worksheet.docx"}
+- [Exercise 10: Edge: quantisation and drift](ub10.qmd) · [Word](downloads/Exercise10_Worksheet.docx){download="Exercise10_Worksheet.docx"}
+- [Exercise 11: Working with AI support: checking, classifying](ub11.qmd) · [Word](downloads/Exercise11_Worksheet.docx){download="Exercise11_Worksheet.docx"}

@@ -1,0 +1,12 @@
+---
+title: "Session 5 · Advanced data management: big data, data spaces, ledger"
+subtitle: "Study script: all slides on one page for reading, searching and printing"
+format:
+  html:
+    toc: true
+    toc-depth: 2
+---
+
+[▶ Slides](../vorlesung/vl05.html) · [⬇ PDF](../vorlesung/downloads/vl05.pdf) · [⬇ PPTX](../vorlesung/downloads/vl05.pptx)
+
+{{< include ../vorlesung/_vl05-inhalt.qmd >}}

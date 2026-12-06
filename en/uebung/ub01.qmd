@@ -1,0 +1,56 @@
+---
+title: "Exercise 1: Data inspection and datasheet"
+subtitle: "Session 1 · Module 11M2000"
+---
+
+**Learning objectives:** Check the Python environment; Inspect raw data; Measure data quality; Estimate data volumes; Datasheet.
+
+**Data:** [antrieb_messung.csv](../../uebung/daten/antrieb_messung.csv) · [lager_merkmale.csv](../../uebung/daten/lager_merkmale.csv) · [lager_signal.csv](../../uebung/daten/lager_signal.csv) · [erzeuge_daten.py](../../uebung/daten/erzeuge_daten.py)
+
+## Task 1: Check the environment
+
+Print the versions of Python, numpy and pandas. Which version would you pin in a [requirements.txt](../../requirements.txt){download="requirements.txt"}, and why?
+
+::: {.callout-tip collapse="true"}
+## Hint
+`sys.version`, `numpy.__version__`
+:::
+
+## Task 2: Inspect the file
+
+Read [antrieb_messung.csv](../../uebung/daten/antrieb_messung.csv){download="antrieb_messung.csv"}. Determine the number of rows, the duration, the channels and the sampling rate. Why is the median of the time differences better than the mean?
+
+::: {.callout-tip collapse="true"}
+## Hint
+`df['zeit_s'].diff().median()`
+:::
+
+## Task 3: Measure quality
+
+Use [code/python/qualitaet.py](../../code/python/qualitaet.py){download="qualitaet.py"} (Java: [Qualitaet.java](../../code/java/Qualitaet.java){download="Qualitaet.java"}). Determine missing values, duplicates, gaps and saturation per channel. Where in time do the errors lie?
+
+::: {.callout-tip collapse="true"}
+## Hint
+Saturation = value at the edge of the measuring range
+:::
+
+## Task 4: Data rate
+
+Write a function that computes the data volume per day from the number of channels, sampling rate and bytes per value. How much is it for 3 axes, 20 kHz, 2 bytes?
+
+::: {.callout-tip collapse="true"}
+## Hint
+86,400 seconds per day
+:::
+
+## Task 5: Datasheet
+
+Summarise source, measurement setup, signals, labels, quality and problem formulation in a datasheet (a dictionary or a Markdown table).
+
+::: {.callout-tip collapse="true"}
+## Hint
+See Datasheets for Datasets
+:::
+
+
+[Worksheet as Word file](downloads/Exercise01_Worksheet.docx){download="Exercise01_Worksheet.docx"}

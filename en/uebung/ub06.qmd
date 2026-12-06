@@ -1,0 +1,47 @@
+---
+title: "Exercise 6: Features and spectrum"
+subtitle: "Session 6 · Module 11M2000"
+---
+
+**Learning objectives:** Windowing and features; Spectrum; Envelope spectrum; PCA.
+
+**Data:** [antrieb_messung.csv](../../uebung/daten/antrieb_messung.csv) · [lager_merkmale.csv](../../uebung/daten/lager_merkmale.csv) · [lager_signal.csv](../../uebung/daten/lager_signal.csv) · [erzeuge_daten.py](../../uebung/daten/erzeuge_daten.py)
+
+## Task 1: Windowing
+
+Split [lager_signal.csv](../../uebung/daten/lager_signal.csv){download="lager_signal.csv"} into windows of 1,024 values with 50 % overlap. Compute RMS, crest factor and kurtosis per window.
+
+::: {.callout-tip collapse="true"}
+## Hint
+`sliding_window_view`; Java: [Merkmale.java](../../code/java/Merkmale.java){download="Merkmale.java"}
+:::
+
+## Task 2: Spectrum
+
+Compute the amplitude spectrum with a Hann window. Which frequencies dominate?
+
+::: {.callout-tip collapse="true"}
+## Hint
+`np.fft.rfft`, `np.hanning`
+:::
+
+## Task 3: Envelope
+
+The outer-ring defect only shows up at 87 Hz in the envelope spectrum. Demonstrate this with the Hilbert transform.
+
+::: {.callout-tip collapse="true"}
+## Hint
+Search in the band 20 to 300 Hz
+:::
+
+## Task 4: PCA
+
+Standardise [lager_merkmale.csv](../../uebung/daten/lager_merkmale.csv){download="lager_merkmale.csv"} and compute the PCA via SVD. How much variance do two components explain, and are the states separated?
+
+::: {.callout-tip collapse="true"}
+## Hint
+`np.linalg.svd`
+:::
+
+
+[Worksheet as Word file](downloads/Exercise06_Worksheet.docx){download="Exercise06_Worksheet.docx"}

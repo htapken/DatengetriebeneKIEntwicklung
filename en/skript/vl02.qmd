@@ -1,0 +1,12 @@
+---
+title: "Session 2 · Relational DBMS, SQL and CRUD operations"
+subtitle: "Study script: all slides on one page for reading, searching and printing"
+format:
+  html:
+    toc: true
+    toc-depth: 2
+---
+
+[▶ Slides](../vorlesung/vl02.html) · [⬇ PDF](../vorlesung/downloads/vl02.pdf) · [⬇ PPTX](../vorlesung/downloads/vl02.pptx)
+
+{{< include ../vorlesung/_vl02-inhalt.qmd >}}

@@ -10,7 +10,7 @@ format:
 
 ```{=html}
 <header class="hero"><div class="wrap">
-<div class="top"><a class="logo" href="https://www.hs-osnabrueck.de"><img src="assets/hs-logo.png" alt="Hochschule Osnabrück"></a></div>
+<div class="top"><a class="logo" href="https://www.hs-osnabrueck.de"><img src="assets/hs-logo.png" alt="Hochschule Osnabrück"></a><a class="btn" href="en/index.html">🇬🇧 English</a></div>
 <p class="eyebrow">Modul 11M2000 · Master Informatik · 5 ECTS</p>
 <h1>Datengetriebene (KI-)Entwicklung</h1>
 <p class="lead">Folien, Lernskripte, Quellcode und Übungen von Messdaten und Metadaten über Datenmanagement, Lernverfahren und Zeitreihen-Foundation-Models bis zu KI-Agenten, Edge-Deployment und KI-gestützter Programmierung – mit durchgängigem Szenario (AntriebsMonitor). Prof. Dr. Heiko Tapken, Hochschule Osnabrück.</p>

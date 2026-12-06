@@ -1,0 +1,122 @@
+---
+pagetitle: "Data-Driven (AI) Development · Osnabrück University of Applied Sciences"
+page-layout: custom
+lang: en
+format:
+  html:
+    theme: none
+    toc: false
+    css: ../assets/site.css
+---
+
+```{=html}
+<header class="hero"><div class="wrap">
+<div class="top"><a class="logo" href="https://www.hs-osnabrueck.de"><img src="../assets/hs-logo.png" alt="Osnabrück University of Applied Sciences"></a><a class="btn" href="../index.html">🇩🇪 Deutsch</a></div>
+<p class="eyebrow">Module 11M2000 · MSc Computer Science · 5 ECTS</p>
+<h1>Data-Driven (AI) Development</h1>
+<p class="lead">Slides, study scripts, source code and exercises from measurement data and metadata via data management, learning methods and time-series foundation models to AI agents, edge deployment and AI-assisted programming, with a continuous scenario (AntriebsMonitor, a drive monitoring system). Prof. Dr. Heiko Tapken, Osnabrück University of Applied Sciences.</p>
+<div class="badges"><span>🐍 Python and Java</span><span>⚙️ Drive and condition data</span><span>🤖 Agents and AI-assisted programming</span><span>📄 Slides · study script · PDF/PPTX</span></div>
+<p><a class="btn hero-btn" href="plan.html">📅 View schedule</a> <a class="btn hero-btn" href="downloads.html">⬇ All downloads</a></p>
+</div></header>
+<main class="wrap">
+<section class="grid">
+<article class="card">
+<div class="ch"><div class="ico">🧭</div><div><div class="kap">Session 1</div><h2>Introduction: AI, data and metadata</h2></div></div>
+<p>What must be known about measurement data before a learning method can sensibly be applied to it?</p>
+<div class="tags"><span>50 slides</span><span>Exercise: Data inspection and datasheet</span></div>
+<div class="links"><div class="lbl">Slides</div><div class="lnk"><a class="btn pri" href="vorlesung/vl01.html">▶ Open</a></div>
+<div class="lbl">Study script</div><div class="lnk"><a class="btn" href="skript/vl01.html">Read</a></div>
+<div class="lbl">Download</div><div class="lnk"><a class="btn" href="vorlesung/downloads/vl01.pdf">⬇ PDF</a><a class="btn" href="vorlesung/downloads/vl01.pptx">⬇ PPTX</a></div><div class="lbl">Exercise</div><div class="lnk"><a class="btn" href="uebung/ub01.html">Sheet 1</a></div></div>
+</article>
+<article class="card">
+<div class="ch"><div class="ico">🗄️</div><div><div class="kap">Session 2</div><h2>Relational DBMS, SQL and CRUD operations</h2></div></div>
+<p>How do I store and query measurement campaigns so that master data, measured values and state labels fit together consistently?</p>
+<div class="tags"><span>56 slides</span><span>Exercise: SQL for measurement data</span></div>
+<div class="links"><div class="lbl">Slides</div><div class="lnk"><a class="btn pri" href="vorlesung/vl02.html">▶ Open</a></div>
+<div class="lbl">Study script</div><div class="lnk"><a class="btn" href="skript/vl02.html">Read</a></div>
+<div class="lbl">Download</div><div class="lnk"><a class="btn" href="vorlesung/downloads/vl02.pdf">⬇ PDF</a><a class="btn" href="vorlesung/downloads/vl02.pptx">⬇ PPTX</a></div><div class="lbl">Exercise</div><div class="lnk"><a class="btn" href="uebung/ub02.html">Sheet 2</a></div></div>
+</article>
+<article class="card">
+<div class="ch"><div class="ico">⏱️</div><div><div class="kap">Session 3</div><h2>NoSQL and time-series databases</h2></div></div>
+<p>Which database system fits which access pattern, and how do you back the choice with measurements instead of gut feeling?</p>
+<div class="tags"><span>50 slides</span><span>Exercise: Storing time series</span></div>
+<div class="links"><div class="lbl">Slides</div><div class="lnk"><a class="btn pri" href="vorlesung/vl03.html">▶ Open</a></div>
+<div class="lbl">Study script</div><div class="lnk"><a class="btn" href="skript/vl03.html">Read</a></div>
+<div class="lbl">Download</div><div class="lnk"><a class="btn" href="vorlesung/downloads/vl03.pdf">⬇ PDF</a><a class="btn" href="vorlesung/downloads/vl03.pptx">⬇ PPTX</a></div><div class="lbl">Exercise</div><div class="lnk"><a class="btn" href="uebung/ub03.html">Sheet 3</a></div></div>
+</article>
+<article class="card">
+<div class="ch"><div class="ico">🔗</div><div><div class="kap">Session 4</div><h2>Data integration, data quality and process models</h2></div></div>
+<p>How do measurement data from different sources become a data base you can entrust a model to?</p>
+<div class="tags"><span>47 slides</span><span>Exercise: Integration and data quality</span></div>
+<div class="links"><div class="lbl">Slides</div><div class="lnk"><a class="btn pri" href="vorlesung/vl04.html">▶ Open</a></div>
+<div class="lbl">Study script</div><div class="lnk"><a class="btn" href="skript/vl04.html">Read</a></div>
+<div class="lbl">Download</div><div class="lnk"><a class="btn" href="vorlesung/downloads/vl04.pdf">⬇ PDF</a><a class="btn" href="vorlesung/downloads/vl04.pptx">⬇ PPTX</a></div><div class="lbl">Exercise</div><div class="lnk"><a class="btn" href="uebung/ub04.html">Sheet 4</a></div></div>
+</article>
+<article class="card">
+<div class="ch"><div class="ico">🏗️</div><div><div class="kap">Session 5</div><h2>Advanced data management: big data, data spaces, ledger</h2></div></div>
+<p>How does the data base scale from the test bench to the fleet, and how do you share data across company boundaries without losing control?</p>
+<div class="tags"><span>58 slides</span><span>Exercise: Pipeline and storage formats</span></div>
+<div class="links"><div class="lbl">Slides</div><div class="lnk"><a class="btn pri" href="vorlesung/vl05.html">▶ Open</a></div>
+<div class="lbl">Study script</div><div class="lnk"><a class="btn" href="skript/vl05.html">Read</a></div>
+<div class="lbl">Download</div><div class="lnk"><a class="btn" href="vorlesung/downloads/vl05.pdf">⬇ PDF</a><a class="btn" href="vorlesung/downloads/vl05.pptx">⬇ PPTX</a></div><div class="lbl">Exercise</div><div class="lnk"><a class="btn" href="uebung/ub05.html">Sheet 5</a></div></div>
+</article>
+<article class="card">
+<div class="ch"><div class="ico">📊</div><div><div class="kap">Session 6</div><h2>Data analysis, learning methods and features</h2></div></div>
+<p>Which questions may one ask of data, how long may one search, and which numbers from the signal carry the statement?</p>
+<div class="tags"><span>51 slides</span><span>Exercise: Features and spectrum</span></div>
+<div class="links"><div class="lbl">Slides</div><div class="lnk"><a class="btn pri" href="vorlesung/vl06.html">▶ Open</a></div>
+<div class="lbl">Study script</div><div class="lnk"><a class="btn" href="skript/vl06.html">Read</a></div>
+<div class="lbl">Download</div><div class="lnk"><a class="btn" href="vorlesung/downloads/vl06.pdf">⬇ PDF</a><a class="btn" href="vorlesung/downloads/vl06.pptx">⬇ PPTX</a></div><div class="lbl">Exercise</div><div class="lnk"><a class="btn" href="uebung/ub06.html">Sheet 6</a></div></div>
+</article>
+<article class="card">
+<div class="ch"><div class="ico">🎯</div><div><div class="kap">Session 7</div><h2>Classification and evaluation</h2></div></div>
+<p>How reliable is a classifier with 99 % accuracy, and which errors can operations afford?</p>
+<div class="tags"><span>50 slides</span><span>Exercise: Evaluating classification honestly</span></div>
+<div class="links"><div class="lbl">Slides</div><div class="lnk"><a class="btn pri" href="vorlesung/vl07.html">▶ Open</a></div>
+<div class="lbl">Study script</div><div class="lnk"><a class="btn" href="skript/vl07.html">Read</a></div>
+<div class="lbl">Download</div><div class="lnk"><a class="btn" href="vorlesung/downloads/vl07.pdf">⬇ PDF</a><a class="btn" href="vorlesung/downloads/vl07.pptx">⬇ PPTX</a></div><div class="lbl">Exercise</div><div class="lnk"><a class="btn" href="uebung/ub07.html">Sheet 7</a></div></div>
+</article>
+<article class="card">
+<div class="ch"><div class="ico">🔍</div><div><div class="kap">Session 8</div><h2>Clustering, anomaly detection and association analysis</h2></div></div>
+<p>What can be learned from data without labels, and how do you know that what was found is more than a computational artefact?</p>
+<div class="tags"><span>46 slides</span><span>Exercise: Unsupervised learning and anomalies</span></div>
+<div class="links"><div class="lbl">Slides</div><div class="lnk"><a class="btn pri" href="vorlesung/vl08.html">▶ Open</a></div>
+<div class="lbl">Study script</div><div class="lnk"><a class="btn" href="skript/vl08.html">Read</a></div>
+<div class="lbl">Download</div><div class="lnk"><a class="btn" href="vorlesung/downloads/vl08.pdf">⬇ PDF</a><a class="btn" href="vorlesung/downloads/vl08.pptx">⬇ PPTX</a></div><div class="lbl">Exercise</div><div class="lnk"><a class="btn" href="uebung/ub08.html">Sheet 8</a></div></div>
+</article>
+<article class="card">
+<div class="ch"><div class="ico">🤖</div><div><div class="kap">Session 9</div><h2>Selected algorithms: time-series foundation models</h2></div></div>
+<p>When does a pretrained time-series model without training of its own beat a carefully built local model, and how do you prove that fairly?</p>
+<div class="tags"><span>59 slides</span><span>Exercise: Forecasting and agents</span></div>
+<div class="links"><div class="lbl">Slides</div><div class="lnk"><a class="btn pri" href="vorlesung/vl09.html">▶ Open</a></div>
+<div class="lbl">Study script</div><div class="lnk"><a class="btn" href="skript/vl09.html">Read</a></div>
+<div class="lbl">Download</div><div class="lnk"><a class="btn" href="vorlesung/downloads/vl09.pdf">⬇ PDF</a><a class="btn" href="vorlesung/downloads/vl09.pptx">⬇ PPTX</a></div><div class="lbl">Exercise</div><div class="lnk"><a class="btn" href="uebung/ub09.html">Sheet 9</a></div></div>
+</article>
+<article class="card">
+<div class="ch"><div class="ico">📟</div><div><div class="kap">Session 10</div><h2>Deployment of AI models on edge hardware</h2></div></div>
+<p>Does the best model from the lab fit into 256 KB of memory and 50 ms latency, and what do you lose on the way?</p>
+<div class="tags"><span>53 slides</span><span>Exercise: Edge: quantisation and drift</span></div>
+<div class="links"><div class="lbl">Slides</div><div class="lnk"><a class="btn pri" href="vorlesung/vl10.html">▶ Open</a></div>
+<div class="lbl">Study script</div><div class="lnk"><a class="btn" href="skript/vl10.html">Read</a></div>
+<div class="lbl">Download</div><div class="lnk"><a class="btn" href="vorlesung/downloads/vl10.pdf">⬇ PDF</a><a class="btn" href="vorlesung/downloads/vl10.pptx">⬇ PPTX</a></div><div class="lbl">Exercise</div><div class="lnk"><a class="btn" href="uebung/ub10.html">Sheet 10</a></div></div>
+</article>
+<article class="card">
+<div class="ch"><div class="ico">🏁</div><div><div class="kap">Session 11</div><h2>Applications, limits, law and conclusion</h2></div></div>
+<p>What may, can and should a data-driven system achieve in a safety-relevant technical product?</p>
+<div class="tags"><span>58 slides</span><span>Exercise: Working with AI support: checking, classifying</span></div>
+<div class="links"><div class="lbl">Slides</div><div class="lnk"><a class="btn pri" href="vorlesung/vl11.html">▶ Open</a></div>
+<div class="lbl">Study script</div><div class="lnk"><a class="btn" href="skript/vl11.html">Read</a></div>
+<div class="lbl">Download</div><div class="lnk"><a class="btn" href="vorlesung/downloads/vl11.pdf">⬇ PDF</a><a class="btn" href="vorlesung/downloads/vl11.pptx">⬇ PPTX</a></div><div class="lbl">Exercise</div><div class="lnk"><a class="btn" href="uebung/ub11.html">Sheet 11</a></div></div>
+</article>
+</section>
+<section class="uebs"><h3>Exercise sheets</h3><p class="uhint">Issued in session <em>x</em>, worked on in the supervised small group, due in session <em>x</em>+1. Data: <a href="../uebung/daten/antrieb_messung.csv">antrieb_messung.csv</a>, <a href="../uebung/daten/lager_merkmale.csv">lager_merkmale.csv</a>, <a href="../uebung/daten/lager_signal.csv">lager_signal.csv</a> (generated with <a href="../uebung/daten/erzeuge_daten.py">erzeuge_daten.py</a>). The sheets are in English; the data files use German column names.</p>
+<table><thead><tr><th>Sheet</th><th>Topic</th><th>Issue → due</th><th></th></tr></thead><tbody><tr><td><strong>Sheet 1</strong></td><td>Data inspection and datasheet</td><td>Session 1 → 2</td><td><a class="btn pri" href="uebung/ub01.html">Tasks</a><a class="btn" href="uebung/downloads/Exercise01_Worksheet.docx">⬇ DOCX</a></td></tr><tr><td><strong>Sheet 2</strong></td><td>SQL for measurement data</td><td>Session 2 → 3</td><td><a class="btn pri" href="uebung/ub02.html">Tasks</a><a class="btn" href="uebung/downloads/Exercise02_Worksheet.docx">⬇ DOCX</a></td></tr><tr><td><strong>Sheet 3</strong></td><td>Storing time series</td><td>Session 3 → 4</td><td><a class="btn pri" href="uebung/ub03.html">Tasks</a><a class="btn" href="uebung/downloads/Exercise03_Worksheet.docx">⬇ DOCX</a></td></tr><tr><td><strong>Sheet 4</strong></td><td>Integration and data quality</td><td>Session 4 → 5</td><td><a class="btn pri" href="uebung/ub04.html">Tasks</a><a class="btn" href="uebung/downloads/Exercise04_Worksheet.docx">⬇ DOCX</a></td></tr><tr><td><strong>Sheet 5</strong></td><td>Pipeline and storage formats</td><td>Session 5 → 6</td><td><a class="btn pri" href="uebung/ub05.html">Tasks</a><a class="btn" href="uebung/downloads/Exercise05_Worksheet.docx">⬇ DOCX</a></td></tr><tr><td><strong>Sheet 6</strong></td><td>Features and spectrum</td><td>Session 6 → 7</td><td><a class="btn pri" href="uebung/ub06.html">Tasks</a><a class="btn" href="uebung/downloads/Exercise06_Worksheet.docx">⬇ DOCX</a></td></tr><tr><td><strong>Sheet 7</strong></td><td>Evaluating classification honestly</td><td>Session 7 → 8</td><td><a class="btn pri" href="uebung/ub07.html">Tasks</a><a class="btn" href="uebung/downloads/Exercise07_Worksheet.docx">⬇ DOCX</a></td></tr><tr><td><strong>Sheet 8</strong></td><td>Unsupervised learning and anomalies</td><td>Session 8 → 9</td><td><a class="btn pri" href="uebung/ub08.html">Tasks</a><a class="btn" href="uebung/downloads/Exercise08_Worksheet.docx">⬇ DOCX</a></td></tr><tr><td><strong>Sheet 9</strong></td><td>Forecasting and agents</td><td>Session 9 → 10</td><td><a class="btn pri" href="uebung/ub09.html">Tasks</a><a class="btn" href="uebung/downloads/Exercise09_Worksheet.docx">⬇ DOCX</a></td></tr><tr><td><strong>Sheet 10</strong></td><td>Edge: quantisation and drift</td><td>Session 10 → 11</td><td><a class="btn pri" href="uebung/ub10.html">Tasks</a><a class="btn" href="uebung/downloads/Exercise10_Worksheet.docx">⬇ DOCX</a></td></tr><tr><td><strong>Sheet 11</strong></td><td>Working with AI support: checking, classifying</td><td>Session 11 → conclusion</td><td><a class="btn pri" href="uebung/ub11.html">Tasks</a><a class="btn" href="uebung/downloads/Exercise11_Worksheet.docx">⬇ DOCX</a></td></tr></tbody></table></section>
+<section class="howto"><h3>How to work with the slides</h3>
+<div class="how"><div><strong>Navigate</strong><p><kbd>→</kbd> <kbd>Space</kbd> next · <kbd>F</kbd> full screen · <kbd>O</kbd> overview · <kbd>M</kbd> menu</p></div>
+<div><strong>📄 Study script</strong><p>All slides as one long page for reading, searching (<kbd>Ctrl</kbd>+<kbd>F</kbd>) and printing. It additionally contains deep-dive slides on agents and AI-assisted programming.</p></div>
+<div><strong>💻 Code</strong><p>Examples are provided in Python and Java and linked in the slides as downloads (see <a href="downloads.html">Downloads</a>). Downloadable code keeps its German identifiers and comments.</p></div></div></section>
+<section class="feedback"><div><h3>✏️ Found a mistake? An idea?</h3><p>Comments on slides and exercises appear as an issue in the lecture's GitHub repository. You need a free GitHub account; please do not enter personal data.</p></div>
+<div><a class="btn pri" href="https://github.com/htapken/DatengetriebeneKIEntwicklung/issues/new">✏️ Give feedback</a></div></section>
+</main>
+<footer class="foot"><div class="wrap">© 2026 Prof. Dr. Heiko Tapken, Osnabrück University of Applied Sciences · Licence: <a href="https://creativecommons.org/licenses/by/4.0/deed.en">CC BY 4.0</a> · <a href="https://github.com/htapken/DatengetriebeneKIEntwicklung">Source code on GitHub</a></div></footer>
+```

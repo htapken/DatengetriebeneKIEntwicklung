@@ -1,0 +1,47 @@
+---
+title: "Exercise 8: Unsupervised learning and anomalies"
+subtitle: "Session 8 · Module 11M2000"
+---
+
+**Learning objectives:** KMeans; DBSCAN; Isolation forest; CUSUM.
+
+**Data:** [antrieb_messung.csv](../../uebung/daten/antrieb_messung.csv) · [lager_merkmale.csv](../../uebung/daten/lager_merkmale.csv) · [lager_signal.csv](../../uebung/daten/lager_signal.csv) · [erzeuge_daten.py](../../uebung/daten/erzeuge_daten.py)
+
+## Task 1: KMeans
+
+Cluster the standardised features with k = 3 and compare with the states (adjusted Rand index).
+
+::: {.callout-tip collapse="true"}
+## Hint
+`adjusted_rand_score`
+:::
+
+## Task 2: DBSCAN
+
+Choose eps from the distance to the 5th neighbour (90th percentile). How many clusters and noise points arise?
+
+::: {.callout-tip collapse="true"}
+## Hint
+`NearestNeighbors`
+:::
+
+## Task 3: Isolation forest
+
+Train only on healthy windows and evaluate with the AUC against all windows.
+
+::: {.callout-tip collapse="true"}
+## Hint
+`-score_samples`
+:::
+
+## Task 4: CUSUM
+
+Detect a mean shift at index 200 with a CUSUM detector (k = 0.75; h = 8).
+
+::: {.callout-tip collapse="true"}
+## Hint
+Sum of positive deviations, never below 0
+:::
+
+
+[Worksheet as Word file](downloads/Exercise08_Worksheet.docx){download="Exercise08_Worksheet.docx"}

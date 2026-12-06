@@ -575,7 +575,7 @@ Merkmale, Modelle, Dashboards
 ## Reproduzierbarkeit: Code, Umgebung, Daten {.fs28}
 
 - **Code:** Versionskontrolle (Git), Commit zu jedem Ergebnis
-- **Umgebung:** requirements.txt oder Containerbeschreibung, feste Versionen
+- **Umgebung:** [requirements.txt](../requirements.txt){download="requirements.txt"} oder Containerbeschreibung, feste Versionen
 - **Zufall:** Startwerte setzen und dokumentieren
 - **Daten:** unveränderliche Rohdaten, Prüfsummen, Datenversionierung (z. B. DVC†) oder Tabellen-Time-Travel
 - **Protokoll:** Parameter und Metriken je Lauf speichern
@@ -659,7 +659,7 @@ print(df["t"].diff().describe())   # Abtastintervall, Lücken
 ::::
 
 ::: {.callout-note appearance="simple" icon="false"}
-**Hinweis:** Die Umgebung wird im Repository dokumentiert (requirements.txt), damit Ergebnisse reproduzierbar sind.
+**Hinweis:** Die Umgebung wird im Repository dokumentiert ([requirements.txt](../requirements.txt){download="requirements.txt"}), damit Ergebnisse reproduzierbar sind.
 :::
 
 ## Aliasing im Experiment (numpy) {.fs24 .codeslide}

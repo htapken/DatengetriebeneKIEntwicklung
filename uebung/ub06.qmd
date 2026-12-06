@@ -9,11 +9,11 @@ subtitle: "Termin 6 · Modul 11M2000"
 
 ## Aufgabe 1: Fensterung
 
-Zerlege `lager_signal.csv` in Fenster von 1 024 Werten mit 50 % Überlappung. Berechne RMS, Crest-Faktor und Kurtosis je Fenster.
+Zerlege [lager_signal.csv](../uebung/daten/lager_signal.csv){download="lager_signal.csv"} in Fenster von 1 024 Werten mit 50 % Überlappung. Berechne RMS, Crest-Faktor und Kurtosis je Fenster.
 
 ::: {.callout-tip collapse="true"}
 ## Hinweis
-`sliding_window_view`; Java: `Merkmale.java`
+`sliding_window_view`; Java: [Merkmale.java](../code/java/Merkmale.java){download="Merkmale.java"}
 :::
 
 ## Aufgabe 2: Spektrum
@@ -36,7 +36,7 @@ Suche im Band 20 bis 300 Hz
 
 ## Aufgabe 4: PCA
 
-Standardisiere `lager_merkmale.csv`, berechne die PCA per SVD. Wie viel Varianz erklären zwei Komponenten, und liegen die Zustände getrennt?
+Standardisiere [lager_merkmale.csv](../uebung/daten/lager_merkmale.csv){download="lager_merkmale.csv"}, berechne die PCA per SVD. Wie viel Varianz erklären zwei Komponenten, und liegen die Zustände getrennt?
 
 ::: {.callout-tip collapse="true"}
 ## Hinweis

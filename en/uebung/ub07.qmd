@@ -1,0 +1,47 @@
+---
+title: "Exercise 7: Evaluating classification honestly"
+subtitle: "Session 7 · Module 11M2000"
+---
+
+**Learning objectives:** Baseline; Random and group split; Confusion matrix; Threshold by cost.
+
+**Data:** [antrieb_messung.csv](../../uebung/daten/antrieb_messung.csv) · [lager_merkmale.csv](../../uebung/daten/lager_merkmale.csv) · [lager_signal.csv](../../uebung/daten/lager_signal.csv) · [erzeuge_daten.py](../../uebung/daten/erzeuge_daten.py)
+
+## Task 1: Baseline
+
+How good is the majority class? Anything below is worthless.
+
+::: {.callout-tip collapse="true"}
+## Hint
+`value_counts(normalize=True)`
+:::
+
+## Task 2: Splits
+
+Train a random forest using only crest factor and kurtosis, once with a random split and once with a split by measurement series. Check that no series appears in both parts. Why is the group split the honest variant?
+
+::: {.callout-tip collapse="true"}
+## Hint
+`GroupShuffleSplit`; Java: [gruppen_split.py](../../code/python/gruppen_split.py){download="gruppen_split.py"} as a template
+:::
+
+## Task 3: Confusion matrix
+
+Print the confusion matrix for the group split and read off the error types.
+
+::: {.callout-tip collapse="true"}
+## Hint
+`confusion_matrix`
+:::
+
+## Task 4: Cost
+
+A false alarm costs 1, a missed defect 20. Determine the cost-optimal threshold for the defect probability.
+
+::: {.callout-tip collapse="true"}
+## Hint
+Sweep thresholds from 0.05 to 0.95
+:::
+
+
+[Worksheet as Word file](downloads/Exercise07_Worksheet.docx){download="Exercise07_Worksheet.docx"}

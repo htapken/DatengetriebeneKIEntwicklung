@@ -1,0 +1,69 @@
+---
+title: "Downloads"
+lang: en
+format:
+  html:
+    include-before-body: ../assets/header-root-en.html
+---
+
+All files can be downloaded. Python 3.10 or later (`pip install numpy pandas scipy scikit-learn duckdb pyarrow pytest`), Java 21 or later: `java -ea File.java`; for umlauts in the output use `java -Dstdout.encoding=UTF-8 -ea File.java`. The code keeps its German identifiers and comments.
+
+## Slides
+
+| Session | PDF | PowerPoint |
+|---|---|---|
+| 1 | [vl01.pdf](vorlesung/downloads/vl01.pdf){download="vl01.pdf"} | [vl01.pptx](vorlesung/downloads/vl01.pptx){download="vl01.pptx"} |
+| 2 | [vl02.pdf](vorlesung/downloads/vl02.pdf){download="vl02.pdf"} | [vl02.pptx](vorlesung/downloads/vl02.pptx){download="vl02.pptx"} |
+| 3 | [vl03.pdf](vorlesung/downloads/vl03.pdf){download="vl03.pdf"} | [vl03.pptx](vorlesung/downloads/vl03.pptx){download="vl03.pptx"} |
+| 4 | [vl04.pdf](vorlesung/downloads/vl04.pdf){download="vl04.pdf"} | [vl04.pptx](vorlesung/downloads/vl04.pptx){download="vl04.pptx"} |
+| 5 | [vl05.pdf](vorlesung/downloads/vl05.pdf){download="vl05.pdf"} | [vl05.pptx](vorlesung/downloads/vl05.pptx){download="vl05.pptx"} |
+| 6 | [vl06.pdf](vorlesung/downloads/vl06.pdf){download="vl06.pdf"} | [vl06.pptx](vorlesung/downloads/vl06.pptx){download="vl06.pptx"} |
+| 7 | [vl07.pdf](vorlesung/downloads/vl07.pdf){download="vl07.pdf"} | [vl07.pptx](vorlesung/downloads/vl07.pptx){download="vl07.pptx"} |
+| 8 | [vl08.pdf](vorlesung/downloads/vl08.pdf){download="vl08.pdf"} | [vl08.pptx](vorlesung/downloads/vl08.pptx){download="vl08.pptx"} |
+| 9 | [vl09.pdf](vorlesung/downloads/vl09.pdf){download="vl09.pdf"} | [vl09.pptx](vorlesung/downloads/vl09.pptx){download="vl09.pptx"} |
+| 10 | [vl10.pdf](vorlesung/downloads/vl10.pdf){download="vl10.pdf"} | [vl10.pptx](vorlesung/downloads/vl10.pptx){download="vl10.pptx"} |
+| 11 | [vl11.pdf](vorlesung/downloads/vl11.pdf){download="vl11.pdf"} | [vl11.pptx](vorlesung/downloads/vl11.pptx){download="vl11.pptx"} |
+
+## Exercise sheets and data
+
+| Sheet | Worksheet |
+|---|---|
+| 1 | [Exercise01_Worksheet.docx](uebung/downloads/Exercise01_Worksheet.docx){download="Exercise01_Worksheet.docx"} |
+| 2 | [Exercise02_Worksheet.docx](uebung/downloads/Exercise02_Worksheet.docx){download="Exercise02_Worksheet.docx"} |
+| 3 | [Exercise03_Worksheet.docx](uebung/downloads/Exercise03_Worksheet.docx){download="Exercise03_Worksheet.docx"} |
+| 4 | [Exercise04_Worksheet.docx](uebung/downloads/Exercise04_Worksheet.docx){download="Exercise04_Worksheet.docx"} |
+| 5 | [Exercise05_Worksheet.docx](uebung/downloads/Exercise05_Worksheet.docx){download="Exercise05_Worksheet.docx"} |
+| 6 | [Exercise06_Worksheet.docx](uebung/downloads/Exercise06_Worksheet.docx){download="Exercise06_Worksheet.docx"} |
+| 7 | [Exercise07_Worksheet.docx](uebung/downloads/Exercise07_Worksheet.docx){download="Exercise07_Worksheet.docx"} |
+| 8 | [Exercise08_Worksheet.docx](uebung/downloads/Exercise08_Worksheet.docx){download="Exercise08_Worksheet.docx"} |
+| 9 | [Exercise09_Worksheet.docx](uebung/downloads/Exercise09_Worksheet.docx){download="Exercise09_Worksheet.docx"} |
+| 10 | [Exercise10_Worksheet.docx](uebung/downloads/Exercise10_Worksheet.docx){download="Exercise10_Worksheet.docx"} |
+| 11 | [Exercise11_Worksheet.docx](uebung/downloads/Exercise11_Worksheet.docx){download="Exercise11_Worksheet.docx"} |
+
+- [antrieb_messung.csv](../uebung/daten/antrieb_messung.csv){download="antrieb_messung.csv"}
+- [erzeuge_daten.py](../uebung/daten/erzeuge_daten.py){download="erzeuge_daten.py"}
+- [lager_merkmale.csv](../uebung/daten/lager_merkmale.csv){download="lager_merkmale.csv"}
+- [lager_signal.csv](../uebung/daten/lager_signal.csv){download="lager_signal.csv"}
+- [schema.sql](../uebung/daten/schema.sql){download="schema.sql"}
+
+## Source code
+
+| File | Language | Used in |
+|---|---|---|
+| [code/java/Agent.java](../code/java/Agent.java){download="Agent.java"} | Java | Session 9 |
+| [code/java/Hampel.java](../code/java/Hampel.java){download="Hampel.java"} | Java | Session 4 |
+| [code/java/JdbcZeitreihe.java](../code/java/JdbcZeitreihe.java){download="JdbcZeitreihe.java"} | Java | Session 2 |
+| [code/java/Luecken.java](../code/java/Luecken.java){download="Luecken.java"} | Java | Session 11 |
+| [code/java/Merkmale.java](../code/java/Merkmale.java){download="Merkmale.java"} | Java | Session 6 |
+| [code/java/Qualitaet.java](../code/java/Qualitaet.java){download="Qualitaet.java"} | Java | Session 1 |
+| [code/java/Quantisierung.java](../code/java/Quantisierung.java){download="Quantisierung.java"} | Java | Session 10 |
+| [code/python/agent.py](../code/python/agent.py){download="agent.py"} | Python | Session 9 |
+| [code/python/gruppen_split.py](../code/python/gruppen_split.py){download="gruppen_split.py"} | Python | Session 7 |
+| [code/python/hampel.py](../code/python/hampel.py){download="hampel.py"} | Python | Session 4 |
+| [code/python/luecken.py](../code/python/luecken.py){download="luecken.py"} | Python | Session 11 |
+| [code/python/merkmale.py](../code/python/merkmale.py){download="merkmale.py"} | Python | Session 6 |
+| [code/python/qualitaet.py](../code/python/qualitaet.py){download="qualitaet.py"} | Python | Session 1 |
+| [code/python/quantisierung.py](../code/python/quantisierung.py){download="quantisierung.py"} | Python | Session 10 |
+| [code/python/test_agent.py](../code/python/test_agent.py){download="test_agent.py"} | Python | Session 9 |
+| [code/python/test_hampel.py](../code/python/test_hampel.py){download="test_hampel.py"} | Python | Session 4 |
+| [code/python/test_luecken.py](../code/python/test_luecken.py){download="test_luecken.py"} | Python | Session 11 |

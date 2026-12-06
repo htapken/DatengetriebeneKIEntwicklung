@@ -45,7 +45,7 @@ Definiere eine Schnittstelle `Prognose`, hinter der später ein Foundation Model
 
 ## Aufgabe 5: Agentenwerkzeug
 
-Erweitere `code/python/agent.py` (Java: `Agent.java`) um ein neues, nur lesendes Werkzeug. Muss es freigegeben werden?
+Erweitere [code/python/agent.py](../code/python/agent.py){download="agent.py"} (Java: [Agent.java](../code/java/Agent.java){download="Agent.java"}) um ein neues, nur lesendes Werkzeug. Muss es freigegeben werden?
 
 ::: {.callout-tip collapse="true"}
 ## Hinweis

@@ -37,3 +37,7 @@ Voraussetzungen: `git`, `unzip`, `tar`; optional `gh` (prüft die Sichtbarkeit d
 ## Lizenz
 
 CC BY 4.0 (siehe LICENSE), © 2026 Prof. Dr. Heiko Tapken.
+
+## English version
+
+The English materials live under `en/` (slides, study script, exercises, schedule, downloads; switch via the "English"/"Deutsch" button on the landing pages). They are generated from the German sources with `CONV_LANG=en` (dictionary translation in `tr/en.json`), see the generator scripts. Downloadable code keeps German identifiers and comments; the English model solutions (`en/loesungen/`) are, like the German ones, only part of the private repository.

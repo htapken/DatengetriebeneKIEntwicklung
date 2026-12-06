@@ -1,0 +1,56 @@
+---
+title: "Exercise 3: Storing time series"
+subtitle: "Session 3 · Module 11M2000"
+---
+
+**Learning objectives:** Time buckets; Compression of timestamps; Cardinality; Storage requirement with downsampling; Document model.
+
+**Data:** [antrieb_messung.csv](../../uebung/daten/antrieb_messung.csv) · [lager_merkmale.csv](../../uebung/daten/lager_merkmale.csv) · [lager_signal.csv](../../uebung/daten/lager_signal.csv) · [erzeuge_daten.py](../../uebung/daten/erzeuge_daten.py)
+
+## Task 1: Buckets
+
+Aggregate the vibration into one-second buckets (mean, maximum, count) and additionally compute the RMS per 500 ms.
+
+::: {.callout-tip collapse="true"}
+## Hint
+`resample('1s').agg(...)`
+:::
+
+## Task 2: Delta-of-delta
+
+Convert timestamps to nanoseconds and compare the compressed size of raw values, deltas and delta-of-delta. What share of the delta-of-delta values is 0?
+
+::: {.callout-tip collapse="true"}
+## Hint
+`np.diff` twice; `zlib.compress`
+:::
+
+## Task 3: Cardinality
+
+2,000 devices, 8 sensors: how many series arise if you add a tag with 10,000 possible values?
+
+::: {.callout-tip collapse="true"}
+## Hint
+Worst case: product of all tag values
+:::
+
+## Task 4: Storage plan
+
+How large is the raw data volume per day at 1 kHz, 3 channels, 8 bytes? Plan 7 days of raw data and 90 days of 1 Hz averages.
+
+::: {.callout-tip collapse="true"}
+## Hint
+Retention rule
+:::
+
+## Task 5: Document model
+
+Store three events as JSON in SQLite and query the speed of the warning.
+
+::: {.callout-tip collapse="true"}
+## Hint
+`json_extract(doc, '$.path')`
+:::
+
+
+[Worksheet as Word file](downloads/Exercise03_Worksheet.docx){download="Exercise03_Worksheet.docx"}

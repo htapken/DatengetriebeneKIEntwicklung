@@ -1,0 +1,12 @@
+---
+title: "Session 10 · Deployment of AI models on edge hardware"
+subtitle: "Study script: all slides on one page for reading, searching and printing"
+format:
+  html:
+    toc: true
+    toc-depth: 2
+---
+
+[▶ Slides](../vorlesung/vl10.html) · [⬇ PDF](../vorlesung/downloads/vl10.pdf) · [⬇ PPTX](../vorlesung/downloads/vl10.pptx)
+
+{{< include ../vorlesung/_vl10-inhalt.qmd >}}

@@ -9,7 +9,7 @@ subtitle: "Termin 1 · Modul 11M2000"
 
 ## Aufgabe 1: Umgebung prüfen
 
-Gib die Versionen von Python, numpy und pandas aus. Welche Version würdest du in einer `requirements.txt` festhalten, und warum?
+Gib die Versionen von Python, numpy und pandas aus. Welche Version würdest du in einer [requirements.txt](../requirements.txt){download="requirements.txt"} festhalten, und warum?
 
 ::: {.callout-tip collapse="true"}
 ## Hinweis
@@ -18,7 +18,7 @@ Gib die Versionen von Python, numpy und pandas aus. Welche Version würdest du i
 
 ## Aufgabe 2: Datei sichten
 
-Lies `antrieb_messung.csv` ein. Bestimme Zeilenzahl, Dauer, Kanäle und die Abtastrate. Warum ist der Median der Zeitdifferenzen besser als der Mittelwert?
+Lies [antrieb_messung.csv](../uebung/daten/antrieb_messung.csv){download="antrieb_messung.csv"} ein. Bestimme Zeilenzahl, Dauer, Kanäle und die Abtastrate. Warum ist der Median der Zeitdifferenzen besser als der Mittelwert?
 
 ::: {.callout-tip collapse="true"}
 ## Hinweis
@@ -27,7 +27,7 @@ Lies `antrieb_messung.csv` ein. Bestimme Zeilenzahl, Dauer, Kanäle und die Abta
 
 ## Aufgabe 3: Qualität messen
 
-Nutze `code/python/qualitaet.py` (Java: `Qualitaet.java`). Bestimme je Kanal Fehlwerte, Duplikate, Lücken und Sättigung. Wo liegen die Fehler in der Zeit?
+Nutze [code/python/qualitaet.py](../code/python/qualitaet.py){download="qualitaet.py"} (Java: [Qualitaet.java](../code/java/Qualitaet.java){download="Qualitaet.java"}). Bestimme je Kanal Fehlwerte, Duplikate, Lücken und Sättigung. Wo liegen die Fehler in der Zeit?
 
 ::: {.callout-tip collapse="true"}
 ## Hinweis

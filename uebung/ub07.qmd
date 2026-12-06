@@ -22,7 +22,7 @@ Trainiere einen Random Forest nur mit Crest und Kurtosis, einmal mit Zufallsspli
 
 ::: {.callout-tip collapse="true"}
 ## Hinweis
-`GroupShuffleSplit`; Java: `gruppen_split.py` als Vorlage
+`GroupShuffleSplit`; Java: [gruppen_split.py](../code/python/gruppen_split.py){download="gruppen_split.py"} als Vorlage
 :::
 
 ## Aufgabe 3: Konfusionsmatrix

@@ -1,0 +1,12 @@
+---
+title: "Session 9 · Selected algorithms: time-series foundation models"
+subtitle: "Study script: all slides on one page for reading, searching and printing"
+format:
+  html:
+    toc: true
+    toc-depth: 2
+---
+
+[▶ Slides](../vorlesung/vl09.html) · [⬇ PDF](../vorlesung/downloads/vl09.pdf) · [⬇ PPTX](../vorlesung/downloads/vl09.pptx)
+
+{{< include ../vorlesung/_vl09-inhalt.qmd >}}

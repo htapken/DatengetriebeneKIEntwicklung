@@ -1,0 +1,12 @@
+---
+title: "Session 11 · Applications, limits, law and conclusion"
+subtitle: "Study script: all slides on one page for reading, searching and printing"
+format:
+  html:
+    toc: true
+    toc-depth: 2
+---
+
+[▶ Slides](../vorlesung/vl11.html) · [⬇ PDF](../vorlesung/downloads/vl11.pdf) · [⬇ PPTX](../vorlesung/downloads/vl11.pptx)
+
+{{< include ../vorlesung/_vl11-inhalt.qmd >}}

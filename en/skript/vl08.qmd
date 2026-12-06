@@ -1,0 +1,12 @@
+---
+title: "Session 8 · Clustering, anomaly detection and association analysis"
+subtitle: "Study script: all slides on one page for reading, searching and printing"
+format:
+  html:
+    toc: true
+    toc-depth: 2
+---
+
+[▶ Slides](../vorlesung/vl08.html) · [⬇ PDF](../vorlesung/downloads/vl08.pdf) · [⬇ PPTX](../vorlesung/downloads/vl08.pptx)
+
+{{< include ../vorlesung/_vl08-inhalt.qmd >}}

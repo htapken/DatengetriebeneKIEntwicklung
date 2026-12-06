@@ -36,7 +36,7 @@ Lückenlänge beachten
 
 ## Aufgabe 4: Hampel-Filter
 
-Erkenne die drei Spitzen mit `code/python/hampel.py` (Java: `Hampel.java`).
+Erkenne die drei Spitzen mit [code/python/hampel.py](../code/python/hampel.py){download="hampel.py"} (Java: [Hampel.java](../code/java/Hampel.java){download="Hampel.java"}).
 
 ::: {.callout-tip collapse="true"}
 ## Hinweis

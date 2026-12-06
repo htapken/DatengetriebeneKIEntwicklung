@@ -1,0 +1,12 @@
+---
+title: "Session 1 · Introduction: AI, data and metadata"
+subtitle: "Study script: all slides on one page for reading, searching and printing"
+format:
+  html:
+    toc: true
+    toc-depth: 2
+---
+
+[▶ Slides](../vorlesung/vl01.html) · [⬇ PDF](../vorlesung/downloads/vl01.pdf) · [⬇ PPTX](../vorlesung/downloads/vl01.pptx)
+
+{{< include ../vorlesung/_vl01-inhalt.qmd >}}

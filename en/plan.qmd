@@ -1,0 +1,23 @@
+---
+title: "Schedule"
+lang: en
+format:
+  html:
+    include-before-body: ../assets/header-root-en.html
+---
+
+Each of the 11 sessions lasts 180 minutes (4 SWS, i.e. weekly contact hours): 90 minutes of lecture, plus small group and seminar, whose shares shift over the semester from 75 : 15 to 15 : 75 minutes. The table is also available as [plan.csv](plan.csv){download="plan.csv"}.
+
+| Session | Topic | Exercise content (small group) | Sheet |
+|---|---|---|---|
+| 1 | [Introduction: AI, data and metadata](vorlesung/vl01.html) | Python setup; inspection of a drive/condition dataset; profile with metadata and quality findings; group formation | [Sheet 1](uebung/ub01.html) |
+| 2 | [Relational DBMS, SQL and CRUD operations](vorlesung/vl02.html) | Experiment 1: schema, import, queries, index, EXPLAIN | [Sheet 2](uebung/ub02.html) |
+| 3 | [NoSQL and time-series databases](vorlesung/vl03.html) | Experiment 2: comparing a relational DB, a time-series DB and a document DB | [Sheet 3](uebung/ub03.html) |
+| 4 | [Data integration, data quality and process models](vorlesung/vl04.html) | Experiment 3: integrate heterogeneous sources, quality report, metadata | [Sheet 4](uebung/ub04.html) |
+| 5 | [Advanced data management: big data, data spaces, ledger](vorlesung/vl05.html) | Set up the pipeline, spatio-temporal query, architecture sketch | [Sheet 5](uebung/ub05.html) |
+| 6 | [Data analysis, learning methods and features](vorlesung/vl06.html) | EDA, feature extraction, feature table | [Sheet 6](uebung/ub06.html) |
+| 7 | [Classification and evaluation](vorlesung/vl07.html) | Experiment 4: baselines, grouped CV, leakage experiment, calibration | [Sheet 7](uebung/ub07.html) |
+| 8 | [Clustering, anomaly detection and association analysis](vorlesung/vl08.html) | Clustering, isolation forest, threshold | [Sheet 8](uebung/ub08.html) |
+| 9 | [Selected algorithms: time-series foundation models](vorlesung/vl09.html) | Rolling-origin experiment: foundation model against baselines | [Sheet 9](uebung/ub09.html) |
+| 10 | [Deployment of AI models on edge hardware](vorlesung/vl10.html) | Experiment 5: quantisation, export, measurement on target hardware | [Sheet 10](uebung/ub10.html) |
+| 11 | [Applications, limits, law and conclusion](vorlesung/vl11.html) | Dry run and report check | [Sheet 11](uebung/ub11.html) |
