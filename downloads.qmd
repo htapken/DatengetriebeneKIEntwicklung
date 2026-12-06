@@ -5,7 +5,7 @@ format:
     include-before-body: assets/header-root.html
 ---
 
-Alle Dateien lassen sich herunterladen. Python ab 3.10 (`pip install numpy pandas scipy scikit-learn duckdb pyarrow pytest`), Java ab 21: `java -ea Datei.java`; bei Umlauten in der Ausgabe `java -Dstdout.encoding=UTF-8 -ea Datei.java`.
+Alle Dateien lassen sich herunterladen. Python ab 3.10 (`pip install -r requirements.txt`), Java ab 21: `java -ea Datei.java`; bei Umlauten in der Ausgabe `java -Dstdout.encoding=UTF-8 -ea Datei.java`; C++17: `g++ -std=c++17 -O2 -Wall datei.cpp -o programm` (`pg_zeitreihe.cpp` zusätzlich mit `-I/usr/include/postgresql -lpq`). Jedes Programm ist vollständig und lauffähig; der Aufruf steht im Kopfkommentar. Datenbankskripte (create/insert) für alle Systeme: [antriebsmonitor_datenbankskripte.zip](uebung/daten/antriebsmonitor_datenbankskripte.zip){download="antriebsmonitor_datenbankskripte.zip"} (Versionen siehe README.txt darin).
 
 ## Folien
 
@@ -40,6 +40,7 @@ Alle Dateien lassen sich herunterladen. Python ab 3.10 (`pip install numpy panda
 | 11 | [Uebung11_Aufgabenblatt.docx](uebung/downloads/Uebung11_Aufgabenblatt.docx){download="Uebung11_Aufgabenblatt.docx"} |
 
 - [antrieb_messung.csv](uebung/daten/antrieb_messung.csv){download="antrieb_messung.csv"}
+- [antriebsmonitor_datenbankskripte.zip](uebung/daten/antriebsmonitor_datenbankskripte.zip){download="antriebsmonitor_datenbankskripte.zip"}
 - [erzeuge_daten.py](uebung/daten/erzeuge_daten.py){download="erzeuge_daten.py"}
 - [lager_merkmale.csv](uebung/daten/lager_merkmale.csv){download="lager_merkmale.csv"}
 - [lager_signal.csv](uebung/daten/lager_signal.csv){download="lager_signal.csv"}
@@ -49,20 +50,79 @@ Alle Dateien lassen sich herunterladen. Python ab 3.10 (`pip install numpy panda
 
 | Datei | Sprache | Verwendet in |
 |---|---|---|
+| [code/cpp/agent.cpp](code/cpp/agent.cpp){download="agent.cpp"} | C++ | Termin 9 |
+| [code/cpp/aliasing.cpp](code/cpp/aliasing.cpp){download="aliasing.cpp"} | C++ | Termin 1 |
+| [code/cpp/bootstrap.cpp](code/cpp/bootstrap.cpp){download="bootstrap.cpp"} | C++ | Termin 6 |
+| [code/cpp/dtw.cpp](code/cpp/dtw.cpp){download="dtw.cpp"} | C++ | Termin 8 |
+| [code/cpp/einheiten.cpp](code/cpp/einheiten.cpp){download="einheiten.cpp"} | C++ | Termin 4 |
+| [code/cpp/fensterung.cpp](code/cpp/fensterung.cpp){download="fensterung.cpp"} | C++ | Termin 6 |
+| [code/cpp/hampel.cpp](code/cpp/hampel.cpp){download="hampel.cpp"} | C++ | Termin 4 |
+| [code/cpp/luecken.cpp](code/cpp/luecken.cpp){download="luecken.cpp"} | C++ | Termin 11 |
+| [code/cpp/merkmale.cpp](code/cpp/merkmale.cpp){download="merkmale.cpp"} | C++ | Termin 6 |
+| [code/cpp/pg_zeitreihe.cpp](code/cpp/pg_zeitreihe.cpp){download="pg_zeitreihe.cpp"} | C++ | Termin 2 |
+| [code/cpp/qualitaet.cpp](code/cpp/qualitaet.cpp){download="qualitaet.cpp"} | C++ | Termin 1 |
+| [code/cpp/quantisierung.cpp](code/cpp/quantisierung.cpp){download="quantisierung.cpp"} | C++ | Termin 10 |
+| [code/cpp/regeln.cpp](code/cpp/regeln.cpp){download="regeln.cpp"} | C++ | Termin 4 |
+| [code/cpp/rolling_mase.cpp](code/cpp/rolling_mase.cpp){download="rolling_mase.cpp"} | C++ | Termin 9 |
+| [code/cpp/zeitversatz.cpp](code/cpp/zeitversatz.cpp){download="zeitversatz.cpp"} | C++ | Termin 4 |
 | [code/java/Agent.java](code/java/Agent.java){download="Agent.java"} | Java | Termin 9 |
+| [code/java/Aliasing.java](code/java/Aliasing.java){download="Aliasing.java"} | Java | Termin 1 |
+| [code/java/Bootstrap.java](code/java/Bootstrap.java){download="Bootstrap.java"} | Java | Termin 6 |
+| [code/java/Dtw.java](code/java/Dtw.java){download="Dtw.java"} | Java | Termin 8 |
+| [code/java/Einheiten.java](code/java/Einheiten.java){download="Einheiten.java"} | Java | Termin 4 |
+| [code/java/Fensterung.java](code/java/Fensterung.java){download="Fensterung.java"} | Java | Termin 6 |
 | [code/java/Hampel.java](code/java/Hampel.java){download="Hampel.java"} | Java | Termin 4 |
 | [code/java/JdbcZeitreihe.java](code/java/JdbcZeitreihe.java){download="JdbcZeitreihe.java"} | Java | Termin 2 |
 | [code/java/Luecken.java](code/java/Luecken.java){download="Luecken.java"} | Java | Termin 11 |
 | [code/java/Merkmale.java](code/java/Merkmale.java){download="Merkmale.java"} | Java | Termin 6 |
 | [code/java/Qualitaet.java](code/java/Qualitaet.java){download="Qualitaet.java"} | Java | Termin 1 |
 | [code/java/Quantisierung.java](code/java/Quantisierung.java){download="Quantisierung.java"} | Java | Termin 10 |
+| [code/java/Regeln.java](code/java/Regeln.java){download="Regeln.java"} | Java | Termin 4 |
+| [code/java/RollingMase.java](code/java/RollingMase.java){download="RollingMase.java"} | Java | Termin 9 |
+| [code/java/Zeitversatz.java](code/java/Zeitversatz.java){download="Zeitversatz.java"} | Java | Termin 4 |
+| [code/python/abfrage_parametrisiert.py](code/python/abfrage_parametrisiert.py){download="abfrage_parametrisiert.py"} | Python | Termin 2 |
 | [code/python/agent.py](code/python/agent.py){download="agent.py"} | Python | Termin 9 |
+| [code/python/aliasing.py](code/python/aliasing.py){download="aliasing.py"} | Python | Termin 1 |
+| [code/python/anomalie_prognosefehler.py](code/python/anomalie_prognosefehler.py){download="anomalie_prognosefehler.py"} | Python | Termin 9 |
+| [code/python/autoencoder_keras.py](code/python/autoencoder_keras.py){download="autoencoder_keras.py"} | Python | Termin 8 |
+| [code/python/baum_lesen.py](code/python/baum_lesen.py){download="baum_lesen.py"} | Python | Termin 7 |
+| [code/python/bootstrap.py](code/python/bootstrap.py){download="bootstrap.py"} | Python | Termin 6 |
+| [code/python/cnn_keras.py](code/python/cnn_keras.py){download="cnn_keras.py"} | Python | Termin 7 |
+| [code/python/dbscan_kdist.py](code/python/dbscan_kdist.py){download="dbscan_kdist.py"} | Python | Termin 8 |
+| [code/python/dtw.py](code/python/dtw.py){download="dtw.py"} | Python | Termin 8 |
+| [code/python/duckdb_gold.py](code/python/duckdb_gold.py){download="duckdb_gold.py"} | Python | Termin 5 |
+| [code/python/eda.py](code/python/eda.py){download="eda.py"} | Python | Termin 6 |
+| [code/python/einheiten.py](code/python/einheiten.py){download="einheiten.py"} | Python | Termin 4 |
+| [code/python/fensterung.py](code/python/fensterung.py){download="fensterung.py"} | Python | Termin 6 |
 | [code/python/gruppen_split.py](code/python/gruppen_split.py){download="gruppen_split.py"} | Python | Termin 7 |
 | [code/python/hampel.py](code/python/hampel.py){download="hampel.py"} | Python | Termin 4 |
+| [code/python/hypothesentest.py](code/python/hypothesentest.py){download="hypothesentest.py"} | Python | Termin 6 |
+| [code/python/isolation_forest.py](code/python/isolation_forest.py){download="isolation_forest.py"} | Python | Termin 8 |
+| [code/python/lag_boosting.py](code/python/lag_boosting.py){download="lag_boosting.py"} | Python | Termin 9 |
+| [code/python/latenz_onnx.py](code/python/latenz_onnx.py){download="latenz_onnx.py"} | Python | Termin 10 |
+| [code/python/leckage_experiment.py](code/python/leckage_experiment.py){download="leckage_experiment.py"} | Python | Termin 7 |
 | [code/python/luecken.py](code/python/luecken.py){download="luecken.py"} | Python | Termin 11 |
+| [code/python/massenimport.py](code/python/massenimport.py){download="massenimport.py"} | Python | Termin 2 |
 | [code/python/merkmale.py](code/python/merkmale.py){download="merkmale.py"} | Python | Termin 6 |
+| [code/python/merkmale_tabelle.py](code/python/merkmale_tabelle.py){download="merkmale_tabelle.py"} | Python | Termin 6 |
+| [code/python/messskelett.py](code/python/messskelett.py){download="messskelett.py"} | Python | Termin 3 |
+| [code/python/modell_als_c_array.py](code/python/modell_als_c_array.py){download="modell_als_c_array.py"} | Python | Termin 10 |
+| [code/python/modellvergleich.py](code/python/modellvergleich.py){download="modellvergleich.py"} | Python | Termin 9 |
+| [code/python/mongo_abfragen.py](code/python/mongo_abfragen.py){download="mongo_abfragen.py"} | Python | Termin 3 |
+| [code/python/mqtt_replay.py](code/python/mqtt_replay.py){download="mqtt_replay.py"} | Python | Termin 5 |
+| [code/python/onnx_export.py](code/python/onnx_export.py){download="onnx_export.py"} | Python | Termin 10 |
+| [code/python/pca_diagnose.py](code/python/pca_diagnose.py){download="pca_diagnose.py"} | Python | Termin 6 |
+| [code/python/pipeline.py](code/python/pipeline.py){download="pipeline.py"} | Python | Termin 4 |
+| [code/python/pipeline_gruppensuche.py](code/python/pipeline_gruppensuche.py){download="pipeline_gruppensuche.py"} | Python | Termin 7 |
 | [code/python/qualitaet.py](code/python/qualitaet.py){download="qualitaet.py"} | Python | Termin 1 |
 | [code/python/quantisierung.py](code/python/quantisierung.py){download="quantisierung.py"} | Python | Termin 10 |
+| [code/python/regeln.py](code/python/regeln.py){download="regeln.py"} | Python | Termin 4 |
+| [code/python/rolling_mase.py](code/python/rolling_mase.py){download="rolling_mase.py"} | Python | Termin 9 |
+| [code/python/stl_zerlegung.py](code/python/stl_zerlegung.py){download="stl_zerlegung.py"} | Python | Termin 6 |
 | [code/python/test_agent.py](code/python/test_agent.py){download="test_agent.py"} | Python | Termin 9 |
 | [code/python/test_hampel.py](code/python/test_hampel.py){download="test_hampel.py"} | Python | Termin 4 |
 | [code/python/test_luecken.py](code/python/test_luecken.py){download="test_luecken.py"} | Python | Termin 11 |
+| [code/python/tflite_export.py](code/python/tflite_export.py){download="tflite_export.py"} | Python | Termin 10 |
+| [code/python/umgebung_pruefen.py](code/python/umgebung_pruefen.py){download="umgebung_pruefen.py"} | Python | Termin 1 |
+| [code/python/welch.py](code/python/welch.py){download="welch.py"} | Python | Termin 6 |
+| [code/python/zeitversatz.py](code/python/zeitversatz.py){download="zeitversatz.py"} | Python | Termin 4 |

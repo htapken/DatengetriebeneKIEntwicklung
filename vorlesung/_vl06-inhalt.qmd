@@ -210,6 +210,8 @@ plt.show()
 :::
 ::::
 
+[⬇ eda.py](../code/python/eda.py){download="eda.py"} · [⬇ lager_merkmale.csv](../uebung/daten/lager_merkmale.csv){download="lager_merkmale.csv"}
+
 ::: {.callout-note appearance="simple" icon="false"}
 **Praxis:** Betriebspunkte (Drehzahl, Last) getrennt betrachten: Sie können stärker wirken als der Defekt.
 :::
@@ -304,6 +306,8 @@ rest.abs().describe()          # Reststreuung: Basis für Anomalieschwellen
 :::
 ::::
 
+[⬇ stl_zerlegung.py](../code/python/stl_zerlegung.py){download="stl_zerlegung.py"}
+
 ::: {.callout-note appearance="simple" icon="false"}
 **Hinweis:** Anomalien im Rest suchen, nicht im Rohsignal: So stören Tageszyklen nicht.
 :::
@@ -362,6 +366,8 @@ band = p[(f >= 1000) & (f < 5000)].sum()     # Leistung im Band
 - Dichte (V²/Hz) oder Spektrum: Skalierung festlegen
 :::
 ::::
+
+[⬇ welch.py](../code/python/welch.py){download="welch.py"} · [⬇ lager_signal.csv](../uebung/daten/lager_signal.csv){download="lager_signal.csv"}
 
 ::: {.callout-note appearance="simple" icon="false"}
 **Hinweis:** Bei 20 kHz und nperseg = 4096 ist die Auflösung etwa 4,9 Hz.
@@ -499,19 +505,22 @@ Linien bei Ball Pass Frequency Outer Race (Überrollfrequenz Außenring) (BPFO),
 ### Python
 
 ```python
-import numpy as np
-from scipy.stats import kurtosis, skew
-from scipy.signal import welch
+def zeitmerkmale(x: np.ndarray) -> dict:
+    x = np.asarray(x, float)
+    rms = float(np.sqrt(np.mean(x ** 2)))
+    return {"rms": rms, "crest": float(np.max(np.abs(x)) / rms),
+            "kurtosis": float(np.mean((x - x.mean()) ** 4) / np.var(x) ** 2)}
 
-def features(x, fs):
-    rms = np.sqrt(np.mean(x ** 2))
-    f, p = welch(x, fs=fs, nperseg=4096)
-    return {"rms": rms,
-            "crest": np.max(np.abs(x)) / rms,
-            "kurt": kurtosis(x),
-            "skew": skew(x),
-            "f_centroid": np.sum(f * p) / np.sum(p),
-            "band_1_5k": p[(f >= 1000) & (f < 5000)].sum()}
+def spektrum(x: np.ndarray, fs: float, fenster: bool = True):
+    x = np.asarray(x, float) - np.mean(x)
+    w = np.hanning(len(x)) if fenster else np.ones(len(x))
+    amp = np.abs(np.fft.rfft(x * w)) * 2 / w.sum()          # Amplitude korrekt zum Fenster skaliert
+    return np.fft.rfftfreq(len(x), 1 / fs), amp
+
+def huellkurvenspektrum(x: np.ndarray, fs: float, band=(2000.0, 5000.0)):
+    sos = butter(4, band, btype="band", fs=fs, output="sos")
+    huelle = np.abs(hilbert(sosfiltfilt(sos, x)))
+    return spektrum(huelle, fs)
 ```
 
 ### Java
@@ -540,12 +549,24 @@ def features(x, fs):
         }
 ```
 
+### C++
+
+```cpp
+double mean = std::accumulate(x.begin(), x.end(), 0.0) / n, q = 0, max = 0, m4 = 0, var = 0;
+for (double v : x) {
+    q += v * v; max = std::max(max, std::fabs(v));
+    var += (v - mean) * (v - mean); m4 += std::pow(v - mean, 4);
+}
+double rms = std::sqrt(q / n);
+std::printf("rms=%.3f crest=%.2f kurtosis=%.3f\n", rms, max / rms, (m4 / n) / std::pow(var / n, 2));
+```
+
 :::
 - Fenster mit Überlappung (z. B. 1 s, 50 %)
 - Fenster-ID und Messreihe mitführen (für Splits)
 - Feature-Tabelle mit Metadaten speichern
 
-[⬇ merkmale.py](../code/python/merkmale.py){download="merkmale.py"} · [⬇ Merkmale.java](../code/java/Merkmale.java){download="Merkmale.java"} · [⬇ lager_signal.csv](../uebung/daten/lager_signal.csv){download="lager_signal.csv"}
+[⬇ merkmale.py](../code/python/merkmale.py){download="merkmale.py"} · [⬇ Merkmale.java](../code/java/Merkmale.java){download="Merkmale.java"} · [⬇ merkmale.cpp](../code/cpp/merkmale.cpp){download="merkmale.cpp"} · [⬇ lager_signal.csv](../uebung/daten/lager_signal.csv){download="lager_signal.csv"}
 
 ::: {.callout-note appearance="simple" icon="false"}
 **Achtung:** Alle Fenster einer Messreihe sind stark korreliert. Der Split muss später nach Messreihe oder Maschine erfolgen.
@@ -596,6 +617,8 @@ P = pca.transform(Z)                     # Koordinaten für Streudiagramm
 - Nur für Exploration, nicht als Beleg
 :::
 ::::
+
+[⬇ pca_diagnose.py](../code/python/pca_diagnose.py){download="pca_diagnose.py"} · [⬇ lager_merkmale.csv](../uebung/daten/lager_merkmale.csv){download="lager_merkmale.csv"}
 
 ::: {.callout-tip appearance="simple" icon="false"}
 **Merke:** Hauptkomponenten sind Mischungen von Merkmalen: Interpretation über Ladungen (pca.components_).
@@ -665,14 +688,17 @@ print(f"p = {p:.3g}, Überlegenheitswahrscheinlichkeit = {auc:.2f}")
 :::
 ::::
 
+[⬇ hypothesentest.py](../code/python/hypothesentest.py){download="hypothesentest.py"} · [⬇ lager_merkmale.csv](../uebung/daten/lager_merkmale.csv){download="lager_merkmale.csv"}
+
 ::: {.callout-tip appearance="simple" icon="false"}
 **Merke:** Ein signifikanter, aber winziger Effekt ist für eine Diagnose wertlos: Effektgröße und Streuung zählen.
 :::
 
 ## Bootstrap-Konfidenzintervall {.fs24 .codeslide}
 
-:::: {.columns}
-::: {.column width="62%"}
+::: {.panel-tabset}
+### Python
+
 ```python
 import numpy as np
 
@@ -682,13 +708,44 @@ med = [np.median(rng.choice(x, size=len(x), replace=True))
        for _ in range(2000)]
 print(np.percentile(med, [2.5, 97.5]))          # 95-%-Intervall des Medians
 ```
+
+### Java
+
+```java
+static double[] intervall(double[] x, int wiederholungen, long seed) {
+    Random rng = new Random(seed);
+    double[] med = new double[wiederholungen], stich = new double[x.length];
+    for (int k = 0; k < wiederholungen; k++) {
+        for (int i = 0; i < x.length; i++) stich[i] = x[rng.nextInt(x.length)];     // Ziehen mit Zurücklegen
+        med[k] = median(stich);
+    }
+    Arrays.sort(med);
+    return new double[]{med[(int) (0.025 * wiederholungen)], med[(int) (0.975 * wiederholungen) - 1]};   // 95-%-Intervall
+}
+```
+
+### C++
+
+```cpp
+std::pair<double, double> intervall(const std::vector<double>& x, int wiederholungen, unsigned seed) {
+    std::mt19937 rng(seed);
+    std::uniform_int_distribution<size_t> wahl(0, x.size() - 1);
+    std::vector<double> med(wiederholungen), stich(x.size());
+    for (int k = 0; k < wiederholungen; k++) {
+        for (auto& v : stich) v = x[wahl(rng)];                       // Ziehen mit Zurücklegen
+        med[k] = median(stich);
+    }
+    std::sort(med.begin(), med.end());
+    return {med[(size_t)(0.025 * wiederholungen)], med[(size_t)(0.975 * wiederholungen) - 1]};   // 95-%-Intervall
+}
+```
+
 :::
-::: {.column width="38%"}
 - Resampling statt Formel: für beliebige Kennzahlen
 - Bei Messreihen: Messreihen ziehen, nicht Fenster
 - Intervall berichten, nicht nur Punktwert
-:::
-::::
+
+[⬇ bootstrap.py](../code/python/bootstrap.py){download="bootstrap.py"} · [⬇ Bootstrap.java](../code/java/Bootstrap.java){download="Bootstrap.java"} · [⬇ bootstrap.cpp](../code/cpp/bootstrap.cpp){download="bootstrap.cpp"}
 
 ::: {.callout-note appearance="simple" icon="false"}
 **Hinweis:** Fenster einer Messreihe sind abhängig: Bootstrap über die unabhängige Einheit.
@@ -749,8 +806,9 @@ print(np.percentile(med, [2.5, 97.5]))          # 95-%-Intervall des Medians
 
 ## Fensterung mit Überlappung (numpy) {.fs24 .codeslide}
 
-:::: {.columns}
-::: {.column width="62%"}
+::: {.panel-tabset}
+### Python
+
 ```python
 import numpy as np
 
@@ -761,13 +819,35 @@ def fenster(x, laenge, schritt):
 
 W = fenster(x, laenge=2048, schritt=1024)   # 50 % Überlappung
 ```
+
+### Java
+
+```java
+static double[][] fenster(double[] x, int laenge, int schritt) {
+    int n = (x.length - laenge) / schritt + 1;
+    double[][] w = new double[n][];
+    for (int i = 0; i < n; i++) w[i] = Arrays.copyOfRange(x, i * schritt, i * schritt + laenge);
+    return w;                                         // Form (n, laenge)
+}
+```
+
+### C++
+
+```cpp
+std::vector<std::vector<double>> fenster(const std::vector<double>& x, size_t laenge, size_t schritt) {
+    size_t n = (x.size() - laenge) / schritt + 1;
+    std::vector<std::vector<double>> w(n);
+    for (size_t i = 0; i < n; i++) w[i].assign(x.begin() + i * schritt, x.begin() + i * schritt + laenge);
+    return w;                                             // Form (n, laenge)
+}
+```
+
 :::
-::: {.column width="38%"}
 - Fensterform (n, Länge) für Merkmale und Netze
 - Fenster-ID und Messreihe mitführen
 - Letztes unvollständiges Fenster verwerfen
-:::
-::::
+
+[⬇ fensterung.py](../code/python/fensterung.py){download="fensterung.py"} · [⬇ Fensterung.java](../code/java/Fensterung.java){download="Fensterung.java"} · [⬇ fensterung.cpp](../code/cpp/fensterung.cpp){download="fensterung.cpp"} · [⬇ lager_signal.csv](../uebung/daten/lager_signal.csv){download="lager_signal.csv"}
 
 ::: {.callout-note appearance="simple" icon="false"}
 **Hinweis:** Schritt gleich Länge ergibt überlappungsfreie Fenster.
@@ -795,6 +875,8 @@ pd.DataFrame(zeilen).to_parquet("fenster_features.parquet")
 - Datei reproduzierbar durch ein Skript erzeugen
 :::
 ::::
+
+[⬇ merkmale_tabelle.py](../code/python/merkmale_tabelle.py){download="merkmale_tabelle.py"} · [⬇ lager_signal.csv](../uebung/daten/lager_signal.csv){download="lager_signal.csv"}
 
 ::: {.callout-note appearance="simple" icon="false"}
 **Nachweis:** Feature-Tabelle und Skript im Repository.

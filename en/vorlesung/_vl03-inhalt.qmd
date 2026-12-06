@@ -291,6 +291,12 @@ Weigh write amplification against read amplification
 :::
 ::::
 
+::: {.dbms}
+MongoDB 8.x (documents as JSON)
+:::
+
+[⬇ antriebsmonitor_datenbankskripte.zip](../../uebung/daten/antriebsmonitor_datenbankskripte.zip){download="antriebsmonitor_datenbankskripte.zip"}
+
 ::: {.callout-note appearance="simple" icon="false"}
 **Design:** Embed when data is read together; reference when it grows or is used several times.
 :::
@@ -326,7 +332,7 @@ Reference
 
 :::: {.columns}
 ::: {.column width="62%"}
-```text
+```javascript
 db.messreihen.find(
   {"zustand": "lagerschaden_aussenring",
    "betriebspunkt.drehzahl_rpm": {"$gte": 1400}},
@@ -345,6 +351,12 @@ db.messreihen.aggregate([
 - Dot notation for nested fields
 :::
 ::::
+
+::: {.dbms}
+MongoDB 8.x (mongosh)
+:::
+
+[⬇ mongo_abfragen.py](../../code/python/mongo_abfragen.py){download="mongo_abfragen.py"} · [⬇ antriebsmonitor_datenbankskripte.zip](../../uebung/daten/antriebsmonitor_datenbankskripte.zip){download="antriebsmonitor_datenbankskripte.zip"} · [⬇ antriebsmonitor_datenbankskripte.zip](../../uebung/daten/antriebsmonitor_datenbankskripte.zip){download="antriebsmonitor_datenbankskripte.zip"}
 
 ::: {.callout-note appearance="simple" icon="false"}
 **Note:** The aggregation pipeline corresponds to GROUP BY: compare the results with the SQL variant from session 2.
@@ -432,6 +444,12 @@ WHERE antrieb_id = 1 AND tag = '2026-03-04' LIMIT 100;
 :::
 ::::
 
+::: {.dbms}
+Apache Cassandra 5.0 (CQL)
+:::
+
+[⬇ antriebsmonitor_datenbankskripte.zip](../../uebung/daten/antriebsmonitor_datenbankskripte.zip){download="antriebsmonitor_datenbankskripte.zip"}
+
 ::: {.callout-note appearance="simple" icon="false"}
 **Design:** One table per query: redundancy is common and intended in column families.
 :::
@@ -453,6 +471,12 @@ RETURN a.id, s.messgroesse, count(m) AS n;
 - Strong for paths, dependencies, networks
 :::
 ::::
+
+::: {.dbms}
+Neo4j 5 (Cypher)
+:::
+
+[⬇ antriebsmonitor_datenbankskripte.zip](../../uebung/daten/antriebsmonitor_datenbankskripte.zip){download="antriebsmonitor_datenbankskripte.zip"}
 
 ::: {.callout-note appearance="simple" icon="false"}
 **Scenario:** Chains of effect in plants: which sensors are attached to the same shaft or the same inverter?
@@ -528,6 +552,12 @@ GROUP BY minute, sensor_id ORDER BY minute;
 :::
 ::::
 
+::: {.dbms}
+TimescaleDB 2.x on PostgreSQL 16
+:::
+
+[⬇ antriebsmonitor_datenbankskripte.zip](../../uebung/daten/antriebsmonitor_datenbankskripte.zip){download="antriebsmonitor_datenbankskripte.zip"}
+
 ::: {.callout-note appearance="simple" icon="false"}
 **Note:** Example of a time-series extension; other systems (e.g. InfluxDB) have their own query languages.
 :::
@@ -551,6 +581,12 @@ SELECT add_retention_policy('messwert',   INTERVAL '365 days');
 :::
 ::::
 
+::: {.dbms}
+TimescaleDB 2.x on PostgreSQL 16
+:::
+
+[⬇ antriebsmonitor_datenbankskripte.zip](../../uebung/daten/antriebsmonitor_datenbankskripte.zip){download="antriebsmonitor_datenbankskripte.zip"}
+
 ::: {.callout-note appearance="simple" icon="false"}
 **Trade-off:** Deleting raw data after a period means: secure the aggregates first. Involve the business unit and data protection.
 :::
@@ -571,6 +607,12 @@ temperatur,antrieb=1 value=61.4 1772614800000000000
 - The same set of tags forms the same time series
 :::
 ::::
+
+::: {.dbms}
+InfluxDB 3 (Line Protocol)
+:::
+
+[⬇ antriebsmonitor_datenbankskripte.zip](../../uebung/daten/antriebsmonitor_datenbankskripte.zip){download="antriebsmonitor_datenbankskripte.zip"}
 
 ::: {.callout-tip appearance="simple" icon="false"}
 **Key point:** Anyone who assigns a tag with many different values (e.g. measurement-series ID) creates a very large number of series.
@@ -785,6 +827,8 @@ services:
 :::
 ::::
 
+[⬇ compose.yml](../../compose.yml){download="compose.yml"}
+
 ::: {.callout-note appearance="simple" icon="false"}
 **Note:** Check image names and versions before use; passwords only for local experiments.
 :::
@@ -839,6 +883,8 @@ def bench(fn, n=20):
 - Same data, same queries in all systems
 :::
 ::::
+
+[⬇ messskelett.py](../../code/python/messskelett.py){download="messskelett.py"} · [⬇ antrieb_messung.csv](../../uebung/daten/antrieb_messung.csv){download="antrieb_messung.csv"}
 
 ::: {.callout-note appearance="simple" icon="false"}
 **Fairness:** Compare only with identical data, the same hardware and documented settings.

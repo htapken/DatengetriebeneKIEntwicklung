@@ -13,3 +13,6 @@
 .hub-center { background: #1F3864; color: #fff; text-align: center; padding: .4em; border-radius: 8px; width: 50%; margin: 0 auto .6em; }
 .hub-sats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
 .hub-sat { background: #E6F5FD; border: 2px solid #00B0F0; border-radius: 8px; padding: .3em .5em; text-align: center; }
+
+.dbms { font-size: .8rem; color: #6c7a86; text-align: right; font-style: italic; margin: -.4rem 0 .6rem; }
+.dbms p { margin: 0; }

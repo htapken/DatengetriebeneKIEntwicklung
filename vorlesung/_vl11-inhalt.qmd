@@ -605,6 +605,8 @@ Entscheidung und Werkzeug dokumentieren, Tests behalten
 :::
 ::::
 
+[⬇ AGENTS.md](../code/AGENTS.md){download="AGENTS.md"}
+
 ::: {.callout-note appearance="simple" icon="false"}
 **Hinweis:** [AGENTS.md](../code/AGENTS.md){download="AGENTS.md"} ist ein offenes Format (Agentic AI Foundation); manche Werkzeuge lesen zusätzlich eigene Dateien. Die Datei gehört ins Repository und wird wie Code gepflegt.
 :::
@@ -622,11 +624,6 @@ def zaehle_luecken(zeit_s, fs: float) -> int:
     if np.any(np.diff(zeit) <= 0):
         raise ValueError("Zeitstempel müssen streng monoton wachsen (Duplikate vorher entfernen)")
     return int(np.sum(np.diff(zeit) > 1.5 / fs))
-
-# test_luecken.py (Auszug)
-def test_rundungsrauschen_ist_keine_luecke():
-    t = np.arange(0, 1, 0.001) + np.random.default_rng(0).uniform(-1e-5, 1e-5, 1000)
-    assert zaehle_luecken(np.sort(t), 1000) == 0
 ```
 
 ### Java
@@ -644,12 +641,27 @@ def test_rundungsrauschen_ist_keine_luecke():
     }
 ```
 
+### C++
+
+```cpp
+int zaehleLuecken(const std::vector<double>& zeit, double fs) {
+    if (zeit.size() < 2) return 0;
+    int n = 0;
+    for (size_t i = 1; i < zeit.size(); i++) {
+        double dt = zeit[i] - zeit[i - 1];
+        if (dt <= 0) throw std::invalid_argument("Zeitstempel müssen streng monoton wachsen");
+        if (dt > 1.5 / fs) n++;                         // Schwelle 1,5 Perioden, nicht 1: sonst Rundungsrauschen
+    }
+    return n;
+}
+```
+
 :::
 - Naive Fassung hatte drei Fehler: Schwelle 1/fs, Duplikate unbemerkt, leere Reihe
 - Die Tests decken jeden Fehler auf, bevor der Code ins Projekt geht
 - Prüfen Sie immer die Randfälle: leer, ein Wert, Duplikat, NaN
 
-[⬇ luecken.py](../code/python/luecken.py){download="luecken.py"} · [⬇ test_luecken.py](../code/python/test_luecken.py){download="test_luecken.py"} · [⬇ Luecken.java](../code/java/Luecken.java){download="Luecken.java"}
+[⬇ luecken.py](../code/python/luecken.py){download="luecken.py"} · [⬇ test_luecken.py](../code/python/test_luecken.py){download="test_luecken.py"} · [⬇ Luecken.java](../code/java/Luecken.java){download="Luecken.java"} · [⬇ luecken.cpp](../code/cpp/luecken.cpp){download="luecken.cpp"}
 
 ::: {.callout-tip appearance="simple" icon="false"}
 **Merke:** Der Assistent liefert plausiblen Code. Ob er richtig ist, entscheiden Ihre Tests.

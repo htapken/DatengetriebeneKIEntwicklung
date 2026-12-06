@@ -232,8 +232,9 @@ Load raw data, transform in the target system
 
 ## Mapping and units as code {.fs24 .codeslide}
 
-:::: {.columns}
-::: {.column width="62%"}
+::: {.panel-tabset}
+### Python
+
 ```python
 MAPPING = {
   "strom.csv":       {"t": "ts", "I_L1": ("strom_l1", "A"),
@@ -245,13 +246,37 @@ FAKTOR = {("g", "m/s^2"): 9.80665, ("mA", "A"): 1e-3}
 def umrechnen(wert, von, nach):
     return wert if von == nach else wert * FAKTOR[(von, nach)]
 ```
+
+### Java
+
+```java
+record Ziel(String spalte, String einheit) {}
+static final Map<String, Ziel> STROM = Map.of("I_L1", new Ziel("strom_l1", "A"), "I_L2", new Ziel("strom_l2", "A"));
+static final Map<String, Double> FAKTOR = Map.of("g>m/s^2", 9.80665, "mA>A", 1e-3);
+
+static double umrechnen(double wert, String von, String nach) {
+    return von.equals(nach) ? wert : wert * FAKTOR.get(von + ">" + nach);
+}
+```
+
+### C++
+
+```cpp
+struct Ziel { std::string spalte, einheit; };
+const std::map<std::string, Ziel> STROM = {{"I_L1", {"strom_l1", "A"}}, {"I_L2", {"strom_l2", "A"}}};
+const std::map<std::string, double> FAKTOR = {{"g>m/s^2", 9.80665}, {"mA>A", 1e-3}};
+
+double umrechnen(double wert, const std::string& von, const std::string& nach) {
+    return von == nach ? wert : wert * FAKTOR.at(von + ">" + nach);
+}
+```
+
 :::
-::: {.column width="38%"}
 - Mapping as data, not scattered through the code
 - Make units explicit, fix a target standard (SI)
 - Test: a known value must match after conversion
-:::
-::::
+
+[⬇ einheiten.py](../../code/python/einheiten.py){download="einheiten.py"} · [⬇ Einheiten.java](../../code/java/Einheiten.java){download="Einheiten.java"} · [⬇ einheiten.cpp](../../code/cpp/einheiten.cpp){download="einheiten.cpp"}
 
 ::: {.callout-note appearance="simple" icon="false"}
 **Source of error:** A wrong factor only shows up in the model: test conversions with reference values.
@@ -333,8 +358,9 @@ Check a sample manually
 
 ## Determine the time offset (scipy) {.fs24 .codeslide}
 
-:::: {.columns}
-::: {.column width="62%"}
+::: {.panel-tabset}
+### Python
+
 ```python
 import numpy as np
 from scipy.signal import correlate, correlation_lags
@@ -345,13 +371,43 @@ c   = correlate(a, b, mode="full")
 lag = correlation_lags(len(a), len(b))[c.argmax()]
 print("Versatz in Sekunden:", lag / fs)      # Check the sign
 ```
+
+### Java
+
+```java
+/** Versatz in Abtastwerten: Maximum der Kreuzkorrelation c[lag] = Σ a[i+lag]·b[i] (lag < 0: b liegt hinter a). */
+static int versatz(double[] a, double[] b, int maxLag) {
+    int best = 0; double bestC = Double.NEGATIVE_INFINITY;
+    for (int lag = -maxLag; lag <= maxLag; lag++) {
+        double c = 0;
+        for (int i = 0; i < b.length; i++) { int j = i + lag; if (j >= 0 && j < a.length) c += a[j] * b[i]; }
+        if (c > bestC) { bestC = c; best = lag; }
+    }
+    return best;
+}
+```
+
+### C++
+
+```cpp
+// offset in samples: maximum of the cross-correlation c[lag] = Σ a[i+lag]·b[i] (lag < 0: b lags behind a)
+int versatz(const std::vector<double>& a, const std::vector<double>& b, int maxLag) {
+    int best = 0; double bestC = -std::numeric_limits<double>::infinity();
+    for (int lag = -maxLag; lag <= maxLag; lag++) {
+        double c = 0;
+        for (int i = 0; i < (int)b.size(); i++) { int j = i + lag; if (j >= 0 && j < (int)a.size()) c += a[j] * b[i]; }
+        if (c > bestC) { bestC = c; best = lag; }
+    }
+    return best;
+}
+```
+
 :::
-::: {.column width="38%"}
 - Normalise so that the amplitude does not dominate
 - Compare only the same sampling rate
 - Document and correct the offset
-:::
-::::
+
+[⬇ zeitversatz.py](../../code/python/zeitversatz.py){download="zeitversatz.py"} · [⬇ Zeitversatz.java](../../code/java/Zeitversatz.java){download="Zeitversatz.java"} · [⬇ zeitversatz.cpp](../../code/cpp/zeitversatz.cpp){download="zeitversatz.cpp"}
 
 ::: {.callout-note appearance="simple" icon="false"}
 **Test:** Test with an artificially shifted signal before adjusting real data.
@@ -416,14 +472,21 @@ print("Versatz in Sekunden:", lag / fs)      # Check the sign
 ### Python
 
 ```python
-import pandas as pd
-
-def hampel(x: pd.Series, k=7, n_sigma=3.0):
-    fenster = 2 * k + 1
-    med = x.rolling(fenster, center=True).median()
-    mad = (x - med).abs().rolling(fenster, center=True).median()
-    schwelle = n_sigma * 1.4826 * mad     # 1,4826: Normalverteilungsfaktor
-    return (x - med).abs() > schwelle     # True = suspicious
+def hampel(x: np.ndarray, fenster: int = 21, schwelle: float = 6.0) -> np.ndarray:
+    """Gibt eine Bool-Maske zurück: True = Ausreißer. fenster ungerade, Fehlwerte (NaN) werden übersprungen."""
+    x = np.asarray(x, dtype=float)
+    n, h = len(x), fenster // 2
+    maske = np.zeros(n, dtype=bool)
+    for i in range(n):
+        if np.isnan(x[i]):
+            continue
+        w = x[max(0, i - h): i + h + 1]
+        w = w[~np.isnan(w)]
+        med = np.median(w)
+        mad = 1.4826 * np.median(np.abs(w - med))     # scaling: MAD ≈ standard deviation for normally distributed data
+        if mad > 0 and abs(x[i] - med) > schwelle * mad:
+            maske[i] = True
+    return maske
 ```
 
 ### Java
@@ -446,12 +509,34 @@ def hampel(x: pd.Series, k=7, n_sigma=3.0):
     }
 ```
 
+### C++
+
+```cpp
+// true = outlier. window odd; missing values (NaN) are skipped.
+std::vector<bool> hampel(const std::vector<double>& x, int fenster = 21, double schwelle = 6.0) {
+    int n = (int)x.size(), h = fenster / 2;
+    std::vector<bool> maske(n, false);
+    for (int i = 0; i < n; i++) {
+        if (std::isnan(x[i])) continue;
+        std::vector<double> w;
+        for (int j = std::max(0, i - h); j <= std::min(n - 1, i + h); j++)
+            if (!std::isnan(x[j])) w.push_back(x[j]);
+        double med = median(w);
+        std::vector<double> abw;
+        for (double v : w) abw.push_back(std::fabs(v - med));
+        double mad = 1.4826 * median(abw);              // MAD ≈ standard deviation for normally distributed data
+        maske[i] = mad > 0 && std::fabs(x[i] - med) > schwelle * mad;
+    }
+    return maske;
+}
+```
+
 :::
 - Median and MAD are robust against outliers themselves
 - Choose a window smaller than the typical event duration
 - Mark, do not silently delete
 
-[⬇ hampel.py](../../code/python/hampel.py){download="hampel.py"} · [⬇ test_hampel.py](../../code/python/test_hampel.py){download="test_hampel.py"} · [⬇ Hampel.java](../../code/java/Hampel.java){download="Hampel.java"}
+[⬇ hampel.py](../../code/python/hampel.py){download="hampel.py"} · [⬇ test_hampel.py](../../code/python/test_hampel.py){download="test_hampel.py"} · [⬇ Hampel.java](../../code/java/Hampel.java){download="Hampel.java"} · [⬇ hampel.cpp](../../code/cpp/hampel.cpp){download="hampel.cpp"}
 
 ::: {.callout-note appearance="simple" icon="false"}
 **Important:** An "outlier" may be the fault you are looking for: make the decision together with the domain side.
@@ -479,9 +564,10 @@ def hampel(x: pd.Series, k=7, n_sigma=3.0):
 
 ## Validation rules as code {.fs24 .codeslide}
 
-:::: {.columns}
-::: {.column width="62%"}
-```text
+::: {.panel-tabset}
+### Python
+
+```python
 regeln = {
   "zeit_monoton":    lambda d: d["ts"].is_monotonic_increasing,
   "keine_duplikate": lambda d: not d["ts"].duplicated().any(),
@@ -491,13 +577,38 @@ regeln = {
 befund = {name: bool(f(df)) for name, f in regeln.items()}
 assert all(befund.values()), befund        # Pipeline aborts on violation
 ```
+
+### Java
+
+```java
+static final Map<String, Predicate<Reihe>> REGELN = new LinkedHashMap<>();
+static {
+    REGELN.put("zeit_monoton", d -> { for (int i = 1; i < d.ts().length; i++) if (d.ts()[i] < d.ts()[i - 1]) return false; return true; });
+    REGELN.put("keine_duplikate", d -> Arrays.stream(d.ts()).distinct().count() == d.ts().length);
+    REGELN.put("strom_plausibel", d -> Arrays.stream(d.strom()).filter(v -> !Double.isNaN(v)).allMatch(v -> v >= -50 && v <= 50));
+    REGELN.put("fehlquote_ok", d -> Arrays.stream(d.strom()).filter(Double::isNaN).count() < 0.02 * d.strom().length);
+}
+```
+
+### C++
+
+```cpp
+const std::vector<std::pair<std::string, std::function<bool(const Reihe&)>>> REGELN = {
+    {"zeit_monoton",    [](const Reihe& d) { return std::is_sorted(d.ts.begin(), d.ts.end()); }},
+    {"keine_duplikate", [](const Reihe& d) { return std::set<double>(d.ts.begin(), d.ts.end()).size() == d.ts.size(); }},
+    {"strom_plausibel", [](const Reihe& d) { return std::all_of(d.strom.begin(), d.strom.end(),
+                            [](double v) { return std::isnan(v) || (v >= -50 && v <= 50); }); }},
+    {"fehlquote_ok",    [](const Reihe& d) { return std::count_if(d.strom.begin(), d.strom.end(),
+                            [](double v) { return std::isnan(v); }) < 0.02 * d.strom.size(); }},
+};
+```
+
 :::
-::: {.column width="38%"}
 - Rules as data: easy to extend
 - A failure stops the pipeline instead of loading wrong data
 - Libraries such as pandera or Great Expectations† offer similar functionality
-:::
-::::
+
+[⬇ regeln.py](../../code/python/regeln.py){download="regeln.py"} · [⬇ Regeln.java](../../code/java/Regeln.java){download="Regeln.java"} · [⬇ regeln.cpp](../../code/cpp/regeln.cpp){download="regeln.cpp"} · [⬇ antrieb_messung.csv](../../uebung/daten/antrieb_messung.csv){download="antrieb_messung.csv"}
 
 ::: {.callout-note appearance="simple" icon="false"}
 **Note:** Thresholds such as −50 to 50 A are examples and must be derived from the measuring range.
@@ -737,6 +848,8 @@ def lauf(quelle, ziel):
 - Finding goes into the quality report
 :::
 ::::
+
+[⬇ pipeline.py](../../code/python/pipeline.py){download="pipeline.py"} · [⬇ antrieb_messung.csv](../../uebung/daten/antrieb_messung.csv){download="antrieb_messung.csv"}
 
 ::: {.callout-note appearance="simple" icon="false"}
 **Note:** Log the calls: source, row counts, duration, commit.

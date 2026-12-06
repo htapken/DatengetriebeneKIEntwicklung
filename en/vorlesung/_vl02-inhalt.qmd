@@ -229,6 +229,12 @@ CREATE TABLE sensor (
 :::
 ::::
 
+::: {.dbms}
+PostgreSQL 16 (tested with 16.15; syntax unchanged in 17 and 18)
+:::
+
+[⬇ antriebsmonitor_datenbankskripte.zip](../../uebung/daten/antriebsmonitor_datenbankskripte.zip){download="antriebsmonitor_datenbankskripte.zip"}
+
 ::: {.callout-note appearance="simple" icon="false"}
 **Design:** Every relationship is 1:n: one drive has many sensors, one sensor many measurement series.
 :::
@@ -260,6 +266,12 @@ CREATE TABLE messwert (
 - The composite key prevents duplicate time points
 :::
 ::::
+
+::: {.dbms}
+PostgreSQL 16 (tested with 16.15; syntax unchanged in 17 and 18)
+:::
+
+[⬇ antriebsmonitor_datenbankskripte.zip](../../uebung/daten/antriebsmonitor_datenbankskripte.zip){download="antriebsmonitor_datenbankskripte.zip"}
 
 ::: {.callout-note appearance="simple" icon="false"}
 **Question:** What happens with two sensors with an identical timestamp in the same measurement series?
@@ -301,6 +313,12 @@ WHERE zustand IS NULL AND start_ts < now() - interval '1 year';
 :::
 ::::
 
+::: {.dbms}
+PostgreSQL 16 (tested with 16.15; syntax unchanged in 17 and 18)
+:::
+
+[⬇ antriebsmonitor_datenbankskripte.zip](../../uebung/daten/antriebsmonitor_datenbankskripte.zip){download="antriebsmonitor_datenbankskripte.zip"}
+
 ::: {.callout-note appearance="simple" icon="false"}
 **Note:** The DELETE above fails as long as measured values refer to the measurement series. Why?
 :::
@@ -339,6 +357,12 @@ SELECT * FROM messreihe WHERE zustand <> 'gesund';
 - Model missing values deliberately instead of disguising them with zero values
 :::
 ::::
+
+::: {.dbms}
+PostgreSQL 16 (tested with 16.15; syntax unchanged in 17 and 18)
+:::
+
+[⬇ antriebsmonitor_datenbankskripte.zip](../../uebung/daten/antriebsmonitor_datenbankskripte.zip){download="antriebsmonitor_datenbankskripte.zip"}
 
 ::: {.callout-note appearance="simple" icon="false"}
 **Pitfall:** A measured value of 0 is not the same as "not measured": use NULL, not 0 or −999.
@@ -388,6 +412,12 @@ WHERE EXISTS (
 :::
 ::::
 
+::: {.dbms}
+PostgreSQL 16 (tested with 16.15; syntax unchanged in 17 and 18)
+:::
+
+[⬇ antriebsmonitor_datenbankskripte.zip](../../uebung/daten/antriebsmonitor_datenbankskripte.zip){download="antriebsmonitor_datenbankskripte.zip"}
+
 ::: {.callout-note appearance="simple" icon="false"}
 **In practice:** Anti-joins are the standard tool for completeness checks.
 :::
@@ -411,6 +441,12 @@ WHERE ABS(w.wert - k.mittel) > 3 * k.s;      -- Outliers beyond 3 sigma
 - Recursive CTE for hierarchies (plant tree)
 :::
 ::::
+
+::: {.dbms}
+PostgreSQL 16 (tested with 16.15; syntax unchanged in 17 and 18)
+:::
+
+[⬇ antriebsmonitor_datenbankskripte.zip](../../uebung/daten/antriebsmonitor_datenbankskripte.zip){download="antriebsmonitor_datenbankskripte.zip"}
 
 ::: {.callout-note appearance="simple" icon="false"}
 **Note:** Depending on the version, CTEs are materialised or inlined into the query: check the plan.
@@ -437,6 +473,12 @@ ORDER BY n_spitzen DESC;
 - Order of evaluation: FROM, WHERE, GROUP BY, HAVING, SELECT, ORDER BY
 :::
 ::::
+
+::: {.dbms}
+PostgreSQL 16 (tested with 16.15; syntax unchanged in 17 and 18)
+:::
+
+[⬇ antriebsmonitor_datenbankskripte.zip](../../uebung/daten/antriebsmonitor_datenbankskripte.zip){download="antriebsmonitor_datenbankskripte.zip"}
 
 ::: {.callout-tip appearance="simple" icon="false"}
 **Key point:** Column aliases from SELECT are not yet available in WHERE and HAVING.
@@ -466,6 +508,12 @@ ORDER BY effektivwert DESC;
 :::
 ::::
 
+::: {.dbms}
+PostgreSQL 16 (tested with 16.15; syntax unchanged in 17 and 18)
+:::
+
+[⬇ antriebsmonitor_datenbankskripte.zip](../../uebung/daten/antriebsmonitor_datenbankskripte.zip){download="antriebsmonitor_datenbankskripte.zip"}
+
 ::: {.callout-note appearance="simple" icon="false"}
 **Outlook:** Such key figures are used in session 6 as features for learning methods.
 :::
@@ -490,6 +538,12 @@ ORDER BY ts;
 - PARTITION BY computes separately for each measurement series
 :::
 ::::
+
+::: {.dbms}
+PostgreSQL 16 (tested with 16.15; syntax unchanged in 17 and 18)
+:::
+
+[⬇ antriebsmonitor_datenbankskripte.zip](../../uebung/daten/antriebsmonitor_datenbankskripte.zip){download="antriebsmonitor_datenbankskripte.zip"}
 
 ::: {.callout-tip appearance="simple" icon="false"}
 **Key point:** Window functions replace many loops in Python and run where the data resides.
@@ -534,6 +588,12 @@ GROUP BY zustand;
 - Note: aggregates work by sorting; watch the runtime on large tables
 :::
 ::::
+
+::: {.dbms}
+PostgreSQL 16 (tested with 16.15; syntax unchanged in 17 and 18)
+:::
+
+[⬇ antriebsmonitor_datenbankskripte.zip](../../uebung/daten/antriebsmonitor_datenbankskripte.zip){download="antriebsmonitor_datenbankskripte.zip"}
 
 ::: {.callout-note appearance="simple" icon="false"}
 **Note:** Statistical functions are standard in PostgreSQL; the range of functions in other systems differs.
@@ -626,6 +686,12 @@ WHERE zustand = 'gesund'
 :::
 ::::
 
+::: {.dbms}
+PostgreSQL 16 (tested with 16.15; syntax unchanged in 17 and 18)
+:::
+
+[⬇ antriebsmonitor_datenbankskripte.zip](../../uebung/daten/antriebsmonitor_datenbankskripte.zip){download="antriebsmonitor_datenbankskripte.zip"}
+
 ::: {.callout-note appearance="simple" icon="false"}
 **In practice:** An index does not help when almost all rows are read. The optimiser decides based on the statistics.
 :::
@@ -671,6 +737,12 @@ Index Scan using idx_messreihe_zustand on messreihe
 :::
 ::::
 
+::: {.dbms}
+PostgreSQL 16 (output format of EXPLAIN ANALYZE)
+:::
+
+[⬇ antriebsmonitor_datenbankskripte.zip](../../uebung/daten/antriebsmonitor_datenbankskripte.zip){download="antriebsmonitor_datenbankskripte.zip"}
+
 ::: {.callout-note appearance="simple" icon="false"}
 **Note:** The output is a simplified example; format and numbers differ by version and data.
 :::
@@ -698,6 +770,12 @@ CREATE TABLE messwert_2026_02 PARTITION OF messwert
 - Indexes per partition
 :::
 ::::
+
+::: {.dbms}
+PostgreSQL 16 (tested with 16.15; syntax unchanged in 17 and 18)
+:::
+
+[⬇ antriebsmonitor_datenbankskripte.zip](../../uebung/daten/antriebsmonitor_datenbankskripte.zip){download="antriebsmonitor_datenbankskripte.zip"}
 
 ::: {.callout-note appearance="simple" icon="false"}
 **In practice:** Create partitions automatically (script or extension), otherwise the import fails because of the missing range.
@@ -791,11 +869,17 @@ with psycopg.connect("dbname=antrieb") as conn, conn.cursor() as cur:
 :::
 ::::
 
+::: {.dbms}
+PostgreSQL 16 (tested with 16.15) via psycopg 3
+:::
+
+[⬇ massenimport.py](../../code/python/massenimport.py){download="massenimport.py"} · [⬇ antriebsmonitor_datenbankskripte.zip](../../uebung/daten/antriebsmonitor_datenbankskripte.zip){download="antriebsmonitor_datenbankskripte.zip"} · [⬇ antrieb_messung.csv](../../uebung/daten/antrieb_messung.csv){download="antrieb_messung.csv"} · [⬇ antriebsmonitor_datenbankskripte.zip](../../uebung/daten/antriebsmonitor_datenbankskripte.zip){download="antriebsmonitor_datenbankskripte.zip"}
+
 ::: {.callout-note appearance="simple" icon="false"}
 **Measurement:** The timing comparison of COPY against INSERT is part of experiment 1 (import step).
 :::
 
-## Access from Python and Java: parameterised queries {.fs24 .codeslide}
+## Access from Python, Java and C++: parameterized queries {.fs18 .codeslide}
 
 ::: {.panel-tabset}
 ### Python
@@ -807,7 +891,7 @@ with conn.cursor() as cur:
     cur.execute(
         "SELECT ts, wert FROM messwert "
         "WHERE messreihe_id = %s AND ts >= %s ORDER BY ts",
-        (42, "2026-01-01"))
+        (2, "2026-03-04"))
     df = pd.DataFrame(cur.fetchall(), columns=["ts", "wert"])
 ```
 
@@ -816,29 +900,42 @@ with conn.cursor() as cur:
 ```java
 import java.sql.*;
 
-/** Zeitaggregation per JDBC (Termin 2). Benötigt den PostgreSQL-JDBC-Treiber im Klassenpfad:
+/** Zeitaggregation per JDBC auf PostgreSQL (Termin 2). Voraussetzung: Datenbank aus den Skripten
+ *  uebung/daten/antriebsmonitor_datenbankskripte.zip (postgresql/01 bis 03) und der PostgreSQL-JDBC-Treiber:
  *    java -cp postgresql.jar code/java/JdbcZeitreihe.java
  *  Zugangsdaten über Umgebungsvariablen (nie im Quelltext): PGURL, PGUSER, PGPASSWORD. */
 public class JdbcZeitreihe {
     public static void main(String[] args) throws SQLException {
         String url = System.getenv().getOrDefault("PGURL", "jdbc:postgresql://localhost:5432/antrieb");
         String sql = """
-            SELECT date_trunc('minute', zeit) AS minute, avg(wert) AS mittel, max(wert) AS spitze
+            SELECT date_trunc('second', ts) AS sekunde, avg(wert) AS mittel, max(wert) AS spitze
               FROM messwert
-             WHERE sensor_id = ? AND zeit >= ? AND zeit < ?
+             WHERE messreihe_id = ? AND ts >= ? AND ts < ?
              GROUP BY 1 ORDER BY 1
             """;
         try (Connection c = DriverManager.getConnection(url, System.getenv("PGUSER"), System.getenv("PGPASSWORD"));
              PreparedStatement ps = c.prepareStatement(sql)) {          // Bind parameters: no string concatenation, no SQL injection
-            ps.setInt(1, 1);
-            ps.setTimestamp(2, Timestamp.valueOf("2026-01-01 00:00:00"));
-            ps.setTimestamp(3, Timestamp.valueOf("2026-01-01 01:00:00"));
+            ps.setInt(1, 2);
+            ps.setTimestamp(2, Timestamp.valueOf("2026-03-04 10:00:00"));   // local time of the JVM; adjust if it differs from the UTC time zone
+            ps.setTimestamp(3, Timestamp.valueOf("2026-03-04 10:00:05"));
             try (ResultSet rs = ps.executeQuery()) {
-                while (rs.next()) System.out.printf("%s  mittel=%.3f  spitze=%.3f%n", rs.getTimestamp("minute"), rs.getDouble("mittel"), rs.getDouble("spitze"));
+                int n = 0;
+                while (rs.next()) { n++; System.out.printf("%s  mittel=%.3f  spitze=%.3f%n", rs.getTimestamp("sekunde"), rs.getDouble("mittel"), rs.getDouble("spitze")); }
+                System.out.println(n + " Zeilen");
             }
         }
     }
 }
+```
+
+### C++
+
+```cpp
+const char* sql =
+    "SELECT date_trunc('second', ts) AS sekunde, avg(wert) AS mittel, max(wert) AS spitze "
+    "FROM messwert WHERE messreihe_id = $1 AND ts >= $2 AND ts < $3 GROUP BY 1 ORDER BY 1";
+const char* par[3] = {"2", "2026-03-04 09:00:00+00", "2026-03-04 09:00:05+00"};   // gebundene Parameter
+PGresult* r = PQexecParams(c, sql, 3, nullptr, par, nullptr, nullptr, 0);
 ```
 
 :::
@@ -846,7 +943,11 @@ public class JdbcZeitreihe {
 - Never insert values into SQL by string formatting
 - Read large results in blocks (server-side cursor)
 
-[⬇ JdbcZeitreihe.java](../../code/java/JdbcZeitreihe.java){download="JdbcZeitreihe.java"}
+::: {.dbms}
+PostgreSQL 16 (tested with 16.15) via psycopg 3, JDBC and libpq
+:::
+
+[⬇ abfrage_parametrisiert.py](../../code/python/abfrage_parametrisiert.py){download="abfrage_parametrisiert.py"} · [⬇ JdbcZeitreihe.java](../../code/java/JdbcZeitreihe.java){download="JdbcZeitreihe.java"} · [⬇ pg_zeitreihe.cpp](../../code/cpp/pg_zeitreihe.cpp){download="pg_zeitreihe.cpp"} · [⬇ antriebsmonitor_datenbankskripte.zip](../../uebung/daten/antriebsmonitor_datenbankskripte.zip){download="antriebsmonitor_datenbankskripte.zip"} · [⬇ antriebsmonitor_datenbankskripte.zip](../../uebung/daten/antriebsmonitor_datenbankskripte.zip){download="antriebsmonitor_datenbankskripte.zip"}
 
 ::: {.callout-note appearance="simple" icon="false"}
 **Security:** SQL injection arises from concatenated query strings: use placeholders.
@@ -948,6 +1049,12 @@ EXPLAIN (ANALYZE, BUFFERS) SELECT ... ;          -- Plan notieren
 - Conclusion: is the index useful, yes or no, and why?
 :::
 ::::
+
+::: {.dbms}
+PostgreSQL 16 (tested with 16.15; syntax unchanged in 17 and 18)
+:::
+
+[⬇ antriebsmonitor_datenbankskripte.zip](../../uebung/daten/antriebsmonitor_datenbankskripte.zip){download="antriebsmonitor_datenbankskripte.zip"}
 
 ::: {.callout-note appearance="simple" icon="false"}
 **Evidence:** Plan and times in tabular form in the log.

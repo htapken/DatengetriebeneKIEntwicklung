@@ -2,7 +2,16 @@ numpy
 pandas
 scipy
 scikit-learn
+statsmodels
+lightgbm
 duckdb
 pyarrow
 matplotlib
 pytest
+paho-mqtt>=2.0
+psycopg[binary]>=3.1
+pymongo
+skl2onnx
+onnx
+onnxruntime
+tensorflow-cpu

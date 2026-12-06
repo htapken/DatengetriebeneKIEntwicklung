@@ -229,6 +229,8 @@ print(export_text(baum, feature_names=list(X.columns)))
 :::
 ::::
 
+[⬇ baum_lesen.py](../../code/python/baum_lesen.py){download="baum_lesen.py"} · [⬇ lager_merkmale.csv](../../uebung/daten/lager_merkmale.csv){download="lager_merkmale.csv"}
+
 ::: {.callout-note appearance="simple" icon="false"}
 **Note:** A readable tree makes features and thresholds checkable: do they fit the physics?
 :::
@@ -321,6 +323,8 @@ modell.compile("adam", "sparse_categorical_crossentropy",
 :::
 ::::
 
+[⬇ cnn_keras.py](../../code/python/cnn_keras.py){download="cnn_keras.py"}
+
 ::: {.callout-note appearance="simple" icon="false"}
 **Note:** Sketch: adapt layer sizes and window length to the data and compare with the feature baseline.
 :::
@@ -395,6 +399,8 @@ suche.fit(X_train, y_train, groups=g_train)
 - Test only once with search.best_estimator_
 :::
 ::::
+
+[⬇ pipeline_gruppensuche.py](../../code/python/pipeline_gruppensuche.py){download="pipeline_gruppensuche.py"} · [⬇ lager_merkmale.csv](../../uebung/daten/lager_merkmale.csv){download="lager_merkmale.csv"}
 
 ::: {.callout-note appearance="simple" icon="false"}
 **Note:** Report results as mean and spread across folds.
@@ -653,6 +659,8 @@ print(zufall.mean(), gruppen.mean())     # Differenz = Leckage-Effekt
 - If necessary, repeat with non-overlapping windows
 :::
 ::::
+
+[⬇ leckage_experiment.py](../../code/python/leckage_experiment.py){download="leckage_experiment.py"} · [⬇ lager_merkmale.csv](../../uebung/daten/lager_merkmale.csv){download="lager_merkmale.csv"}
 
 ::: {.callout-note appearance="simple" icon="false"}
 **Evidence:** Table of the two values with spread and an interpretation in three sentences.

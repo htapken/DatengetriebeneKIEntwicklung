@@ -469,6 +469,12 @@ VALUES ('S-017', 'MEMS-Beschleunigung', 4000,
 :::
 ::::
 
+::: {.dbms}
+PostgreSQL 16 (tested with 16.15)
+:::
+
+[⬇ antriebsmonitor_datenbankskripte.zip](../../uebung/daten/antriebsmonitor_datenbankskripte.zip){download="antriebsmonitor_datenbankskripte.zip"}
+
 ::: {.callout-note appearance="simple" icon="false"}
 **Note:** When loading the facts, the dimension row whose validity covers the measurement time is chosen.
 :::
@@ -498,6 +504,12 @@ CREATE TABLE fakt_fenster (
 - n_samples enables correct combination
 :::
 ::::
+
+::: {.dbms}
+PostgreSQL 16 (tested with 16.15)
+:::
+
+[⬇ antriebsmonitor_datenbankskripte.zip](../../uebung/daten/antriebsmonitor_datenbankskripte.zip){download="antriebsmonitor_datenbankskripte.zip"}
 
 ::: {.callout-note appearance="simple" icon="false"}
 **Design:** Surrogate keys decouple the warehouse from key changes in the sources.
@@ -542,6 +554,12 @@ GROUP BY ROLLUP (a.typ, z.zustand, date_trunc('month', t.tag));
 - GROUPING() distinguishes subtotals from NULL
 :::
 ::::
+
+::: {.dbms}
+PostgreSQL 16 (tested with 16.15)
+:::
+
+[⬇ antriebsmonitor_datenbankskripte.zip](../../uebung/daten/antriebsmonitor_datenbankskripte.zip){download="antriebsmonitor_datenbankskripte.zip"}
 
 ::: {.callout-note appearance="simple" icon="false"}
 **Note:** The same result without repeated queries: one scan, several aggregation levels.
@@ -846,6 +864,12 @@ ORDER BY f.ts;
 :::
 ::::
 
+::: {.dbms}
+PostgreSQL 16 with PostGIS 3.x
+:::
+
+[⬇ antriebsmonitor_datenbankskripte.zip](../../uebung/daten/antriebsmonitor_datenbankskripte.zip){download="antriebsmonitor_datenbankskripte.zip"}
+
 ::: {.callout-note appearance="simple" icon="false"}
 **Example:** Students of mechatronics and automotive engineering find direct follow-on cases here (vehicle and charging data).
 :::
@@ -1044,6 +1068,12 @@ con.sql("""
 :::
 ::::
 
+::: {.dbms}
+DuckDB 1.x (SQL in Python)
+:::
+
+[⬇ duckdb_gold.py](../../code/python/duckdb_gold.py){download="duckdb_gold.py"} · [⬇ lager_merkmale.csv](../../uebung/daten/lager_merkmale.csv){download="lager_merkmale.csv"} · [⬇ antriebsmonitor_datenbankskripte.zip](../../uebung/daten/antriebsmonitor_datenbankskripte.zip){download="antriebsmonitor_datenbankskripte.zip"}
+
 ::: {.callout-note appearance="simple" icon="false"}
 **Note:** The same query can be formulated against the PostgreSQL star schema from the lecture: compare the results.
 :::
@@ -1070,6 +1100,8 @@ for row in df.itertuples():
 - Compare row count of source against target
 :::
 ::::
+
+[⬇ mqtt_replay.py](../../code/python/mqtt_replay.py){download="mqtt_replay.py"} · [⬇ antrieb_messung.csv](../../uebung/daten/antrieb_messung.csv){download="antrieb_messung.csv"}
 
 ::: {.callout-note appearance="simple" icon="false"}
 **Note:** For long datasets accelerate the replay and publish in batches.

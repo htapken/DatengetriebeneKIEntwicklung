@@ -658,14 +658,17 @@ print(df["t"].diff().describe())   # Abtastintervall, Lücken
 :::
 ::::
 
+[⬇ umgebung_pruefen.py](../code/python/umgebung_pruefen.py){download="umgebung_pruefen.py"}
+
 ::: {.callout-note appearance="simple" icon="false"}
 **Hinweis:** Die Umgebung wird im Repository dokumentiert ([requirements.txt](../requirements.txt){download="requirements.txt"}), damit Ergebnisse reproduzierbar sind.
 :::
 
 ## Aliasing im Experiment (numpy) {.fs24 .codeslide}
 
-:::: {.columns}
-::: {.column width="62%"}
+::: {.panel-tabset}
+### Python
+
 ```python
 import numpy as np
 
@@ -676,13 +679,45 @@ f  = np.fft.rfftfreq(len(x), 1 / fs)
 X  = np.abs(np.fft.rfft(x))
 print(f[X.argmax()])                     # 3000.0: Alias-Frequenz
 ```
+
+### Java
+
+```java
+int fs = 10_000, n = fs;                          // eine Sekunde, Auflösung 1 Hz
+double[] x = new double[n];
+for (int i = 0; i < n; i++) x[i] = Math.sin(2 * Math.PI * 7000.0 * i / fs);
+int bestK = 0; double bestA = 0;
+for (int k = 0; k <= n / 2; k++) {                // DFT-Betrag pro Frequenzlinie k (= k Hz)
+    double re = 0, im = 0;
+    for (int i = 0; i < n; i++) { double ph = 2 * Math.PI * k * i / n; re += x[i] * Math.cos(ph); im -= x[i] * Math.sin(ph); }
+    double a = Math.hypot(re, im);
+    if (a > bestA) { bestA = a; bestK = k; }
+}
+System.out.println(bestK);                        // 3000: Alias-Frequenz
+```
+
+### C++
+
+```cpp
+const int fs = 10000, n = fs;                         // eine Sekunde, Auflösung 1 Hz
+std::vector<double> x(n);
+for (int i = 0; i < n; i++) x[i] = std::sin(2 * PI * 7000.0 * i / fs);
+int bestK = 0; double bestA = 0;
+for (int k = 0; k <= n / 2; k++) {                    // DFT-Betrag pro Frequenzlinie k (= k Hz)
+    double re = 0, im = 0;
+    for (int i = 0; i < n; i++) { double ph = 2 * PI * k * i / n; re += x[i] * std::cos(ph); im -= x[i] * std::sin(ph); }
+    double a = std::hypot(re, im);
+    if (a > bestA) { bestA = a; bestK = k; }
+}
+std::cout << bestK << '\n';                           // 3000: Alias-Frequenz
+```
+
 :::
-::: {.column width="38%"}
 - Erwartung: Spitze bei 3 kHz statt 7 kHz
 - Variation: fs verdoppeln, Ergebnis erklären
 - Tiefpass vor dem Abtasten simulieren (scipy.signal)
-:::
-::::
+
+[⬇ aliasing.py](../code/python/aliasing.py){download="aliasing.py"} · [⬇ Aliasing.java](../code/java/Aliasing.java){download="Aliasing.java"} · [⬇ aliasing.cpp](../code/cpp/aliasing.cpp){download="aliasing.cpp"}
 
 ::: {.callout-tip appearance="simple" icon="false"}
 **Aufgabe:** Ergebnis in zwei Sätzen erklären und in den Steckbrief als Hinweis zur Abtastrate übernehmen.
@@ -726,15 +761,16 @@ projekt/
 ### Python
 
 ```python
-import pandas as pd
-
-def qualitaet(df, kanal, fs, bereich):
+def qualitaet(df: pd.DataFrame, kanal: str, fs: float, bereich: tuple[float, float]) -> dict:
+    """Kennzahlen eines Kanals: Fehlquote, doppelte Zeitstempel, Lücken, Sättigung."""
     x = df[kanal]
-    dt = df["t"].diff().dropna()
-    return {"fehlquote":   x.isna().mean(),
-            "duplikate":   df["t"].duplicated().mean(),
-            "luecken":     (dt > 1.5 / fs * pd.Timedelta("1s")).sum(),
-            "sattigung":   ((x <= bereich[0]) | (x >= bereich[1])).mean()}
+    dt = df["zeit_s"].diff().dropna()
+    return {
+        "fehlquote": float(x.isna().mean()),
+        "duplikate": float(df["zeit_s"].duplicated().mean()),
+        "luecken": int((dt > 1.5 / fs).sum()),
+        "saettigung": float(((x <= bereich[0]) | (x >= bereich[1])).mean()),
+    }
 ```
 
 ### Java
@@ -755,12 +791,30 @@ def qualitaet(df, kanal, fs, bereich):
     }
 ```
 
+### C++
+
+```cpp
+Kennzahlen pruefe(const std::vector<double>& zeit, const std::vector<double>& x, double fs, double lo, double hi) {
+    int n = (int)x.size(), fehl = 0, dup = 0, luecken = 0, sat = 0;
+    for (int i = 0; i < n; i++) {
+        if (std::isnan(x[i])) { fehl++; continue; }
+        if (x[i] <= lo || x[i] >= hi) sat++;
+    }
+    for (int i = 1; i < n; i++) {
+        double dt = zeit[i] - zeit[i - 1];
+        if (dt == 0) dup++;
+        if (dt > 1.5 / fs) luecken++;
+    }
+    return {(double)fehl / n, (double)dup / n, luecken, (double)sat / n};
+}
+```
+
 :::
 - Kennzahlen je Kanal in einer Tabelle sammeln
 - Schwellen vorab festlegen und begründen
 - Befund ins Datasheet übernehmen
 
-[⬇ qualitaet.py](../code/python/qualitaet.py){download="qualitaet.py"} · [⬇ Qualitaet.java](../code/java/Qualitaet.java){download="Qualitaet.java"} · [⬇ antrieb_messung.csv](../uebung/daten/antrieb_messung.csv){download="antrieb_messung.csv"}
+[⬇ qualitaet.py](../code/python/qualitaet.py){download="qualitaet.py"} · [⬇ Qualitaet.java](../code/java/Qualitaet.java){download="Qualitaet.java"} · [⬇ qualitaet.cpp](../code/cpp/qualitaet.cpp){download="qualitaet.cpp"} · [⬇ antrieb_messung.csv](../uebung/daten/antrieb_messung.csv){download="antrieb_messung.csv"}
 
 ::: {.callout-note appearance="simple" icon="false"}
 **Hinweis:** Prüfen, ob der Zeitstempel monoton wächst, bevor Lücken gezählt werden.

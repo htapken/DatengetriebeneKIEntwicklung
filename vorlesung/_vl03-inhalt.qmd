@@ -291,6 +291,12 @@ Schreibverstärkung und Leseverstärkung abwägen
 :::
 ::::
 
+::: {.dbms}
+MongoDB 8.x (Dokumente als JSON)
+:::
+
+[⬇ antriebsmonitor_datenbankskripte.zip](../uebung/daten/antriebsmonitor_datenbankskripte.zip){download="antriebsmonitor_datenbankskripte.zip"}
+
 ::: {.callout-note appearance="simple" icon="false"}
 **Entwurf:** Einbetten, wenn Daten zusammen gelesen werden; referenzieren, wenn sie wachsen oder mehrfach genutzt werden.
 :::
@@ -326,7 +332,7 @@ Referenzieren
 
 :::: {.columns}
 ::: {.column width="62%"}
-```text
+```javascript
 db.messreihen.find(
   {"zustand": "lagerschaden_aussenring",
    "betriebspunkt.drehzahl_rpm": {"$gte": 1400}},
@@ -345,6 +351,12 @@ db.messreihen.aggregate([
 - Punktnotation für verschachtelte Felder
 :::
 ::::
+
+::: {.dbms}
+MongoDB 8.x (mongosh)
+:::
+
+[⬇ mongo_abfragen.py](../code/python/mongo_abfragen.py){download="mongo_abfragen.py"} · [⬇ antriebsmonitor_datenbankskripte.zip](../uebung/daten/antriebsmonitor_datenbankskripte.zip){download="antriebsmonitor_datenbankskripte.zip"} · [⬇ antriebsmonitor_datenbankskripte.zip](../uebung/daten/antriebsmonitor_datenbankskripte.zip){download="antriebsmonitor_datenbankskripte.zip"}
 
 ::: {.callout-note appearance="simple" icon="false"}
 **Hinweis:** Das Aggregationsgerüst entspricht GROUP BY: Ergebnisse mit der SQL-Variante aus Termin 2 vergleichen.
@@ -432,6 +444,12 @@ WHERE antrieb_id = 1 AND tag = '2026-03-04' LIMIT 100;
 :::
 ::::
 
+::: {.dbms}
+Apache Cassandra 5.0 (CQL)
+:::
+
+[⬇ antriebsmonitor_datenbankskripte.zip](../uebung/daten/antriebsmonitor_datenbankskripte.zip){download="antriebsmonitor_datenbankskripte.zip"}
+
 ::: {.callout-note appearance="simple" icon="false"}
 **Entwurf:** Pro Abfrage eine Tabelle: Redundanz ist in Spaltenfamilien üblich und gewollt.
 :::
@@ -453,6 +471,12 @@ RETURN a.id, s.messgroesse, count(m) AS n;
 - Stark bei Pfaden, Abhängigkeiten, Netzen
 :::
 ::::
+
+::: {.dbms}
+Neo4j 5 (Cypher)
+:::
+
+[⬇ antriebsmonitor_datenbankskripte.zip](../uebung/daten/antriebsmonitor_datenbankskripte.zip){download="antriebsmonitor_datenbankskripte.zip"}
 
 ::: {.callout-note appearance="simple" icon="false"}
 **Szenario:** Wirkungsketten in Anlagen: Welche Sensoren hängen an derselben Welle oder am selben Umrichter?
@@ -528,6 +552,12 @@ GROUP BY minute, sensor_id ORDER BY minute;
 :::
 ::::
 
+::: {.dbms}
+TimescaleDB 2.x auf PostgreSQL 16
+:::
+
+[⬇ antriebsmonitor_datenbankskripte.zip](../uebung/daten/antriebsmonitor_datenbankskripte.zip){download="antriebsmonitor_datenbankskripte.zip"}
+
 ::: {.callout-note appearance="simple" icon="false"}
 **Hinweis:** Beispiel einer Zeitreihenerweiterung; andere Systeme (z. B. InfluxDB) haben eigene Anfragesprachen.
 :::
@@ -551,6 +581,12 @@ SELECT add_retention_policy('messwert',   INTERVAL '365 days');
 :::
 ::::
 
+::: {.dbms}
+TimescaleDB 2.x auf PostgreSQL 16
+:::
+
+[⬇ antriebsmonitor_datenbankskripte.zip](../uebung/daten/antriebsmonitor_datenbankskripte.zip){download="antriebsmonitor_datenbankskripte.zip"}
+
 ::: {.callout-note appearance="simple" icon="false"}
 **Abwägung:** Rohdaten nach Frist löschen heißt: Aggregate vorher sichern. Fachbereich und Datenschutz einbinden.
 :::
@@ -571,6 +607,12 @@ temperatur,antrieb=1 value=61.4 1772614800000000000
 - Gleiche Tag-Menge bildet dieselbe Zeitreihe
 :::
 ::::
+
+::: {.dbms}
+InfluxDB 3 (Line Protocol)
+:::
+
+[⬇ antriebsmonitor_datenbankskripte.zip](../uebung/daten/antriebsmonitor_datenbankskripte.zip){download="antriebsmonitor_datenbankskripte.zip"}
 
 ::: {.callout-tip appearance="simple" icon="false"}
 **Merke:** Wer ein Tag mit vielen verschiedenen Werten belegt (z. B. Messreihen-ID), erzeugt sehr viele Serien.
@@ -785,6 +827,8 @@ services:
 :::
 ::::
 
+[⬇ compose.yml](../compose.yml){download="compose.yml"}
+
 ::: {.callout-note appearance="simple" icon="false"}
 **Hinweis:** Imagenamen und Versionen vor dem Einsatz prüfen; Passwörter nur für lokale Versuche.
 :::
@@ -839,6 +883,8 @@ def bench(fn, n=20):
 - Gleiche Daten, gleiche Abfragen in allen Systemen
 :::
 ::::
+
+[⬇ messskelett.py](../code/python/messskelett.py){download="messskelett.py"} · [⬇ antrieb_messung.csv](../uebung/daten/antrieb_messung.csv){download="antrieb_messung.csv"}
 
 ::: {.callout-note appearance="simple" icon="false"}
 **Fairness:** Vergleiche nur mit identischen Daten, gleicher Hardware und dokumentierten Einstellungen.

@@ -9,7 +9,7 @@ Quarto-Projekt (reveal.js) mit Folien, Lernskripten, Übungen und Beispielcode f
 | `vorlesung/` | Folien `vl01`–`vl11` (reveal.js); Inhalte in `_vlNN-inhalt.qmd`; Downloads (PDF, PPTX) |
 | `skript/` | Lernskript je Termin (gleiche Inhalte, plus vertiefende Folien) |
 | `uebung/` | Übungsblätter `ub01`–`ub11`, Daten (`uebung/daten`), Word-Downloads |
-| `code/python`, `code/java` | Beispielcode aus den Folien (Python und Java) |
+| `code/python`, `code/java`, `code/cpp` | Vollständige, lauffähige Programme zu den Code-Folien (Python für alle; Java und C++ parallel bei algorithmischen Beispielen) |
 | `loesungen/` | Musterlösungen (**nur im privaten Repo**) |
 | `tools/` | PDF-Erzeugung, Tests, Export |
 
@@ -21,6 +21,9 @@ quarto preview                 # öffentliche Sicht
 quarto render --profile lehre  # mit Musterlösungen -> _site-lehre
 bash tools/test_loesungen.sh   # alle Lösungen und Beispiele testen (privat)
 java -Dstdout.encoding=UTF-8 -ea code/java/Qualitaet.java   # Java ab 21
+g++ -std=c++17 -O2 -Wall code/cpp/qualitaet.cpp -o qualitaet && ./qualitaet
+bash tools/test_programme.sh   # alle Programme starten
+python tools/make_sqlzip.py    # create-/insert-Skripte aller DBMS als ZIP (uebung/daten)
 ```
 
 ## Zwei Repositories

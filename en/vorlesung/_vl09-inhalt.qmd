@@ -201,6 +201,8 @@ prognose = modell.predict(test.drop(columns="y"))   # Ein-Schritt-Prognose
 :::
 ::::
 
+[⬇ lag_boosting.py](../../code/python/lag_boosting.py){download="lag_boosting.py"}
+
 ::: {.callout-note appearance="simple" icon="false"}
 **Note:** This baseline often beats neural networks on short series: it belongs in every comparison.
 :::
@@ -482,8 +484,9 @@ All models on the same folds
 
 ## Evaluation protocol: rolling origin and MASE {.fs24 .codeslide}
 
-:::: {.columns}
-::: {.column width="62%"}
+::: {.panel-tabset}
+### Python
+
 ```python
 import numpy as np
 
@@ -499,13 +502,58 @@ def rolling_origin(y, h, n_folds, forecast_fn):
         scores.append(mase(y[cut:cut + h], pred, y[:cut]))
     return float(np.mean(scores))
 ```
+
+### Java
+
+```java
+static double mase(double[] yTrue, double[] yPred, double[] yTrain, int m) {
+    double skala = 0, fehler = 0;
+    for (int i = m; i < yTrain.length; i++) skala += Math.abs(yTrain[i] - yTrain[i - m]);
+    skala /= (yTrain.length - m);                                   // Naive error
+    for (int i = 0; i < yTrue.length; i++) fehler += Math.abs(yTrue[i] - yPred[i]);
+    return fehler / yTrue.length / skala;
+}
+
+static double rollingOrigin(double[] y, int h, int nFolds, BiFunction<double[], Integer, double[]> prognose) {
+    double summe = 0;
+    for (int k = nFolds; k >= 1; k--) {
+        int cut = y.length - k * h;
+        double[] vergangenheit = Arrays.copyOfRange(y, 0, cut);     // only the past visible
+        summe += mase(Arrays.copyOfRange(y, cut, cut + h), prognose.apply(vergangenheit, h), vergangenheit, 1);
+    }
+    return summe / nFolds;
+}
+```
+
+### C++
+
+```cpp
+double mase(const Reihe& yTrue, const Reihe& yPred, const Reihe& yTrain, size_t m = 1) {
+    double skala = 0, fehler = 0;
+    for (size_t i = m; i < yTrain.size(); i++) skala += std::fabs(yTrain[i] - yTrain[i - m]);
+    skala /= (yTrain.size() - m);                                       // Naive error
+    for (size_t i = 0; i < yTrue.size(); i++) fehler += std::fabs(yTrue[i] - yPred[i]);
+    return fehler / yTrue.size() / skala;
+}
+
+double rollingOrigin(const Reihe& y, size_t h, int nFolds, const std::function<Reihe(const Reihe&, size_t)>& prognose) {
+    double summe = 0;
+    for (int k = nFolds; k >= 1; k--) {
+        size_t cut = y.size() - k * h;
+        Reihe vergangenheit(y.begin(), y.begin() + cut);                // only the past visible
+        Reihe ziel(y.begin() + cut, y.begin() + cut + h);
+        summe += mase(ziel, prognose(vergangenheit, h), vergangenheit);
+    }
+    return summe / nFolds;
+}
+```
+
 :::
-::: {.column width="38%"}
 - forecast_fn encapsulates naive, ARIMA, local model or foundation model
 - MASE below 1: better than the naive forecast
 - Justify horizon h and season length m
-:::
-::::
+
+[⬇ rolling_mase.py](../../code/python/rolling_mase.py){download="rolling_mase.py"} · [⬇ RollingMase.java](../../code/java/RollingMase.java){download="RollingMase.java"} · [⬇ rolling_mase.cpp](../../code/cpp/rolling_mase.cpp){download="rolling_mase.cpp"}
 
 ::: {.callout-note appearance="simple" icon="false"}
 **Fairness:** In every fold all models see exactly the same past and are evaluated on the same target windows.
@@ -559,6 +607,8 @@ alarm = np.abs(z) > 3.5                  # Schwelle: gesunde Validierung
 - Evaluate the alarm rate per time
 :::
 ::::
+
+[⬇ anomalie_prognosefehler.py](../../code/python/anomalie_prognosefehler.py){download="anomalie_prognosefehler.py"}
 
 ::: {.callout-note appearance="simple" icon="false"}
 **Note:** The same logic works with seasonal naive, boosting or foundation model: the remainder is the comparison quantity.
@@ -775,7 +825,7 @@ Log of steps, costs, latency; evaluation of the courses (trajectories)
 **In practice:** A dedicated MCP server for the measurement database (read-only access, schema and example queries as a resource) is a sensible project topic.
 :::
 
-## Agent loop in Python and Java {.fs24 .codeslide}
+## Agent loop in Python, Java and C++ {.fs18 .codeslide}
 
 ::: {.panel-tabset}
 ### Python
@@ -824,12 +874,31 @@ def agent(aufgabe: str, modell: Modell, max_schritte: int = 8, freigabe: Callabl
     }
 ```
 
+### C++
+
+```cpp
+std::vector<Eintrag> agent(const std::string& aufgabe, const Modell& modell, int maxSchritte = 8) {
+    std::vector<Eintrag> verlauf{{"aufgabe", aufgabe}};
+    for (int schritt = 1; schritt <= maxSchritte; schritt++) {          // harte Obergrenze
+        Entscheidung e = modell(verlauf);
+        if (auto* a = std::get_if<Antwort>(&e)) { verlauf.push_back({"antwort", a->text}); return verlauf; }
+        const Aufruf& c = std::get<Aufruf>(e);
+        auto f = WERKZEUGE.find(c.werkzeug);
+        if (f == WERKZEUGE.end()) { verlauf.push_back({"fehler", "Werkzeug nicht erlaubt: " + c.werkzeug}); continue; }
+        try { verlauf.push_back({"beobachtung", f->second(c.args)}); }
+        catch (const std::exception& ex) { verlauf.push_back({"beobachtung", std::string("Fehler: ") + ex.what()}); }
+    }
+    verlauf.push_back({"abbruch", "maxSchritte erreicht"});
+    return verlauf;
+}
+```
+
 :::
 - Loop, upper limit, allowlist and error handling are code, not a model
 - The model is interchangeable: offline rule-based model in testing, language model in operation
 - Tests check upper limit and allowlist
 
-[⬇ agent.py](../../code/python/agent.py){download="agent.py"} · [⬇ test_agent.py](../../code/python/test_agent.py){download="test_agent.py"} · [⬇ Agent.java](../../code/java/Agent.java){download="Agent.java"}
+[⬇ agent.py](../../code/python/agent.py){download="agent.py"} · [⬇ test_agent.py](../../code/python/test_agent.py){download="test_agent.py"} · [⬇ Agent.java](../../code/java/Agent.java){download="Agent.java"} · [⬇ agent.cpp](../../code/cpp/agent.cpp){download="agent.cpp"}
 
 ::: {.callout-note appearance="simple" icon="false"}
 **Note:** Complete, tested files: Python 3.12+ and Java 21+ (Java 25 LTS). Run in the terminal: python [code/python/agent.py](../../code/python/agent.py){download="agent.py"} or java -ea [code/java/Agent.java](../../code/java/Agent.java){download="Agent.java"}
@@ -946,7 +1015,10 @@ def prognose_fm(y, h):
     raise NotImplementedError
 
 for name, fn in {"naive": prognose_naive, "fm": prognose_fm}.items():
-    print(name, rolling_origin(y, h=24, n_folds=10, forecast_fn=fn))
+    try:
+        print(name, rolling_origin(y, h=24, n_folds=10, forecast_fn=fn))
+    except NotImplementedError:
+        print(name, "noch nicht angeschlossen")
 ```
 :::
 ::: {.column width="38%"}
@@ -955,6 +1027,8 @@ for name, fn in {"naive": prognose_naive, "fm": prognose_fm}.items():
 - Report results with spread
 :::
 ::::
+
+[⬇ modellvergleich.py](../../code/python/modellvergleich.py){download="modellvergleich.py"} · [⬇ rolling_mase.py](../../code/python/rolling_mase.py){download="rolling_mase.py"}
 
 ::: {.callout-note appearance="simple" icon="false"}
 **Note:** Model interfaces change between versions: pin the package version.

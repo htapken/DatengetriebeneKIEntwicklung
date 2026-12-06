@@ -53,3 +53,15 @@ $sizes: 30 28 26 24 22 20 18 17 16 15 14 13 12;
 .reveal .callout p { margin: .2em 0; font-size: 1em; line-height: 1.25; }
 // Download-Links
 .reveal .slides section a[download] { font-size: .6em; }
+
+/* DBMS und Version dezent auf Datenbankfolien */
+.reveal .slides section .dbms { font-size: .42em; color: #8a99a6; text-align: right; margin: .1em .2em 0 0; font-style: italic; }
+.reveal .slides section .dbms p { margin: 0; }
+.reveal .slides section.codeslide > p a[download] { font-size: .5em; }
+
+/* Fußzeilen-Symbole (statt Emoji): Skript, Übung, Programme, Übersicht */
+.reveal .footer a.ic::before { content: ""; display: inline-block; width: 1.05em; height: 1.05em; margin-right: .3em; vertical-align: -.17em; background-repeat: no-repeat; background-position: center; background-size: contain; }
+.reveal .footer a.ic-skript::before { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230a6ebd' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 2h9l5 5v15H6z'/%3E%3Cpath d='M14 2v6h6M9 13h7M9 17h7M9 9h2'/%3E%3C/svg%3E"); }
+.reveal .footer a.ic-uebung::before { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230a6ebd' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='4' y='3' width='16' height='18' rx='2'/%3E%3Cpath d='M8 8l2 2 4-4M8 15h8'/%3E%3C/svg%3E"); }
+.reveal .footer a.ic-code::before { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230a6ebd' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M8 7l-5 5 5 5M16 7l5 5-5 5M14 4l-4 16'/%3E%3C/svg%3E"); }
+.reveal .footer a.ic-home::before { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230a6ebd' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 11l9-8 9 8M5 10v10h14V10'/%3E%3C/svg%3E"); }

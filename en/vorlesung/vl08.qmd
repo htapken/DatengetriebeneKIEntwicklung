@@ -4,7 +4,7 @@ subtitle: "Session 8 · Module 11M2000 Data-Driven (AI) Development"
 author: "Prof. Dr. Heiko Tapken · Osnabrück University of Applied Sciences · Faculty of Engineering and Computer Science"
 format:
   revealjs:
-    footer: 'Prof. Dr. Heiko Tapken · <a href="../skript/vl08.html">📖 Study script</a> · <a href="../index.html">Overview</a>'
+    footer: 'Prof. Dr. Heiko Tapken · <a class="ic ic-skript" href="../skript/vl08.html">Study script</a> · <a class="ic ic-uebung" href="../uebung/ub08.html">Exercise</a> · <a class="ic ic-code" href="../downloads.html">Programs</a> · <a class="ic ic-home" href="../index.html">Overview</a>'
     include-in-header:
       text: |
         <style>

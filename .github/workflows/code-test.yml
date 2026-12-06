@@ -17,3 +17,5 @@ jobs:
           for f in code/java/*.java; do
             if [ "$(basename $f)" = JdbcZeitreihe.java ]; then javac -d /tmp/jdbc "$f"; else java -Dstdout.encoding=UTF-8 -ea "$f" > /dev/null; fi
           done
+      - name: Alle Programme (Python, C++), ohne Datenbankserver
+        run: bash tools/test_programme.sh

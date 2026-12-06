@@ -4,7 +4,7 @@ subtitle: "Termin 1 · Modul 11M2000 Datengetriebene (KI-)Entwicklung"
 author: "Prof. Dr. Heiko Tapken · Hochschule Osnabrück · Fakultät IuI"
 format:
   revealjs:
-    footer: 'Prof. Dr. Heiko Tapken · <a href="../skript/vl01.html">📖 Lernskript</a> · <a href="../index.html">Übersicht</a>'
+    footer: 'Prof. Dr. Heiko Tapken · <a class="ic ic-skript" href="../skript/vl01.html">Lernskript</a> · <a class="ic ic-uebung" href="../uebung/ub01.html">Übung</a> · <a class="ic ic-code" href="../downloads.html">Programme</a> · <a class="ic ic-home" href="../index.html">Übersicht</a>'
     include-in-header:
       text: |
         <style>

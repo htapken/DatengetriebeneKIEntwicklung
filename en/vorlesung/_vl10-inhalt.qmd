@@ -437,12 +437,13 @@ import tensorflow as tf
 conv = tf.lite.TFLiteConverter.from_keras_model(model)
 conv.optimizations = [tf.lite.Optimize.DEFAULT]
 conv.representative_dataset = lambda: (
-    (x[None].astype("float32"),) for x in X_cal[:200])
+    [x[None].astype("float32")] for x in X_cal[:200])
 conv.target_spec.supported_ops = [tf.lite.OpsSet.TFLITE_BUILTINS_INT8]
 conv.inference_input_type  = tf.int8
 conv.inference_output_type = tf.int8
 
-open("modell_int8.tflite", "wb").write(conv.convert())
+tflite_modell = conv.convert()                       # erst konvertieren, dann schreiben
+open("modell_int8.tflite", "wb").write(tflite_modell)
 ```
 :::
 ::: {.column width="38%"}
@@ -451,6 +452,8 @@ open("modell_int8.tflite", "wb").write(conv.convert())
 - Compare file size and accuracy
 :::
 ::::
+
+[⬇ tflite_export.py](../../code/python/tflite_export.py){download="tflite_export.py"}
 
 ::: {.callout-note appearance="simple" icon="false"}
 **Alternative:** Classical models (random forest, boosting) can be exported to ONNX (e.g. skl2onnx†) and run with ONNX Runtime.
@@ -481,6 +484,8 @@ pred = sess.run(None, {sess.get_inputs()[0].name:
 :::
 ::::
 
+[⬇ onnx_export.py](../../code/python/onnx_export.py){download="onnx_export.py"} · [⬇ lager_merkmale.csv](../../uebung/daten/lager_merkmale.csv){download="lager_merkmale.csv"}
+
 ::: {.callout-note appearance="simple" icon="false"}
 **Note:** The pipeline before the model (features) is part of the deployment, not just the model.
 :::
@@ -505,11 +510,13 @@ xxd -i modell_int8.tflite > modell_daten.cc
 :::
 ::::
 
+[⬇ modell_als_c_array.py](../../code/python/modell_als_c_array.py){download="modell_als_c_array.py"}
+
 ::: {.callout-note appearance="simple" icon="false"}
 **Note:** The procedure corresponds to the usual path with TFLite Micro (LiteRT family); check details per toolchain and version.
 :::
 
-## Quantisation by hand: int8 in Python and Java {.fs24 .codeslide}
+## Manual quantization: int8 in Python, Java and C++ {.fs18 .codeslide}
 
 ::: {.panel-tabset}
 ### Python
@@ -537,12 +544,26 @@ def dequantisiere(q: np.ndarray, s: float) -> np.ndarray:
     }
 ```
 
+### C++
+
+```cpp
+Quant quantisiere(const std::vector<float>& w) {
+    float max = 0;
+    for (float v : w) max = std::max(max, std::fabs(v));
+    float s = max / 127.f;
+    Quant r{std::vector<int8_t>(w.size()), s};
+    for (size_t i = 0; i < w.size(); i++)
+        r.q[i] = (int8_t)std::max(-127L, std::min(127L, std::lround(w[i] / s)));
+    return r;
+}
+```
+
 :::
 - Symmetric, per tensor: scale s = max|w| / 127
 - Rounding error at most s/2
 - Memory down to a quarter
 
-[⬇ quantisierung.py](../../code/python/quantisierung.py){download="quantisierung.py"} · [⬇ Quantisierung.java](../../code/java/Quantisierung.java){download="Quantisierung.java"}
+[⬇ quantisierung.py](../../code/python/quantisierung.py){download="quantisierung.py"} · [⬇ Quantisierung.java](../../code/java/Quantisierung.java){download="Quantisierung.java"} · [⬇ quantisierung.cpp](../../code/cpp/quantisierung.cpp){download="quantisierung.cpp"}
 
 ::: {.callout-tip appearance="simple" icon="false"}
 **Key point:** Frameworks (LiteRT, ONNX Runtime, ExecuTorch) automate exactly this calculation, with calibration and per channel.
@@ -783,6 +804,8 @@ print(f"Median {np.median(t):.2f} ms, p95 {np.percentile(t, 95):.2f} ms")
 - Input as in operation (window size)
 :::
 ::::
+
+[⬇ onnx_export.py](../../code/python/onnx_export.py){download="onnx_export.py"} · [⬇ latenz_onnx.py](../../code/python/latenz_onnx.py){download="latenz_onnx.py"} · [⬇ lager_merkmale.csv](../../uebung/daten/lager_merkmale.csv){download="lager_merkmale.csv"}
 
 ::: {.callout-note appearance="simple" icon="false"}
 **Pitfall:** Measurements on the laptop are not measurements on the device: state the target hardware.

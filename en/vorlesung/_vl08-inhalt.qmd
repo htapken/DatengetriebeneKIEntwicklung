@@ -297,6 +297,8 @@ print((labels == -1).mean())                    # Rauschanteil
 :::
 ::::
 
+[⬇ dbscan_kdist.py](../../code/python/dbscan_kdist.py){download="dbscan_kdist.py"} · [⬇ lager_merkmale.csv](../../uebung/daten/lager_merkmale.csv){download="lager_merkmale.csv"}
+
 ::: {.callout-note appearance="simple" icon="false"}
 **Note:** The heuristic gives a start value: ε should be adjusted with a stability check and domain knowledge.
 :::
@@ -341,10 +343,11 @@ print((labels == -1).mean())                    # Rauschanteil
 **Reading:** The grey lines show which points of the two series DTW assigns to each other; stretching and compression are compensated.
 :::
 
-## DTW with band (Python sketch) {.fs24 .codeslide}
+## DTW with band (Python, Java, C++) {.fs18 .codeslide}
 
-:::: {.columns}
-::: {.column width="62%"}
+::: {.panel-tabset}
+### Python
+
 ```python
 import numpy as np
 
@@ -357,13 +360,47 @@ def dtw(a, b, band=50):
             D[i, j] = c + min(D[i - 1, j], D[i, j - 1], D[i - 1, j - 1])
     return D[n, m]
 ```
+
+### Java
+
+```java
+static double dtw(double[] a, double[] b, int band) {
+    int n = a.length, m = b.length;
+    double[][] d = new double[n + 1][m + 1];
+    for (double[] z : d) Arrays.fill(z, Double.POSITIVE_INFINITY);
+    d[0][0] = 0;
+    for (int i = 1; i <= n; i++)
+        for (int j = Math.max(1, i - band); j <= Math.min(m, i + band); j++) {
+            double c = Math.abs(a[i - 1] - b[j - 1]);
+            d[i][j] = c + Math.min(d[i - 1][j], Math.min(d[i][j - 1], d[i - 1][j - 1]));
+        }
+    return d[n][m];
+}
+```
+
+### C++
+
+```cpp
+double dtw(const std::vector<double>& a, const std::vector<double>& b, int band = 50) {
+    const double INF = std::numeric_limits<double>::infinity();
+    int n = (int)a.size(), m = (int)b.size();
+    std::vector<std::vector<double>> D(n + 1, std::vector<double>(m + 1, INF));
+    D[0][0] = 0.0;
+    for (int i = 1; i <= n; i++)
+        for (int j = std::max(1, i - band); j <= std::min(m, i + band); j++) {
+            double c = std::fabs(a[i - 1] - b[j - 1]);
+            D[i][j] = c + std::min({D[i - 1][j], D[i][j - 1], D[i - 1][j - 1]});
+        }
+    return D[n][m];
+}
+```
+
 :::
-::: {.column width="38%"}
 - Band limits the computing time
 - For production: use optimised libraries
 - Z-normalise the series before DTW
-:::
-::::
+
+[⬇ dtw.py](../../code/python/dtw.py){download="dtw.py"} · [⬇ Dtw.java](../../code/java/Dtw.java){download="Dtw.java"} · [⬇ dtw.cpp](../../code/cpp/dtw.cpp){download="dtw.cpp"}
 
 ::: {.callout-note appearance="simple" icon="false"}
 **Note:** Teaching sketch: for series beyond a few thousand values compiled implementations are needed.
@@ -456,6 +493,8 @@ alarm = -modell.score_samples(X_test) > schwelle
 :::
 ::::
 
+[⬇ isolation_forest.py](../../code/python/isolation_forest.py){download="isolation_forest.py"} · [⬇ lager_merkmale.csv](../../uebung/daten/lager_merkmale.csv){download="lager_merkmale.csv"}
+
 ::: {.callout-tip appearance="simple" icon="false"}
 **Key point:** The threshold is an operating decision: 1 % false alarms at 10 measurements per day are about one false alarm per ten days.
 :::
@@ -495,6 +534,8 @@ fehler = ((ae.predict(X_test) - X_test) ** 2).mean(axis=1)  # Score
 - Threshold from healthy validation
 :::
 ::::
+
+[⬇ autoencoder_keras.py](../../code/python/autoencoder_keras.py){download="autoencoder_keras.py"} · [⬇ lager_merkmale.csv](../../uebung/daten/lager_merkmale.csv){download="lager_merkmale.csv"}
 
 ::: {.callout-note appearance="simple" icon="false"}
 **Risk:** Networks that are too large also reconstruct anomalies well ("over-reconstruction"): keep the bottleneck small.
@@ -646,6 +687,8 @@ print(ap, (score > schwelle_val).mean())        # PR-AUC, Alarmrate
 - Convert the alarm rate per time into operating quantities
 :::
 ::::
+
+[⬇ isolation_forest.py](../../code/python/isolation_forest.py){download="isolation_forest.py"} · [⬇ lager_merkmale.csv](../../uebung/daten/lager_merkmale.csv){download="lager_merkmale.csv"}
 
 ::: {.callout-note appearance="simple" icon="false"}
 **Evidence:** Figure (PR curve), threshold with justification and alarm statistics.

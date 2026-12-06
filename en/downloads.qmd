@@ -6,7 +6,7 @@ format:
     include-before-body: ../assets/header-root-en.html
 ---
 
-All files can be downloaded. Python 3.10 or later (`pip install numpy pandas scipy scikit-learn duckdb pyarrow pytest`), Java 21 or later: `java -ea File.java`; for umlauts in the output use `java -Dstdout.encoding=UTF-8 -ea File.java`. The code keeps its German identifiers and comments.
+All files can be downloaded. Python 3.10 or later (`pip install -r requirements.txt`), Java 21 or later: `java -ea File.java`; for umlauts in the output use `java -Dstdout.encoding=UTF-8 -ea File.java`; C++17: `g++ -std=c++17 -O2 -Wall file.cpp -o program` (`pg_zeitreihe.cpp` additionally with `-I/usr/include/postgresql -lpq`). Every program is complete and runnable; the call is given in its header comment. Database scripts (create/insert) for all systems: [antriebsmonitor_datenbankskripte.zip](../uebung/daten/antriebsmonitor_datenbankskripte.zip){download="antriebsmonitor_datenbankskripte.zip"} (versions: see README.txt inside). The code keeps its German identifiers and comments.
 
 ## Slides
 
@@ -41,6 +41,7 @@ All files can be downloaded. Python 3.10 or later (`pip install numpy pandas sci
 | 11 | [Exercise11_Worksheet.docx](uebung/downloads/Exercise11_Worksheet.docx){download="Exercise11_Worksheet.docx"} |
 
 - [antrieb_messung.csv](../uebung/daten/antrieb_messung.csv){download="antrieb_messung.csv"}
+- [antriebsmonitor_datenbankskripte.zip](../uebung/daten/antriebsmonitor_datenbankskripte.zip){download="antriebsmonitor_datenbankskripte.zip"}
 - [erzeuge_daten.py](../uebung/daten/erzeuge_daten.py){download="erzeuge_daten.py"}
 - [lager_merkmale.csv](../uebung/daten/lager_merkmale.csv){download="lager_merkmale.csv"}
 - [lager_signal.csv](../uebung/daten/lager_signal.csv){download="lager_signal.csv"}
@@ -50,20 +51,79 @@ All files can be downloaded. Python 3.10 or later (`pip install numpy pandas sci
 
 | File | Language | Used in |
 |---|---|---|
+| [code/cpp/agent.cpp](../code/cpp/agent.cpp){download="agent.cpp"} | C++ | Session 9 |
+| [code/cpp/aliasing.cpp](../code/cpp/aliasing.cpp){download="aliasing.cpp"} | C++ | Session 1 |
+| [code/cpp/bootstrap.cpp](../code/cpp/bootstrap.cpp){download="bootstrap.cpp"} | C++ | Session 6 |
+| [code/cpp/dtw.cpp](../code/cpp/dtw.cpp){download="dtw.cpp"} | C++ | Session 8 |
+| [code/cpp/einheiten.cpp](../code/cpp/einheiten.cpp){download="einheiten.cpp"} | C++ | Session 4 |
+| [code/cpp/fensterung.cpp](../code/cpp/fensterung.cpp){download="fensterung.cpp"} | C++ | Session 6 |
+| [code/cpp/hampel.cpp](../code/cpp/hampel.cpp){download="hampel.cpp"} | C++ | Session 4 |
+| [code/cpp/luecken.cpp](../code/cpp/luecken.cpp){download="luecken.cpp"} | C++ | Session 11 |
+| [code/cpp/merkmale.cpp](../code/cpp/merkmale.cpp){download="merkmale.cpp"} | C++ | Session 6 |
+| [code/cpp/pg_zeitreihe.cpp](../code/cpp/pg_zeitreihe.cpp){download="pg_zeitreihe.cpp"} | C++ | Session 2 |
+| [code/cpp/qualitaet.cpp](../code/cpp/qualitaet.cpp){download="qualitaet.cpp"} | C++ | Session 1 |
+| [code/cpp/quantisierung.cpp](../code/cpp/quantisierung.cpp){download="quantisierung.cpp"} | C++ | Session 10 |
+| [code/cpp/regeln.cpp](../code/cpp/regeln.cpp){download="regeln.cpp"} | C++ | Session 4 |
+| [code/cpp/rolling_mase.cpp](../code/cpp/rolling_mase.cpp){download="rolling_mase.cpp"} | C++ | Session 9 |
+| [code/cpp/zeitversatz.cpp](../code/cpp/zeitversatz.cpp){download="zeitversatz.cpp"} | C++ | Session 4 |
 | [code/java/Agent.java](../code/java/Agent.java){download="Agent.java"} | Java | Session 9 |
+| [code/java/Aliasing.java](../code/java/Aliasing.java){download="Aliasing.java"} | Java | Session 1 |
+| [code/java/Bootstrap.java](../code/java/Bootstrap.java){download="Bootstrap.java"} | Java | Session 6 |
+| [code/java/Dtw.java](../code/java/Dtw.java){download="Dtw.java"} | Java | Session 8 |
+| [code/java/Einheiten.java](../code/java/Einheiten.java){download="Einheiten.java"} | Java | Session 4 |
+| [code/java/Fensterung.java](../code/java/Fensterung.java){download="Fensterung.java"} | Java | Session 6 |
 | [code/java/Hampel.java](../code/java/Hampel.java){download="Hampel.java"} | Java | Session 4 |
 | [code/java/JdbcZeitreihe.java](../code/java/JdbcZeitreihe.java){download="JdbcZeitreihe.java"} | Java | Session 2 |
 | [code/java/Luecken.java](../code/java/Luecken.java){download="Luecken.java"} | Java | Session 11 |
 | [code/java/Merkmale.java](../code/java/Merkmale.java){download="Merkmale.java"} | Java | Session 6 |
 | [code/java/Qualitaet.java](../code/java/Qualitaet.java){download="Qualitaet.java"} | Java | Session 1 |
 | [code/java/Quantisierung.java](../code/java/Quantisierung.java){download="Quantisierung.java"} | Java | Session 10 |
+| [code/java/Regeln.java](../code/java/Regeln.java){download="Regeln.java"} | Java | Session 4 |
+| [code/java/RollingMase.java](../code/java/RollingMase.java){download="RollingMase.java"} | Java | Session 9 |
+| [code/java/Zeitversatz.java](../code/java/Zeitversatz.java){download="Zeitversatz.java"} | Java | Session 4 |
+| [code/python/abfrage_parametrisiert.py](../code/python/abfrage_parametrisiert.py){download="abfrage_parametrisiert.py"} | Python | Session 2 |
 | [code/python/agent.py](../code/python/agent.py){download="agent.py"} | Python | Session 9 |
+| [code/python/aliasing.py](../code/python/aliasing.py){download="aliasing.py"} | Python | Session 1 |
+| [code/python/anomalie_prognosefehler.py](../code/python/anomalie_prognosefehler.py){download="anomalie_prognosefehler.py"} | Python | Session 9 |
+| [code/python/autoencoder_keras.py](../code/python/autoencoder_keras.py){download="autoencoder_keras.py"} | Python | Session 8 |
+| [code/python/baum_lesen.py](../code/python/baum_lesen.py){download="baum_lesen.py"} | Python | Session 7 |
+| [code/python/bootstrap.py](../code/python/bootstrap.py){download="bootstrap.py"} | Python | Session 6 |
+| [code/python/cnn_keras.py](../code/python/cnn_keras.py){download="cnn_keras.py"} | Python | Session 7 |
+| [code/python/dbscan_kdist.py](../code/python/dbscan_kdist.py){download="dbscan_kdist.py"} | Python | Session 8 |
+| [code/python/dtw.py](../code/python/dtw.py){download="dtw.py"} | Python | Session 8 |
+| [code/python/duckdb_gold.py](../code/python/duckdb_gold.py){download="duckdb_gold.py"} | Python | Session 5 |
+| [code/python/eda.py](../code/python/eda.py){download="eda.py"} | Python | Session 6 |
+| [code/python/einheiten.py](../code/python/einheiten.py){download="einheiten.py"} | Python | Session 4 |
+| [code/python/fensterung.py](../code/python/fensterung.py){download="fensterung.py"} | Python | Session 6 |
 | [code/python/gruppen_split.py](../code/python/gruppen_split.py){download="gruppen_split.py"} | Python | Session 7 |
 | [code/python/hampel.py](../code/python/hampel.py){download="hampel.py"} | Python | Session 4 |
+| [code/python/hypothesentest.py](../code/python/hypothesentest.py){download="hypothesentest.py"} | Python | Session 6 |
+| [code/python/isolation_forest.py](../code/python/isolation_forest.py){download="isolation_forest.py"} | Python | Session 8 |
+| [code/python/lag_boosting.py](../code/python/lag_boosting.py){download="lag_boosting.py"} | Python | Session 9 |
+| [code/python/latenz_onnx.py](../code/python/latenz_onnx.py){download="latenz_onnx.py"} | Python | Session 10 |
+| [code/python/leckage_experiment.py](../code/python/leckage_experiment.py){download="leckage_experiment.py"} | Python | Session 7 |
 | [code/python/luecken.py](../code/python/luecken.py){download="luecken.py"} | Python | Session 11 |
+| [code/python/massenimport.py](../code/python/massenimport.py){download="massenimport.py"} | Python | Session 2 |
 | [code/python/merkmale.py](../code/python/merkmale.py){download="merkmale.py"} | Python | Session 6 |
+| [code/python/merkmale_tabelle.py](../code/python/merkmale_tabelle.py){download="merkmale_tabelle.py"} | Python | Session 6 |
+| [code/python/messskelett.py](../code/python/messskelett.py){download="messskelett.py"} | Python | Session 3 |
+| [code/python/modell_als_c_array.py](../code/python/modell_als_c_array.py){download="modell_als_c_array.py"} | Python | Session 10 |
+| [code/python/modellvergleich.py](../code/python/modellvergleich.py){download="modellvergleich.py"} | Python | Session 9 |
+| [code/python/mongo_abfragen.py](../code/python/mongo_abfragen.py){download="mongo_abfragen.py"} | Python | Session 3 |
+| [code/python/mqtt_replay.py](../code/python/mqtt_replay.py){download="mqtt_replay.py"} | Python | Session 5 |
+| [code/python/onnx_export.py](../code/python/onnx_export.py){download="onnx_export.py"} | Python | Session 10 |
+| [code/python/pca_diagnose.py](../code/python/pca_diagnose.py){download="pca_diagnose.py"} | Python | Session 6 |
+| [code/python/pipeline.py](../code/python/pipeline.py){download="pipeline.py"} | Python | Session 4 |
+| [code/python/pipeline_gruppensuche.py](../code/python/pipeline_gruppensuche.py){download="pipeline_gruppensuche.py"} | Python | Session 7 |
 | [code/python/qualitaet.py](../code/python/qualitaet.py){download="qualitaet.py"} | Python | Session 1 |
 | [code/python/quantisierung.py](../code/python/quantisierung.py){download="quantisierung.py"} | Python | Session 10 |
+| [code/python/regeln.py](../code/python/regeln.py){download="regeln.py"} | Python | Session 4 |
+| [code/python/rolling_mase.py](../code/python/rolling_mase.py){download="rolling_mase.py"} | Python | Session 9 |
+| [code/python/stl_zerlegung.py](../code/python/stl_zerlegung.py){download="stl_zerlegung.py"} | Python | Session 6 |
 | [code/python/test_agent.py](../code/python/test_agent.py){download="test_agent.py"} | Python | Session 9 |
 | [code/python/test_hampel.py](../code/python/test_hampel.py){download="test_hampel.py"} | Python | Session 4 |
 | [code/python/test_luecken.py](../code/python/test_luecken.py){download="test_luecken.py"} | Python | Session 11 |
+| [code/python/tflite_export.py](../code/python/tflite_export.py){download="tflite_export.py"} | Python | Session 10 |
+| [code/python/umgebung_pruefen.py](../code/python/umgebung_pruefen.py){download="umgebung_pruefen.py"} | Python | Session 1 |
+| [code/python/welch.py](../code/python/welch.py){download="welch.py"} | Python | Session 6 |
+| [code/python/zeitversatz.py](../code/python/zeitversatz.py){download="zeitversatz.py"} | Python | Session 4 |
