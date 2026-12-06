@@ -32,7 +32,7 @@ java -Dstdout.encoding=UTF-8 -ea code/java/Qualitaet.java   # Java ab 21
 ./sync_repos.sh -m "Update Termin 9"
 ```
 
-Voraussetzungen: `git`, `unzip`, `rsync`; optional `gh` (prüft die Sichtbarkeit der Repos). Die Pipelines (`.github/workflows`) bauen die Website per GitHub Pages (öffentlich), testen den Beispielcode (öffentlich) und die Musterlösungen sowie das Lehrpaket (nur privat).
+Voraussetzungen: `git`, `unzip`, `tar`; optional `gh` (prüft die Sichtbarkeit der Repos). Die Pipelines (`.github/workflows`) bauen die Website per GitHub Pages (öffentlich), testen den Beispielcode (öffentlich) und die Musterlösungen sowie das Lehrpaket (nur privat).
 
 ## Lizenz
 

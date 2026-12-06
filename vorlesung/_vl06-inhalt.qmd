@@ -5,7 +5,7 @@
 - Überblick: Analyseprozess und Fragetypen
 - Hypothesennutzende und -generierende Analyse, Mehrfachtests
 - Explorative Analyse: Statistik, Verteilungen, Korrelation, Zeitreihenstruktur
-- Signale im Frequenzbereich: FFT, Fenster, Welch, STFT, Wavelets, Hüllkurve
+- Signale im Frequenzbereich: Fast Fourier Transform (schnelle Fourier-Transformation) (FFT), Fenster, Welch, Short-Time Fourier Transform (STFT), Wavelets, Hüllkurve
 - Merkmale, Skalierung, Dimensionsreduktion, Merkmalsauswahl
 - Tests, Bootstrap, Visualisierung, Klassen von Lernverfahren
 
@@ -32,7 +32,7 @@ Verstehen
 ::: {.card-h}
 Anwenden
 :::
-- EDA an den Projektdaten durchführen
+- Explorative Datenanalyse (EDA) an den Projektdaten durchführen
 - Features berechnen und tabellieren
 - Hypothesen formulieren und prüfen
 :::
@@ -127,7 +127,7 @@ Ergebnis, Unsicherheit, Grenzen
 
 | Typ | Frage | Beispiel |
 |---|---|---|
-| Deskriptiv | Was ist passiert? | RMS je Zustand und Betriebspunkt |
+| Deskriptiv | Was ist passiert? | Root Mean Square (Effektivwert) (RMS) je Zustand und Betriebspunkt |
 | Diagnostisch | Warum ist es passiert? | Welche Frequenzen unterscheiden Lagerschäden? |
 | Prädiktiv | Was wird passieren? | Restlebensdauer, Zustandsklasse |
 | Präskriptiv | Was soll getan werden? | Wartung planen, Betriebspunkt anpassen |
@@ -258,7 +258,7 @@ plt.show()
 - **Ursachen für Nichtstationarität:** Trend (Verschleiß), Saison (Tageszyklus), Betriebspunktwechsel
 - **Prüfen:** Gleitende Mittel und Varianz zeichnen; Tests wie der Augmented-Dickey-Fuller-Test†
 - **Beheben:** Differenzieren, Trend abziehen, nach Betriebspunkt segmentieren
-- **Folge für ML:** Verteilungsverschiebung zwischen Training und Einsatz (Drift)
+- **Folge für Maschinelles Lernen (ML):** Verteilungsverschiebung zwischen Training und Einsatz (Drift)
 
 ::: {.callout-tip appearance="simple" icon="false"}
 **Merke:** Nichtstationarität ist bei Zustandsüberwachung kein Störfall, sondern das Signal: Der Verschleiß ist der Trend.
@@ -385,7 +385,7 @@ band = p[(f >= 1000) & (f < 5000)].sum()     # Leistung im Band
 - **Kurzzeit-Fourier-Transformation (STFT):** FFT über gleitende Fenster ergibt ein Spektrogramm
 - **Anwendung:** Anlaufvorgänge, drehzahlveränderliche Betriebspunkte, Stoßereignisse
 - **Ordnungsanalyse:** bei veränderlicher Drehzahl Frequenzen auf Vielfache der Drehfrequenz beziehen
-- **Als Eingabe für CNNs:** Spektrogramme als Bilder oder Tensoren
+- **Als Eingabe für Convolutional Neural Networks (CNNs):** Spektrogramme als Bilder oder Tensoren
 - **Werkzeug:** scipy.signal.spectrogram, librosa†
 
 ::: {.callout-tip appearance="simple" icon="false"}
@@ -412,7 +412,7 @@ band = p[(f >= 1000) & (f < 5000)].sum()     # Leistung im Band
 **Hinweis:** Wavelets ergänzen die FFT, ersetzen sie nicht: Mit einem einfachen Spektralmerkmal-Baseline beginnen.
 :::
 
-## Hüllkurvenanalyse für Lagerdiagnose {.fs28}
+## Hüllkurvenanalyse für Lagerdiagnose {.fs24}
 
 ::::: {.steps .cols3}
 ::: {.step}
@@ -449,7 +449,7 @@ FFT der Hüllkurve
 ::: {.step-h}
 6. 6. Vergleich
 :::
-Linien bei BPFO, BPFI, BSF und Harmonischen suchen
+Linien bei Ball Pass Frequency Outer Race (Überrollfrequenz Außenring) (BPFO), Ball Pass Frequency Inner Race (Überrollfrequenz Innenring) (BPFI), BSF und Harmonischen suchen
 :::
 :::::
 
@@ -606,7 +606,7 @@ P = pca.transform(Z)                     # Koordinaten für Streudiagramm
 ![Abbildung: PCA synthetischer Merkmale](/vorlesung/bilder/f06_pca.png){fig-align="center" fig-alt="Abbildung: PCA synthetischer Merkmale"}
 
 ::: {.callout-note appearance="simple" icon="false"}
-**Lesart:** Merkmale dreier Zustände (je 200 Fenster, synthetisch) in den ersten beiden Hauptkomponenten. Gruppen überlappen teilweise: PCA zeigt Struktur, belegt aber keine Trennbarkeit.
+**Lesart:** Merkmale dreier Zustände (je 200 Fenster, synthetisch) in den ersten beiden Hauptkomponenten. Gruppen überlappen teilweise: Principal Component Analysis (Hauptkomponentenanalyse) (PCA) zeigt Struktur, belegt aber keine Trennbarkeit.
 :::
 
 ## t-SNE und UMAP: Vorsicht beim Deuten {.fs28}
@@ -635,10 +635,10 @@ P = pca.transform(Z)                     # Koordinaten für Streudiagramm
 
 ## Klassenungleichgewicht: Umgang {.fs28}
 
-- **Metriken:** F1, Recall, PR-AUC statt Accuracy
+- **Metriken:** F1, Recall, Fläche unter der Precision-Recall-Kurve (PR-AUC) statt Accuracy
 - **Klassengewichte:** seltene Klasse im Verlust höher gewichten
 - **Unterabtastung:** häufige Klasse reduzieren (Informationsverlust)
-- **Überabtastung:** Duplizieren oder SMOTE†; nur im Trainingsteil, nie vor dem Split
+- **Überabtastung:** Duplizieren oder Synthetic Minority Oversampling Technique (SMOTE)†; nur im Trainingsteil, nie vor dem Split
 - **Mehr Daten für seltene Klassen:** Prüfstandsversuche, Simulation, Augmentierung
 
 ::: {.callout-note appearance="simple" icon="false"}
@@ -860,7 +860,7 @@ pd.DataFrame(zeilen).to_parquet("fenster_features.parquet")
 - Kotu, Vijay: Predictive Analytics and Data Mining (2014)
 - MS-Index: Fast Top-k Subsequence Search for Multivariate Time Series (VLDB 2026)
 - Yeh et al.: Matrix Profile I (ICDM 2016)†
-- Su, Lee: PHM-Data-Challenge-Review (arXiv:2312.16810)
+- Su, Lee: PHM-Data-Challenge-Review (PHM: Prognostics and Health Management (Zustandsüberwachung und Prognose)) (arXiv:2312.16810)
 - Randall, Antoni: Rolling element bearing diagnostics (MSSP 2011)†
 
 ::: {.callout-note appearance="simple" icon="false"}

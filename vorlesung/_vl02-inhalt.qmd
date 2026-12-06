@@ -2,12 +2,12 @@
 
 ## Agenda {.fs26}
 
-- Überblick: SQL-Sprachteile und Aufbau eines DBMS
-- Relationenmodell, Schema AntriebsMonitor, CRUD
-- Abfragen: Joins, Aggregation, CTE, Fensterfunktionen
+- Überblick: SQL-Sprachteile (SQL: Structured Query Language) und Aufbau eines Datenbankmanagementsystems (DBMS)
+- Relationenmodell, Schema AntriebsMonitor, Create, Read, Update, Delete (CRUD)
+- Abfragen: Joins, Aggregation, Common Table Expression (CTE), Fensterfunktionen
 - Entwurf: Normalisierung, Schlüssel, Denormalisierung
 - Interna: Indizes, Optimierer, EXPLAIN, Partitionierung
-- Betrieb: Transaktionen, MVCC, Import, Sicherheit, Backup
+- Betrieb: Transaktionen, Multi-Version Concurrency Control (MVCC), Import, Sicherheit, Backup
 
 ## Lernziele {.fs22}
 
@@ -17,8 +17,8 @@
 Wissen
 :::
 - Relationenmodell, Schlüssel, Fremdschlüssel
-- SQL-Sprachteile DDL, DML, DQL
-- ACID-Eigenschaften
+- SQL-Sprachteile Data Definition Language (DDL), Data Manipulation Language (DML), Data Query Language (DQL)
+- ACID-Eigenschaften (ACID: Atomicity, Consistency, Isolation, Durability)
 :::
 ::: {.column width="33%"}
 ::: {.card-h}
@@ -86,8 +86,8 @@ Anwenden
 | DDL (Definition) | Strukturen anlegen und ändern | CREATE, ALTER, DROP |
 | DML (Manipulation) | Daten ändern | INSERT, UPDATE, DELETE, COPY |
 | DQL (Abfrage) | Daten lesen | SELECT |
-| DCL (Kontrolle) | Rechte steuern | GRANT, REVOKE |
-| TCL (Transaktion) | Änderungen bündeln | BEGIN, COMMIT, ROLLBACK |
+| Data Control Language (DCL) (Kontrolle) | Rechte steuern | GRANT, REVOKE |
+| Transaction Control Language (TCL) (Transaktion) | Änderungen bündeln | BEGIN, COMMIT, ROLLBACK |
 
 ## Aufbau eines relationalen DBMS {.fs28}
 
@@ -162,6 +162,30 @@ Auswertung
 
 ::: {.callout-note appearance="simple" icon="false"}
 **Grundsatz:** Relationale Systeme halten Struktur und Konsistenz; sehr große Signalmengen liegen oft in Dateien oder Spezialsystemen.
+:::
+
+## Entwurf zuerst: ER-Notation nach Elmasri und Navathe {.fs26 .tbl}
+
+| Symbol | Bedeutung | Im Beispiel |
+|---|---|---|
+| Rechteck | Entitätstyp | ANTRIEB, SENSOR, MESSREIHE |
+| Doppeltes Rechteck | schwacher Entitätstyp (nur mit Eigentümer identifizierbar) | MESSWERT |
+| Ellipse, Schlüssel unterstrichen | Attribut; Schlüsselattribut | sensor_id |
+| gestrichelt unterstrichen | Teilschlüssel des schwachen Entitätstyps | ts |
+| Raute (doppelt) | Beziehungstyp (identifizierend) | hat, liefert, enthält |
+| 1 und N an der Linie | Kardinalitätsverhältnis | ein Antrieb, viele Sensoren |
+| Doppellinie | totale Teilnahme: jede Instanz nimmt teil | jeder Sensor gehört zu einem Antrieb |
+
+::: {.callout-tip appearance="simple" icon="false"}
+**Merke:** Das ER-Diagramm (ER: Entity-Relationship) ist der konzeptionelle Entwurf. Daraus folgt im nächsten Schritt das relationale Schema.
+:::
+
+## ER-Diagramm AntriebsMonitor {.hasfig}
+
+![ER-Diagramm in der Notation nach Elmasri und Navathe](/vorlesung/bilder/f02_er.png){fig-align="center" fig-alt="ER-Diagramm in der Notation nach Elmasri und Navathe"}
+
+::: {.callout-note appearance="simple" icon="false"}
+**Lesart:** Ein Antrieb hat viele Sensoren, ein Sensor liefert viele Messreihen (jeweils 1:N, totale Teilnahme auf der N-Seite). MESSWERT ist ein schwacher Entitätstyp: Er wird erst durch MESSREIHE und den Teilschlüssel ts identifiziert.
 :::
 
 ## Das Relationenmodell {.fs26 .tbl}
@@ -292,7 +316,7 @@ WHERE zustand IS NULL AND start_ts < now() - interval '1 year';
 | REAL, DOUBLE PRECISION | Gleitkomma (4 bzw. 8 Byte) | Messwerte |
 | TIMESTAMPTZ | Zeitpunkt mit Zeitzone (intern UTC) | Messzeit |
 | INTERVAL | Zeitspanne | Dauer, Fenster |
-| JSONB, ARRAY | semistrukturiert, Felder | Metadaten, Segmente |
+| binäres JSON-Format (JSON: JavaScript Object Notation) von PostgreSQL (JSONB), ARRAY | semistrukturiert, Felder | Metadaten, Segmente |
 | BYTEA | Binärdaten | Rohsegmente |
 
 ## NULL und dreiwertige Logik {.fs24 .codeslide}
@@ -383,7 +407,7 @@ WHERE ABS(w.wert - k.mittel) > 3 * k.s;      -- Ausreißer über 3 Sigma
 :::
 ::: {.column width="38%"}
 - CTE macht Zwischenschritte lesbar
-- Mehrere CTEs verketten sich
+- Mehrere Common Table Expressions (CTEs) verketten sich
 - Rekursive CTE für Hierarchien (Anlagenbaum)
 :::
 ::::
@@ -572,9 +596,9 @@ Surrogat
 |---|---|---|
 | B-Baum | balancierter Suchbaum | Gleichheit, Bereiche, Sortierung (Standard) |
 | Hash | Hashtabelle | reine Gleichheit |
-| GiST / SP-GiST | verallgemeinerte Suchbäume | räumliche und Ähnlichkeitssuche |
+| Generalized Search Tree (GiST) / SP-GiST | verallgemeinerte Suchbäume | räumliche und Ähnlichkeitssuche |
 | GIN | invertierter Index | JSONB, Arrays, Volltext |
-| BRIN | Min/Max je Blockbereich | sehr große, zeitlich sortierte Tabellen |
+| Block Range Index (BRIN) | Min/Max je Blockbereich | sehr große, zeitlich sortierte Tabellen |
 
 ::: {.callout-note appearance="simple" icon="false"}
 **Tipp:** BRIN ist winzig und passt zu zeitlich geordneten Messdaten: ein Bruchteil der Größe eines B-Baums.
@@ -842,7 +866,7 @@ public class JdbcZeitreihe {
 
 ## Backup, Write-Ahead-Log und Wiederherstellung {.fs28}
 
-- **WAL:** Änderungen werden zuerst im Log festgehalten; bei Absturz wird der Zustand daraus wiederhergestellt
+- **Write-Ahead-Log (WAL):** Änderungen werden zuerst im Log festgehalten; bei Absturz wird der Zustand daraus wiederhergestellt
 - **Logische Sicherung:** Export als SQL oder Tabellendateien (portabel, langsam bei großen Daten)
 - **Physische Sicherung:** Kopie der Dateien plus WAL (schnell, Point-in-Time-Recovery)
 - **Replikation:** Standby für Ausfallsicherheit und Leselast

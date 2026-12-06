@@ -30,7 +30,7 @@ format:
 <article class="card">
 <div class="ch"><div class="ico">🗄️</div><div><div class="kap">Termin 2</div><h2>Relationale DBMS, SQL und CRUD-Operationen</h2></div></div>
 <p>Wie speichere und frage ich Messkampagnen so ab, dass Stammdaten, Messwerte und Zustandslabels konsistent zusammenpassen?</p>
-<div class="tags"><span>54 Folien</span><span>Übung: SQL für Messdaten</span></div>
+<div class="tags"><span>56 Folien</span><span>Übung: SQL für Messdaten</span></div>
 <div class="links"><div class="lbl">Folien</div><div class="lnk"><a class="btn pri" href="vorlesung/vl02.html">▶ Öffnen</a></div>
 <div class="lbl">Lernskript</div><div class="lnk"><a class="btn" href="skript/vl02.html">Lesen</a></div>
 <div class="lbl">Download</div><div class="lnk"><a class="btn" href="vorlesung/downloads/vl02.pdf">⬇ PDF</a><a class="btn" href="vorlesung/downloads/vl02.pptx">⬇ PPTX</a></div><div class="lbl">Übung</div><div class="lnk"><a class="btn" href="uebung/ub02.html">Blatt 2</a></div></div>

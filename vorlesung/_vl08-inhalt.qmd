@@ -3,7 +3,7 @@
 ## Agenda {.fs26}
 
 - Überblick: Lernen ohne Labels, Distanzmaße
-- Clustering: k-Means, hierarchisch, DBSCAN, Mischmodelle, Validierung
+- Clustering: k-Means, hierarchisch, Density-Based Spatial Clustering of Applications with Noise (DBSCAN), Mischmodelle, Validierung
 - Zeitreihen-Clustering und Dynamic Time Warping
 - Anomalieerkennung: Statistik, Isolation Forest, Autoencoder, Matrix Profile, Evaluation
 - Änderungspunkte (CUSUM)
@@ -166,7 +166,7 @@ Merkmale selbst lernen (Autoencoder, Foundation Models)
 - **Merkmalsbasiert:** Features aus Termin 6 clustern (einfach, robust)
 - **Formbasiert:** Dynamic Time Warping (DTW)† erlaubt zeitliche Verschiebung und Dehnung, kostet aber quadratisch viel Rechenzeit
 - **Modellbasiert:** Repräsentation aus Autoencodern oder Foundation Models, danach klassisches Clustering
-- **Im DBMS:** In-Database Time Series Clustering (SIGMOD 2025) rechnet nahe an den Daten
+- **Im Datenbankmanagementsystem (DBMS):** In-Database Time Series Clustering (SIGMOD 2025) rechnet nahe an den Daten
 - **Anwendung:** Betriebsmodi erkennen, Messreihen nach Verhalten gruppieren, Daten für Labeling vorsortieren
 
 ::: {.callout-note appearance="simple" icon="false"}
@@ -314,7 +314,7 @@ print((labels == -1).mean())                    # Rauschanteil
 - **Modell:** Daten stammen aus einer Mischung von Gaußverteilungen (Mittelwert, Kovarianz, Gewicht je Komponente)
 - **EM:** E-Schritt: Zugehörigkeitswahrscheinlichkeiten; M-Schritt: Parameter neu schätzen; Wiederholung bis Konvergenz
 - **Vorteil:** weiche Zuordnung, elliptische Cluster, Wahrscheinlichkeitsbewertung
-- **Modellwahl:** BIC oder AIC zur Wahl der Komponentenzahl
+- **Modellwahl:** Bayesian Information Criterion (BIC) oder Akaike Information Criterion (AIC) zur Wahl der Komponentenzahl
 - **Anomalien:** niedrige Wahrscheinlichkeit unter dem Modell
 
 ::: {.callout-tip appearance="simple" icon="false"}
@@ -389,7 +389,7 @@ def dtw(a, b, band=50):
 - **Modifizierter z-Score:** 0,6745 · (x − Median) / MAD; robuster, Schwelle etwa 3,5 (Iglewicz, Hoaglin)†
 - **Mehrdimensional:** Mahalanobis-Distanz berücksichtigt Korrelationen
 - **Annahme:** Verteilung näherungsweise normal: bei schiefen Daten vorher transformieren
-- **Zeitreihen:** Abweichung vom Rest nach STL-Zerlegung bewerten
+- **Zeitreihen:** Abweichung vom Rest nach STL-Zerlegung (STL: Seasonal-Trend Decomposition using Loess) bewerten
 
 ::: {.callout-tip appearance="simple" icon="false"}
 **Merke:** Mittelwert und Standardabweichung werden durch Ausreißer selbst verzerrt: Median und MAD sind verlässlicher.
@@ -421,7 +421,7 @@ def dtw(a, b, band=50):
 |---|---|---|---|
 | Statistisch (z-Score, MAD) | Abstand zu Median oder Mittelwert | einfach, erklärbar | ein Merkmal, Normalverteilung |
 | Isolation Forest† | Anomalien lassen sich mit wenigen Zufallsschnitten isolieren | schnell, mehrdimensional | Schwelle schwer zu wählen |
-| One-Class SVM | Grenze um normale Daten | kompakte Beschreibung | Skalierung, Kernwahl |
+| One-Class Support Vector Machine (SVM) | Grenze um normale Daten | kompakte Beschreibung | Skalierung, Kernwahl |
 | Autoencoder | Rekonstruktionsfehler gesunder Muster | komplexe Signale | Trainingsaufwand, Überrekonstruktion |
 | Matrix Profile† | ungewöhnlichste Teilsequenz | ohne Training, interpretierbar | Rechenaufwand bei langen Reihen |
 
@@ -516,7 +516,7 @@ fehler = ((ae.predict(X_test) - X_test) ** 2).mean(axis=1)  # Score
 
 - **Zeitliche Toleranz:** Alarm kurz vor oder nach dem Ereignis zählt als Treffer: Fenster festlegen
 - **Point-Adjust-Auswertung†:** Wird ein Punkt im Ereignis erkannt, zählt das ganze Ereignis: überschätzt die Güte stark
-- **Metriken:** Ereignis-Recall, Fehlalarme pro Tag, PR-AUC; zeitlich bewusste Varianten
+- **Metriken:** Ereignis-Recall, Fehlalarme pro Tag, Fläche unter der Precision-Recall-Kurve (PR-AUC); zeitlich bewusste Varianten
 - **Label-Qualität:** Anfang und Ende von Anomalien sind oft unscharf
 - **Betrieb:** Fehlalarmrate pro Zeit ist die entscheidende Größe
 
@@ -529,8 +529,8 @@ fehler = ((ae.predict(X_test) - X_test) ** 2).mean(axis=1)  # Score
 - **Ziel:** Zeitpunkt erkennen, an dem sich Mittelwert oder Verhalten ändert (Verschleißbeginn, Betriebsmodus)
 - **CUSUM:** S_t = max(0, S_(t−1) + (x_t − μ0 − k)); Alarm, wenn S_t größer als Schwelle h
 - **Parameter:** Referenzmittelwert μ0, Toleranz k (halbe zu erkennende Verschiebung), Schwelle h
-- **Alternativen:** Bayessche Änderungspunktanalyse†, PELT†
-- **Praxis:** Gesundheitsindikator (z. B. RMS-Trend) überwachen statt Rohsignal
+- **Alternativen:** Bayessche Änderungspunktanalyse†, Pruned Exact Linear Time (PELT)†
+- **Praxis:** Gesundheitsindikator (z. B. RMS-Trend (RMS: Root Mean Square (Effektivwert))) überwachen statt Rohsignal
 
 ::: {.callout-tip appearance="simple" icon="false"}
 **Merke:** Ein Trendalarm kommt früher als ein Klassifikationsalarm, wenn der Verschleiß schleichend verläuft.
@@ -588,13 +588,13 @@ fehler = ((ae.predict(X_test) - X_test) ** 2).mean(axis=1)  # Score
 
 | Beitrag | Idee | Lehre für das Projekt |
 |---|---|---|
-| Zweistufiger ML-Ansatz zur quantitativen Zahnradriss-Erkennung (Vibration) | erst Erkennung, dann Größenschätzung | Aufgaben zerlegen statt ein Modell für alles |
+| Zweistufiger ML-Ansatz (ML: Maschinelles Lernen) zur quantitativen Zahnradriss-Erkennung (Vibration) | erst Erkennung, dann Größenschätzung | Aufgaben zerlegen statt ein Modell für alles |
 | Kaltstart in der Gebäudeinstandhaltung | Expertenwissen als Kritikalitätsindex | ohne Daten startet man mit Wissen |
 | Edge-AI-Smart-Sensors für Schiffe | Auswertung direkt am Sensor | Vorgriff auf Termin 10 |
 | Digitaler Zwilling für hydrostatische Getriebe | Flottenüberwachung in Echtzeit | Daten, Modell und Betrieb zusammen denken |
 
 ::: {.callout-note appearance="simple" icon="false"}
-**Quelle:** Proceedings of the European Conference of the PHM Society 2026 (Vol. 9).
+**Quelle:** Proceedings of the European Conference of the Prognostics and Health Management (Zustandsüberwachung und Prognose) (PHM) Society 2026 (Vol. 9).
 :::
 
 ## Kontrollfragen Termin 8 {.fs28}

@@ -65,8 +65,3 @@ Alle Dateien lassen sich herunterladen. Python ab 3.10 (`pip install numpy panda
 | [code/python/test_agent.py](code/python/test_agent.py){download="test_agent.py"} | Python | Termin 9 |
 | [code/python/test_hampel.py](code/python/test_hampel.py){download="test_hampel.py"} | Python | Termin 4 |
 | [code/python/test_luecken.py](code/python/test_luecken.py){download="test_luecken.py"} | Python | Termin 11 |
-
-## Weiteres
-
-- [Aktualitätsprüfung der KI-Inhalte](aktualitaet.html)
-- [Ablaufplan als CSV](plan.csv){download="plan.csv"}

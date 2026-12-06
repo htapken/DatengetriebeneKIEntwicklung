@@ -3,9 +3,9 @@
 ## Agenda {.fs26}
 
 - Überblick: Das Modul, die 11 Termine und das Szenario AntriebsMonitor
-- Begriffe und Prozesskette: KI, ML, Deep Learning, Edge
+- Begriffe und Prozesskette: Künstliche Intelligenz (KI), Maschinelles Lernen (ML), Deep Learning, Edge
 - Messdaten verstehen: Abtastung, Aliasing, Auflösung, Zeitbasis
-- Daten, Metadaten, Qualität, Standards (OPC UA, MQTT, AAS)
+- Daten, Metadaten, Qualität, Standards (OPC UA, Message Queuing Telemetry Transport (MQTT), Asset Administration Shell (Verwaltungsschale) (AAS))
 - Labels, Lizenzen, Reproduzierbarkeit, Datasheets
 - Organisation: Versuche, Seminar, Prüfung
 
@@ -92,7 +92,7 @@ Messung, Abtastung, Zeitbasis (Termin 1)
 ::: {.step-h}
 2. Daten speichern
 :::
-SQL, NoSQL, Zeitreihen (Termine 2 und 3)
+Structured Query Language (SQL), NoSQL, Zeitreihen (Termine 2 und 3)
 :::
 ::: {.step}
 ::: {.step-h}
@@ -256,7 +256,7 @@ Datengetrieben
 ::::
 
 ::: {.callout-note appearance="simple" icon="false"}
-**Praxis:** Hybride Ansätze (physikalisch informierte Modelle, Digitale Zwillinge, synthetische Daten) verbinden beide Seiten und sind aktuelles Thema der PHM-Forschung.
+**Praxis:** Hybride Ansätze (physikalisch informierte Modelle, Digitale Zwillinge, synthetische Daten) verbinden beide Seiten und sind aktuelles Thema der PHM-Forschung (PHM: Prognostics and Health Management (Zustandsüberwachung und Prognose)).
 :::
 
 ## Prozesskette: von der Messung zum Edge-Modell {.fs28}
@@ -272,13 +272,13 @@ Sensorik, Abtastung, Zeitstempel
 ::: {.step-h}
 2. 2. Speichern
 :::
-DBMS, Zeitreihen-DB, Data Lake
+Datenbankmanagementsystem (DBMS), Zeitreihen-DB, Data Lake
 :::
 ::: {.step}
 ::: {.step-h}
 3. 3. Integrieren, aufbereiten
 :::
-ETL, Bereinigung, Qualität
+Extract, Transform, Load (ETL), Bereinigung, Qualität
 :::
 ::: {.step}
 ::: {.step-h}
@@ -364,7 +364,7 @@ Unstrukturiert
 
 ## FAIR-Prinzipien und Datasheets für Datensätze {.fs28}
 
-- **FAIR†:** Daten sollen auffindbar, zugänglich, interoperabel und wiederverwendbar sein
+- **Findable, Accessible, Interoperable, Reusable (FAIR)†:** Daten sollen auffindbar, zugänglich, interoperabel und wiederverwendbar sein
 - **Datasheets for Datasets†:** strukturierte Dokumentation von Motivation, Zusammensetzung, Erhebung, Aufbereitung, Nutzung und Pflege
 - **Data-centric AI†:** Datenqualität und -pflege werden systematisch verbessert, nicht nur das Modell
 - **Im Modul:** Jede Gruppe liefert zu ihrem Datensatz ein Datasheet als Teil des Projektberichts
@@ -469,7 +469,7 @@ Unstrukturiert
 |---|---|---|---|
 | Zufälliges Rauschen | Elektronik, Umgebung | verbreitert Verteilungen | Mittelung, Filter |
 | Offset | Sensor-Nullpunkt | verschiebt Mittelwert | Kalibrierung, Hochpass |
-| Verstärkungsfehler | Sensitivität | skaliert RMS | Referenzmessung |
+| Verstärkungsfehler | Sensitivität | skaliert Root Mean Square (Effektivwert) (RMS) | Referenzmessung |
 | Drift | Temperatur, Alterung | langsame Verschiebung | regelmäßig kalibrieren |
 | Sättigung | falscher Bereich | abgeschnittene Spitzen | Bereich anpassen |
 
@@ -502,7 +502,7 @@ Unstrukturiert
 | MQTT | leichtgewichtiges Publish/Subscribe-Protokoll | Sensorwerte zum Broker |
 | Asset Administration Shell (AAS) | digitale Beschreibung eines Geräts | Metadaten des Antriebs |
 | ISO 8601 | Datum und Zeit | Zeitstempel in UTC |
-| SI-Einheiten, UCUM† | eindeutige Einheiten | Einheit je Messgröße |
+| SI-Einheiten, Unified Code for Units of Measure (UCUM)† | eindeutige Einheiten | Einheit je Messgröße |
 
 ## Datenerfassungsarchitektur: vom Sensor zur Datenbank {.fs28}
 
@@ -515,7 +515,7 @@ Wandlung der Messgröße in ein elektrisches Signal
 :::
 ::: {.step}
 ::: {.step-h}
-2. Wandler / MCU
+2. Wandler / Mikrocontroller (MCU)
 :::
 Abtastung, Filter, Zeitstempel
 :::

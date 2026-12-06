@@ -2,12 +2,12 @@
 
 ## Agenda {.fs26}
 
-- Überblick: Integrationsarchitektur, ETL gegen ELT
+- Überblick: Integrationsarchitektur, Extract, Transform, Load (ETL) gegen Extract, Load, Transform (ELT)
 - Heterogenität, Schema-Matching, Entity Resolution
 - Zeit: Synchronisation, Zeitversatz, Resampling
 - Qualität: Fehlwerte, Ausreißer, Validierungsregeln
 - Lineage, Orchestrierung, robuste Pipelines
-- Prozessmodelle (CRISP-DM und Varianten), AAS und OPC UA
+- Prozessmodelle (Cross-Industry Standard Process for Data Mining (CRISP-DM) und Varianten), Asset Administration Shell (Verwaltungsschale) (AAS) und Open Platform Communications Unified Architecture (OPC UA)
 
 ## Lernziele {.fs22}
 
@@ -42,7 +42,7 @@ Anwenden
 **Leitfrage:** Wie werden Messdaten aus verschiedenen Quellen zu einer Datenbasis, der man ein Modell anvertrauen kann?
 :::
 
-## Ablauf dieses Termins (4 SWS = 180 min) {.fs28}
+## Ablauf dieses Termins (4 SWS = 180 min) {.fs26}
 
 ::::: {.steps .cols3}
 ::: {.step}
@@ -59,7 +59,7 @@ Anwenden
 2. Betreute Kleingruppe (60 min)
 :::
 - Versuch 3: Integration
-- CSV, JSON und Stream zusammenführen
+- Comma-Separated Values (CSV), JavaScript Object Notation (JSON) und Stream zusammenführen
 - Qualitätsbericht
 - Metadaten als AAS-Submodell
 :::
@@ -168,14 +168,14 @@ ELT
 
 | Ebene | Konflikt | Beispiel |
 |---|---|---|
-| Syntax | unterschiedliche Formate | CSV, JSON, Binär, MQTT-Nachrichten |
+| Syntax | unterschiedliche Formate | CSV, JSON, Binär, MQTT-Nachrichten (MQTT: Message Queuing Telemetry Transport) |
 | Struktur | unterschiedliche Schemata | Spalte „temp“ gegenüber „T_Motor_C“ |
 | Semantik | unterschiedliche Bedeutung | Drehzahl in 1/min oder rad/s |
 | Zeit | unterschiedliche Zeitbasen | lokale Zeit, UTC, relative Zeit seit Start |
 | Qualität | unterschiedliche Zuverlässigkeit | kalibrierter Prüfstand und Feldsensor |
 
 ::: {.callout-tip appearance="simple" icon="false"}
-**Merke:** Die meisten Fehler in KI-Pipelines entstehen bei der Integration, nicht im Modell.
+**Merke:** Die meisten Fehler in KI-Pipelines (KI: Künstlicher Intelligenz) entstehen bei der Integration, nicht im Modell.
 :::
 
 ## Integrationsansätze {.fs28}
@@ -383,9 +383,9 @@ print("Versatz in Sekunden:", lag / fs)      # Vorzeichen prüfen
 
 | Typ | Bedeutung | Beispiel | Folge |
 |---|---|---|---|
-| MCAR | zufällig, unabhängig von allem | zufälliger Paketverlust | Verfahren meist unkritisch |
-| MAR | abhängig von beobachteten Größen | Ausfall bei hoher Temperatur (Temperatur gemessen) | Verzerrung beherrschbar |
-| MNAR | abhängig vom fehlenden Wert selbst | Sensor sättigt bei großen Werten | systematische Verzerrung |
+| Missing Completely At Random (MCAR) | zufällig, unabhängig von allem | zufälliger Paketverlust | Verfahren meist unkritisch |
+| Missing At Random (MAR) | abhängig von beobachteten Größen | Ausfall bei hoher Temperatur (Temperatur gemessen) | Verzerrung beherrschbar |
+| Missing Not At Random (MNAR) | abhängig vom fehlenden Wert selbst | Sensor sättigt bei großen Werten | systematische Verzerrung |
 
 ::: {.callout-tip appearance="simple" icon="false"}
 **Merke:** Fehlen hat oft Information: Ein Sensor fällt aus, weil etwas passiert. Fehlwertmaske als Merkmal kann nützlicher sein als Auffüllen.
@@ -407,7 +407,7 @@ print("Versatz in Sekunden:", lag / fs)      # Vorzeichen prüfen
 | Median / Mittelwert | konstanter Ersatz | robust, einfach | verzerrt Verteilung |
 | Vorwärts füllen | letzter bekannter Wert | gut bei Zuständen | friert Werte ein |
 | Interpolation | Verlauf nachzeichnen | gut bei kurzen Lücken | erfindet Dynamik |
-| Modellbasiert | Nachbarn oder Regression (z. B. k-NN, MICE†) | nutzt Struktur | Aufwand, Leckagegefahr |
+| Modellbasiert | Nachbarn oder Regression (z. B. k-NN, Multiple Imputation by Chained Equations (MICE)†) | nutzt Struktur | Aufwand, Leckagegefahr |
 | Maske behalten | Fehlstelle als Merkmal markieren | bewahrt Information | Modell muss damit umgehen |
 
 ## Ausreißer robust erkennen (Hampel-Filter) {.fs24 .codeslide}
@@ -507,7 +507,7 @@ assert all(befund.values()), befund        # Pipeline bricht bei Verstoß ab
 
 - **Frage:** Woher stammt dieser Wert, wie wurde er verändert, mit welcher Version?
 - **Ebenen:** Datensatz, Tabelle, Spalte; Prozessschritt mit Code-Version
-- **Standards und Werkzeuge:** W3C PROV† als Modell, OpenLineage† als Ereignisformat
+- **Standards und Werkzeuge:** World Wide Web Consortium (W3C) PROV† als Modell, OpenLineage† als Ereignisformat
 - **Minimal im Versuch:** Quelle, Datum, Skript-Commit und Parameter je Ausgabedatei als Metadaten-Datei
 - **Nutzen:** Fehlersuche, Nachvollziehbarkeit, Audit (AI Act, Termin 11)
 
@@ -529,7 +529,7 @@ assert all(befund.values()), befund        # Pipeline bricht bei Verstoß ab
 
 ## Orchestrierung: Aufgaben als Graph {.fs28}
 
-- **DAG:** Aufgaben mit Abhängigkeiten ohne Zyklen (Extrahieren, Prüfen, Transformieren, Laden)
+- **Directed Acyclic Graph (DAG):** Aufgaben mit Abhängigkeiten ohne Zyklen (Extrahieren, Prüfen, Transformieren, Laden)
 - **Scheduler:** startet zeitgesteuert oder durch Ereignis; Wiederholung bei Fehler (Retry)
 - **Beispiele:** Apache Airflow†, Dagster†, Prefect†; für Versuche genügt ein Skript mit klaren Funktionen
 - **Parameter:** Datumsfenster als Parameter, nicht fest im Code
@@ -555,7 +555,7 @@ assert all(befund.values()), befund        # Pipeline bricht bei Verstoß ab
 | Modell | Merkmal | Passt zu |
 |---|---|---|
 | KDD-Prozess† | Auswahl, Vorverarbeitung, Transformation, Data Mining, Interpretation | wissenschaftliche Datenanalyse |
-| SEMMA† | Sample, Explore, Modify, Model, Assess | werkzeuggetriebene Analytik |
+| Sample, Explore, Modify, Model, Assess (SEMMA)† | Sample, Explore, Modify, Model, Assess | werkzeuggetriebene Analytik |
 | TDSP† | Team-Data-Science-Prozess mit Rollen und Artefakten | Teams, Zusammenarbeit |
 | MLOps-Lebenszyklus | Daten, Modell, Deployment, Monitoring in Schleife | Produkte im Betrieb |
 
@@ -641,7 +641,7 @@ Betrieb, Monitoring, Pflege
 ::: {.column width="38%"}
 - Vereinfachte Darstellung eines Submodells
 - Typisierte Eigenschaften mit eindeutigen Namen
-- Semantische IDs verweisen auf Definitionen (hier nicht gezeigt)
+- Semantische Identifikatoren (IDs) verweisen auf Definitionen (hier nicht gezeigt)
 :::
 ::::
 
@@ -816,7 +816,7 @@ def lauf(quelle, ziel):
 - SHoTClean (SIGMOD 2026): multivariate Zeitreihenbereinigung
 - Whang et al.: Data collection and quality challenges in deep learning: a data-centric AI perspective (VLDB Journal 2023)†
 - Wirth, Hipp: CRISP-DM: Towards a standard process model for data mining (2000)†
-- Su, Lee: PHM-Data-Challenge-Review (arXiv:2312.16810)
+- Su, Lee: PHM-Data-Challenge-Review (PHM: Prognostics and Health Management (Zustandsüberwachung und Prognose)) (arXiv:2312.16810)
 - Manufacturing-X, Factory-X, Fraunhofer IESE: AAS Dataspace for Everybody
 
 ::: {.callout-note appearance="simple" icon="false"}

@@ -4,7 +4,7 @@
 
 - Überblick: Forecasting-Aufgaben und Historie der Zeitreihenmodelle
 - Klassische Modelle und Lag-Feature-Baselines
-- Neuronale Architekturen: LSTM, TCN, Transformer, Patching
+- Neuronale Architekturen: Long Short-Term Memory (LSTM), Temporal Convolutional Network (TCN), Transformer, Patching
 - Foundation Models: Tokenisierung, Größe, Zero-Shot, Feintuning, Kovariaten
 - Probabilistische Prognosen, Metriken mit Rechenbeispiel
 - Benchmarks, Leckage, Rolling Origin, Grenzen und Hybride
@@ -16,7 +16,7 @@
 ::: {.card-h}
 Wissen
 :::
-- Architekturen für Zeitreihen (CNN, RNN, Transformer)
+- Architekturen für Zeitreihen (CNN, Recurrent Neural Network (RNN), Transformer)
 - Wichtige Zeitreihen-Foundation-Models
 - Idee von selbstüberwachtem Vortraining
 :::
@@ -92,8 +92,8 @@ Anwenden
 
 | Epoche | Verfahren | Merkmal |
 |---|---|---|
-| bis ca. 2000 | ARIMA, Exponentielle Glättung (ETS) | ein Modell je Reihe, wenig Daten |
-| ca. 2010 | Merkmalsbasierte ML-Modelle (Boosting, Zufallswälder) | Lag-Merkmale, viele Reihen |
+| bis ca. 2000 | Autoregressive Integrated Moving Average (ARIMA), Exponentielle Glättung (ETS) | ein Modell je Reihe, wenig Daten |
+| ca. 2010 | Merkmalsbasierte ML-Modelle (ML: Maschinelles Lernen) (Boosting, Zufallswälder) | Lag-Merkmale, viele Reihen |
 | ca. 2015 bis 2020 | RNN, LSTM, TCN, Transformer | globale Modelle über viele Reihen |
 | ab ca. 2023 | Foundation Models (Chronos, TimesFM, Moirai) | vortrainiert, Zero-Shot nutzbar |
 | 2025 und 2026 | Chronos-2, Moirai 2.0, TiRex, TimesFM 2.5, Toto 2.0, TimesFM 3.0 | multivariat, Kovariaten, kleinere und bessere Modelle |
@@ -152,7 +152,7 @@ physikalisch informiert, Digitaler Zwilling, synthetische Daten
 | Architektur | Idee | Einsatz | Hinweis |
 |---|---|---|---|
 | 1D-CNN / TCN† | Faltung über die Zeitachse | Klassifikation, Anomalie | effizient, gut für Edge |
-| LSTM / GRU | rekurrente Zustände | Prognose, Sequenzlabels | sequentiell, langsam |
+| LSTM / Gated Recurrent Unit (GRU) | rekurrente Zustände | Prognose, Sequenzlabels | sequentiell, langsam |
 | Transformer (z. B. PatchTST†) | Aufmerksamkeit über Zeitfenster-Patches | Prognose langer Horizonte | Daten- und Rechenbedarf |
 | Autoencoder | Rekonstruktion normaler Muster | Anomalieerkennung | Überrekonstruktion beachten |
 
@@ -165,7 +165,7 @@ physikalisch informiert, Digitaler Zwilling, synthetische Daten
 ## Klassische Modelle: Saison-Naive, ARIMA, ETS {.fs28}
 
 - **Saison-Naive:** Vorhersage = Wert der gleichen Phase der letzten Periode; unverzichtbare Referenz
-- **ARIMA(p, d, q):** autoregressiver Anteil, Differenzierung, gleitender Mittelwert über Fehler; mit saisonalem Anteil SARIMA
+- **ARIMA(p, d, q):** autoregressiver Anteil, Differenzierung, gleitender Mittelwert über Fehler; mit saisonalem Anteil Seasonal ARIMA (SARIMA)
 - **ETS:** Niveau, Trend, Saison werden exponentiell geglättet
 - **Stärke:** wenige Parameter, probabilistische Ausgabe, schnell je Reihe
 - **Grenze:** keine Nutzung gemeinsamer Struktur vieler Reihen, begrenzt bei Nichtlinearität
@@ -214,7 +214,7 @@ prognose = modell.predict(test.drop(columns="y"))   # Ein-Schritt-Prognose
 - **Grenze:** langsam, schwierige lange Abhängigkeiten, schwer parallelisierbar
 
 ::: {.callout-note appearance="simple" icon="false"}
-**Einordnung:** Transformer haben RNNs bei vielen Aufgaben abgelöst, LSTM bleiben für kleine Edge-Modelle interessant.
+**Einordnung:** Transformer haben Recurrent Neural Networks (RNNs) bei vielen Aufgaben abgelöst, LSTM bleiben für kleine Edge-Modelle interessant.
 :::
 
 ## Temporal Convolutional Network (TCN) {.fs28}
@@ -284,7 +284,7 @@ prognose = modell.predict(test.drop(columns="y"))   # Ein-Schritt-Prognose
 | Moirai 2.0 | Salesforce | Decoder-only, Korpus mit 36 Mio. Reihen, günstiges Verhältnis aus Genauigkeit, Tempo, Größe |
 | TiRex | Auer et al. (2025) | Spitzenplatzierung auf GIFT-Eval in 2025 |
 | Toto | Datadog | vortrainiert auf Infrastruktur-Monitoring-Metriken |
-| MOMENT / TTM | CMU† / IBM | MOMENT: mehrere Aufgaben (Prognose, Klassifikation, Anomalie); TTM: sehr leichtgewichtig |
+| MOMENT / Tiny Time Mixers (TTM) | CMU† / IBM | MOMENT: mehrere Aufgaben (Prognose, Klassifikation, Anomalie); TTM: sehr leichtgewichtig |
 
 ::: {.callout-note appearance="simple" icon="false"}
 **Hinweis:** Rankings ändern sich monatlich: Stand vor der Vorlesung im GIFT-Eval-Leaderboard prüfen. Lizenz der Gewichte beachten (kommerziell oder nicht).
@@ -325,14 +325,14 @@ prognose = modell.predict(test.drop(columns="y"))   # Ein-Schritt-Prognose
 ![Abbildung: Modellgrößen im Vergleich](/vorlesung/bilder/f09_params.png){fig-align="center" fig-alt="Abbildung: Modellgrößen im Vergleich"}
 
 ::: {.callout-note appearance="simple" icon="false"}
-**Lesart:** Parameterzahlen laut Veröffentlichungen gegenüber einem typischen MCU-Modell: Der Abstand beträgt mindestens zwei, bei den größten Modellen über vier Größenordnungen.
+**Lesart:** Parameterzahlen laut Veröffentlichungen gegenüber einem typischen MCU-Modell (MCU: Mikrocontroller): Der Abstand beträgt mindestens zwei, bei den größten Modellen über vier Größenordnungen.
 :::
 
 ## Zero-Shot, Few-Shot, Feintuning {.fs28}
 
 - **Zero-Shot:** Modell prognostiziert ohne Training auf Ihren Daten; sofort einsetzbar, Domänenlücke möglich
 - **Kontextnutzung:** die letzten Werte der eigenen Reihe sind die Eingabe, ggf. mit Kovariaten
-- **Feintuning:** Gewichte auf Ihren Daten anpassen (volles Feintuning, Adapter wie LoRA†); braucht Daten und Sorgfalt
+- **Feintuning:** Gewichte auf Ihren Daten anpassen (volles Feintuning, Adapter wie Low-Rank Adaptation (LoRA)†); braucht Daten und Sorgfalt
 - **Kosten:** Zero-Shot nur Inferenz; Feintuning zusätzlich Training und Evaluation gegen Überanpassung
 - **Entscheidung:** Zero-Shot als erste Messung, Feintuning nur bei belegbarem Bedarf
 
@@ -357,7 +357,7 @@ prognose = modell.predict(test.drop(columns="y"))   # Ein-Schritt-Prognose
 - **Quantil τ:** Das τ-Quantil ist der Wert, unter dem ein Anteil τ der Beobachtungen liegt
 - **Pinball-Verlust:** L_τ(y, q) = max(τ · (y − q), (τ − 1) · (y − q))
 - **Wirkung:** unterschätzen und überschätzen werden asymmetrisch bestraft; der Optimierer findet das Quantil
-- **Aggregation:** CRPS entspricht dem Mittel über alle Quantile; WQL gewichtet den Quantilverlust mit der Skala der Reihe
+- **Aggregation:** Continuous Ranked Probability Score (CRPS) entspricht dem Mittel über alle Quantile; Weighted Quantile Loss (WQL) gewichtet den Quantilverlust mit der Skala der Reihe
 - **Nutzen:** Intervalle für Entscheidungen, z. B. Wartung bei oberem Quantil oberhalb der Grenze
 
 ::: {.callout-tip appearance="simple" icon="false"}
@@ -376,10 +376,10 @@ prognose = modell.predict(test.drop(columns="y"))   # Ein-Schritt-Prognose
 
 | Metrik | Formel (Idee) | Eigenschaft |
 |---|---|---|
-| MAE | Mittel der absoluten Fehler | gleiche Einheit wie die Reihe |
-| RMSE | Wurzel des mittleren quadratischen Fehlers | bestraft große Fehler stark |
-| MAPE, sMAPE | prozentuale Fehler | problematisch nahe Null |
-| MASE | MAE geteilt durch den mittleren Fehler der Saison-Naiven im Training | skalenfrei, vergleichbar über Reihen |
+| Mean Absolute Error (MAE) | Mittel der absoluten Fehler | gleiche Einheit wie die Reihe |
+| Root Mean Squared Error (RMSE) | Wurzel des mittleren quadratischen Fehlers | bestraft große Fehler stark |
+| Mean Absolute Percentage Error (MAPE), sMAPE | prozentuale Fehler | problematisch nahe Null |
+| Mean Absolute Scaled Error (MASE) | MAE geteilt durch den mittleren Fehler der Saison-Naiven im Training | skalenfrei, vergleichbar über Reihen |
 | WQL / CRPS | Quantilverluste, skaliert | probabilistische Güte |
 
 ## Rechenbeispiel: MASE {.fs26 .tbl}
@@ -599,7 +599,7 @@ alarm = np.abs(z) > 3.5                  # Schwelle: gesunde Validierung
 - **Nutzen:** seltene Fehlerfälle ergänzen, Datenschutz wahren, Szenarien testen
 - **Risiko:** erzeugte Daten übernehmen die Fehler des Generators; nie im Testdatensatz verwenden
 - **Hybride:** physikalisch informierte Modelle und Digitale Zwillinge kombinieren Gleichungen und Daten
-- **Beispiel:** Triebwerks-Zwilling mit ML, physikalischem Modell und synthetischen Daten (PHM-Forschung)
+- **Beispiel:** Triebwerks-Zwilling mit ML, physikalischem Modell und synthetischen Daten (PHM-Forschung (PHM: Prognostics and Health Management (Zustandsüberwachung und Prognose)))
 
 ::: {.callout-important appearance="simple" icon="false"}
 **Regel:** Synthetische Daten dürfen Training ergänzen; die Bewertung erfolgt ausschließlich auf realen, unabhängigen Daten.
@@ -609,7 +609,7 @@ alarm = np.abs(z) > 3.5                  # Schwelle: gesunde Validierung
 ::: {.content-visible unless-format="revealjs"}
 ## Physikalisch informierte und hybride Modelle {.fs26}
 
-- **Physics-Informed Neural Network (PINN†):** Verlust = Datenverlust + Residuum einer physikalischen Gleichung
+- **Physics-Informed Neural Network (Physics-Informed Neural Network (PINN)†):** Verlust = Datenverlust + Residuum einer physikalischen Gleichung
 - **Hybrid:** physikalisches Modell liefert Erwartung, ML modelliert den Rest
 - **Digitaler Zwilling:** Modell des Antriebs, abgeglichen mit Messdaten; synthetische Daten für seltene Fehler
 - **Stärke:** weniger Daten nötig, bessere Extrapolation, erklärbar
@@ -716,7 +716,7 @@ Systemvorgabe, Schemabeschreibung, Beispiele, Projektregeln (zum Beispiel in ein
 Werkzeuge
 :::
 ::: {.layer-b}
-Funktionen mit klarer Beschreibung und Typen: Datei lesen, SQL ausführen, Kennzahl berechnen; per MCP anbindbar
+Funktionen mit klarer Beschreibung und Typen: Datei lesen, Structured Query Language (SQL) ausführen, Kennzahl berechnen; per Model Context Protocol (MCP) anbindbar
 :::
 :::
 ::: {.layer}

@@ -2,9 +2,9 @@
 
 ## Agenda {.fs26}
 
-- Landkarte analytischer Datenarchitekturen: OLTP, OLAP und mehr
+- Landkarte analytischer Datenarchitekturen: Online Transaction Processing (OLTP), Online Analytical Processing (OLAP) und mehr
 - Data-Warehouse-Architekturen: Inmon, Kimball, Data Vault
-- Dimensionale Modellierung, SCD, OLAP, Spaltenspeicher, MPP
+- Dimensionale Modellierung, Slowly Changing Dimension (SCD), OLAP, Spaltenspeicher, Massively Parallel Processing (MPP)
 - Data Lake, Lakehouse (Medaillon), Data Mesh, Data Fabric
 - Big Data, Raum-Zeit-Datenbanken, Datenräume
 - Distributed Ledger, Vektor- und multimodale Datenbanken
@@ -164,7 +164,7 @@ Metadaten-getriebene Integrationsschicht
 **Abgrenzung:** Ein Data Mart ist ein auf einen Fachbereich zugeschnittener Ausschnitt oder eine eigenständige kleine Lösung.
 :::
 
-## Referenzarchitektur: Drei Schichten und mehr {.fs24}
+## Referenzarchitektur: Drei Schichten und mehr {.fs22}
 
 ::::: {.layers}
 ::: {.layer}
@@ -172,7 +172,7 @@ Metadaten-getriebene Integrationsschicht
 1. Quellsysteme
 :::
 ::: {.layer-b}
-Prüfstände, Maschinen, ERP, Wartungsberichte, Dateien, Streams
+Prüfstände, Maschinen, Enterprise Resource Planning (ERP), Wartungsberichte, Dateien, Streams
 :::
 :::
 ::: {.layer}
@@ -204,7 +204,7 @@ fachliche Sichten: dimensionale Modelle, Aggregate, Feature-Tabellen
 5. Nutzung
 :::
 ::: {.layer-b}
-BI-Berichte, OLAP, Data Science, KI-Training, Dashboards
+BI-Berichte (BI: Business Intelligence), OLAP, Data Science, KI-Training (KI: Künstliche Intelligenz), Dashboards
 :::
 :::
 :::::
@@ -224,12 +224,12 @@ BI-Berichte, OLAP, Data Science, KI-Training, Dashboards
 | Data Vault | Hubs, Links, Satelliten im Core | Agilität, Historie, Nachvollziehbarkeit | Komplexität, Marts nötig |
 | Föderiertes DWH | mehrere DWH mit gemeinsamer Abfrageschicht | Autonomie der Bereiche | Abstimmung der Semantik |
 
-## Inmon: Corporate Information Factory (Hub-and-Spoke) {.fs28}
+## Inmon: Corporate Information Factory (Hub-and-Spoke) {.fs26}
 
 ::::: {.layers}
 ::: {.layer}
 ::: {.layer-h}
-Quellen und ETL
+Quellen und Extract, Transform, Load (ETL)
 :::
 ::: {.layer-b}
 Integration und Bereinigung vor dem Laden ins Core-DWH
@@ -422,7 +422,7 @@ Schneeflocke
 |---|---|---|
 | Additiv | über alle Dimensionen summierbar | Energie in kWh, Anzahl Alarme |
 | Semi-additiv | nicht über die Zeit summierbar | Temperatur-Mittel, Füllstand, Gesundheitsindex |
-| Nicht additiv | nie summieren, aus Bestandteilen neu berechnen | RMS, Verhältnisse, Prozentwerte, Kurtosis |
+| Nicht additiv | nie summieren, aus Bestandteilen neu berechnen | Root Mean Square (Effektivwert) (RMS), Verhältnisse, Prozentwerte, Kurtosis |
 
 ::: {.callout-note appearance="simple" icon="false"}
 **Fehlerquelle:** Der Mittelwert von Fenster-RMS-Werten ist nicht der RMS des Gesamtsignals: Quadratsumme und Anzahl mitführen.
@@ -551,9 +551,9 @@ GROUP BY ROLLUP (a.typ, z.zustand, date_trunc('month', t.tag));
 
 | Variante | Speicherung | Stärke | Schwäche |
 |---|---|---|---|
-| ROLAP | relationale Tabellen (Stern), SQL-Abfragen | skaliert, flexibel | Aggregate müssen berechnet werden |
-| MOLAP | mehrdimensionale Arrays (Würfel) mit Vorberechnung | sehr schnelle Abfragen | Datenexplosion, starre Struktur |
-| HOLAP | Aggregate im Würfel, Details relational | Kompromiss | zwei Systeme pflegen |
+| Relational OLAP (ROLAP) | relationale Tabellen (Stern), SQL-Abfragen (SQL: Structured Query Language) | skaliert, flexibel | Aggregate müssen berechnet werden |
+| Multidimensional OLAP (MOLAP) | mehrdimensionale Arrays (Würfel) mit Vorberechnung | sehr schnelle Abfragen | Datenexplosion, starre Struktur |
+| Hybrid OLAP (HOLAP) | Aggregate im Würfel, Details relational | Kompromiss | zwei Systeme pflegen |
 
 ::: {.callout-note appearance="simple" icon="false"}
 **Heute:** Moderne spaltenorientierte Engines machen oft Vorberechnung überflüssig: ROLAP mit schnellen Scans.
@@ -628,7 +628,7 @@ Spaltenorientiert
 Raw / Landing
 :::
 ::: {.layer-b}
-Rohdaten unverändert, append-only, beliebige Formate (CSV, JSON, Parquet, Bilder)
+Rohdaten unverändert, append-only, beliebige Formate (CSV, JavaScript Object Notation (JSON), Parquet, Bilder)
 :::
 :::
 ::: {.layer}
@@ -702,7 +702,7 @@ fachliche Tabellen: Sternschema, Aggregate, Feature-Tabellen für Training und B
 
 | Eigenschaft | Bedeutung | Nutzen für KI-Projekte |
 |---|---|---|
-| ACID-Transaktionen | Schreibvorgänge sind atomar, auch auf Objektspeicher | konsistente Trainingsdaten |
+| ACID-Transaktionen (ACID: Atomicity, Consistency, Isolation, Durability) | Schreibvorgänge sind atomar, auch auf Objektspeicher | konsistente Trainingsdaten |
 | Time Travel | ältere Tabellenstände abfragbar | reproduzierbare Experimente |
 | Schema-Evolution | Spalten hinzufügen oder ändern ohne Neuaufbau | wachsende Feature-Sätze |
 | Metadatenschicht | Dateilisten, Statistiken im Transaktionslog | schnelle Planung, Datenüberspringen |
@@ -727,7 +727,7 @@ fachliche Tabellen: Sternschema, Aggregate, Feature-Tabellen für Training und B
 |---|---|---|
 | Stabile Kennzahlen, wenige Quellen | Warehouse (Stern) | Einfachheit, SQL-Werkzeuge |
 | Viele, wechselnde Quellen mit Historie | Data Vault im Core | Agilität und Nachvollziehbarkeit |
-| Rohsignale und ML im Mittelpunkt | Lakehouse (Medaillon) | offene Formate, Versionierung |
+| Rohsignale und Maschinelles Lernen (ML) im Mittelpunkt | Lakehouse (Medaillon) | offene Formate, Versionierung |
 | Viele autonome Fachbereiche | Mesh mit Fabric-Metadaten | Skalierung der Organisation |
 | Alarm in Sekunden | Streaming (Kappa) plus Speicher | Latenzanforderung |
 
@@ -738,7 +738,7 @@ fachliche Tabellen: Sternschema, Aggregate, Feature-Tabellen für Training und B
 ::: {.step-h}
 1. Edge
 :::
-Sensor und Gateway: Zeitstempel, Vorfilter, MQTT
+Sensor und Gateway: Zeitstempel, Vorfilter, Message Queuing Telemetry Transport (MQTT)
 :::
 ::: {.step}
 ::: {.step-h}
@@ -788,7 +788,7 @@ Drift und Qualität zurück ins Warehouse
 | Data Mesh | Daten als Produkt, dezentrale Verantwortung | skaliert organisatorisch | Governance-Aufwand |
 
 ::: {.callout-note appearance="simple" icon="false"}
-**Einordnung:** Lakehouse-Idee: Armbrust et al., CIDR 2021†. Im Modul reicht eine Referenzarchitektur auf Dateibasis (Parquet) plus DBMS.
+**Einordnung:** Lakehouse-Idee: Armbrust et al., CIDR 2021†. Im Modul reicht eine Referenzarchitektur auf Dateibasis (Parquet) plus Datenbankmanagementsystem (DBMS).
 :::
 
 ## Referenzarchitektur für das Szenario {.fs28}
@@ -976,7 +976,7 @@ Eher nicht
 - **Trend:** multimodale DBMS wie KathDB (CIDR 2026) verbinden Tabellen, Texte und Bilder
 
 ::: {.callout-note appearance="simple" icon="false"}
-**Ausblick:** In Termin 9 werden Einbettungen aus Zeitreihenmodellen genutzt; in Termin 11 LLMs im Datenmanagement (NL2SQL).
+**Ausblick:** In Termin 9 werden Einbettungen aus Zeitreihenmodellen genutzt; in Termin 11 Large Language Models (LLMs) im Datenmanagement (NL2SQL).
 :::
 
 ## Vektorsuche: Distanzmaße und Indizes {.fs26 .tbl}
@@ -985,8 +985,8 @@ Eher nicht
 |---|---|---|
 | Distanzmaß | euklidisch, Kosinus, Skalarprodukt | zur Einbettung passend wählen |
 | Exakte Suche | Flat (alle Vektoren vergleichen) | langsam bei Millionen |
-| Partitionierung | IVF: Cluster bilden, nur wenige durchsuchen | Genauigkeit gegen Tempo |
-| Graphindex | HNSW: navigierbarer Nachbarschaftsgraph | schnell, speicherintensiv |
+| Partitionierung | Inverted File Index (IVF): Cluster bilden, nur wenige durchsuchen | Genauigkeit gegen Tempo |
+| Graphindex | Hierarchical Navigable Small World (HNSW): navigierbarer Nachbarschaftsgraph | schnell, speicherintensiv |
 | Kompression | Produktquantisierung (PQ) | weniger Speicher, etwas ungenauer |
 
 ::: {.callout-note appearance="simple" icon="false"}
@@ -1109,7 +1109,7 @@ for row in df.itertuples():
 
 | Gruppe | Thema | Einstieg |
 |---|---|---|
-| A | Datenräume und Verwaltungsschale | Manufacturing-X, Factory-X, AAS Dataspace for Everybody |
+| A | Datenräume und Verwaltungsschale | Manufacturing-X, Factory-X, Asset Administration Shell (Verwaltungsschale) (AAS) Dataspace for Everybody |
 | B | Lakehouse-Architekturen | Armbrust et al. (CIDR 2021)† |
 
 ::: {.callout-note appearance="simple" icon="false"}

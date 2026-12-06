@@ -5,8 +5,8 @@
 - Rückblick: Das Modul als Ende-zu-Ende-Architektur
 - Fallstudien: Antrieb, Batterie, Netz, Flotte, Edge-Sensorik
 - Grenzen, Sicherheit, Robustheit, Erklärbarkeit
-- Rechtlicher Rahmen: AI Act (Risikoklassen, Pflichten, Zeitplan), Data Act, DSGVO, Lizenzen
-- Dokumentation, MLOps-Reife, Nachhaltigkeit, LLMs im Datenmanagement
+- Rechtlicher Rahmen: AI Act (Risikoklassen, Pflichten, Zeitplan), Data Act, Datenschutz-Grundverordnung (DSGVO), Lizenzen
+- Dokumentation, MLOps-Reife, Nachhaltigkeit, Large Language Models (LLMs) im Datenmanagement
 - Projektbericht, Erläuterung, Abschlusspräsentation
 
 ## Lernziele {.fs22}
@@ -50,9 +50,9 @@ Anwenden
 1. Vorlesung (90 min)
 :::
 - Anwendungsfälle
-- Grenzen von KI
+- Grenzen von Künstlicher Intelligenz (KI)
 - AI Act, Data Act, DSGVO
-- Dokumentation, NL2SQL
+- Dokumentation, Natural Language to Structured Query Language (SQL) (NL2SQL)
 :::
 ::: {.step}
 ::: {.step-h}
@@ -123,7 +123,7 @@ Edge, Recht, Verantwortung (10, 11)
 **Leitidee:** Jede Stufe hat Qualitätskriterien; Fehler früh in der Kette werden spät und teuer sichtbar.
 :::
 
-## Ende-zu-Ende-Architektur AntriebsMonitor {.fs26}
+## Ende-zu-Ende-Architektur AntriebsMonitor {.fs24}
 
 ::::: {.layers}
 ::: {.layer}
@@ -131,7 +131,7 @@ Edge, Recht, Verantwortung (10, 11)
 Edge
 :::
 ::: {.layer-b}
-Sensor, MCU: Abtastung, Merkmale, kleines Modell, Alarm
+Sensor, Mikrocontroller (MCU): Abtastung, Merkmale, kleines Modell, Alarm
 :::
 :::
 ::: {.layer}
@@ -139,7 +139,7 @@ Sensor, MCU: Abtastung, Merkmale, kleines Modell, Alarm
 Transport
 :::
 ::: {.layer-b}
-Gateway, MQTT-Broker, signierte Updates
+Gateway, MQTT-Broker (MQTT: Message Queuing Telemetry Transport), signierte Updates
 :::
 :::
 ::: {.layer}
@@ -147,7 +147,7 @@ Gateway, MQTT-Broker, signierte Updates
 Speicher
 :::
 ::: {.layer-b}
-Bronze/Silber/Gold als Parquet, Metadaten im DBMS, Zeitreihen-DBMS für Kennzahlen
+Bronze/Silber/Gold als Parquet, Metadaten im Datenbankmanagementsystem (DBMS), Zeitreihen-DBMS für Kennzahlen
 :::
 :::
 ::: {.layer}
@@ -195,7 +195,7 @@ Monitoring, Drift, Datasheet, Model Card, Governance
 | Daten | Motorstrom, Vibration, Temperatur; Prüfstands- und Felddaten |
 | Methoden | Spektral- und Hüllkurvenmerkmale, Gradient Boosting, Isolation Forest für unbekannte Fehler |
 | Evaluation | Split nach Maschine, macro-F1, Fehlalarme pro Monat |
-| Edge | INT8-Modell auf MCU, Merkmale auf dem Gerät |
+| Edge | INT8-Modell (INT8: 8-Bit-Ganzzahl) auf MCU, Merkmale auf dem Gerät |
 | Risiken | Domain Shift zwischen Prüfstand und Feld, seltene Fehlerklassen |
 
 ## Fallstudie 2: Alterung einer Batterie {.fs26 .tbl}
@@ -216,7 +216,7 @@ Monitoring, Drift, Datasheet, Model Card, Governance
 | Problem | Last einer Anlage 24 Stunden im Voraus prognostizieren |
 | Daten | Viertelstundenwerte, Kalender, Wetterprognose als Kovariate |
 | Methoden | Saison-Naive, Boosting mit Lag- und Kalendermerkmalen, Zeitreihen-Foundation-Model Zero-Shot |
-| Evaluation | Rolling Origin, MASE und Quantilfehler, Coverage |
+| Evaluation | Rolling Origin, Mean Absolute Scaled Error (MASE) und Quantilfehler, Coverage |
 | Betrieb | Datenraum zwischen Betreibern, Datenschutz bei Verbrauchsdaten |
 | Risiken | Strukturbrüche (neue Anlagen), Ausreißertage |
 
@@ -234,7 +234,7 @@ Monitoring, Drift, Datasheet, Model Card, Governance
 :::
 
 ::: {.content-visible unless-format="revealjs"}
-## Fallstudie 5: Edge-Sensorik am Motor {.fs20 .tbl}
+## Fallstudie 5: Edge-Sensorik am Motor {.fs18 .tbl}
 
 | Aspekt | Inhalt |
 |---|---|
@@ -242,7 +242,7 @@ Monitoring, Drift, Datasheet, Model Card, Governance
 | Daten | Beschleunigung mit 4 bis 20 kHz am Gehäuse |
 | Methoden | Merkmale plus kleiner Klassifikator, Quantisierung, Duty Cycling |
 | Evaluation | Golden Dataset, Energie je Inferenz, Latenz |
-| Aktueller Bezug | PHM Europe 2026: Edge-AI-Smart-Sensors für Schiffe |
+| Aktueller Bezug | Prognostics and Health Management (Zustandsüberwachung und Prognose) (PHM) Europe 2026: Edge-AI-Smart-Sensors für Schiffe |
 | Risiken | Training-Serving-Skew, Update-Sicherheit |
 :::
 
@@ -489,7 +489,7 @@ Betriebsdoku
 |---|---|---|
 | 0: manuell | Skripte und Notebooks, Übergabe per Hand | Prototyp |
 | 1: Pipeline-Automatisierung | Training, Test, Export automatisiert, Modell-Register | wiederholbares Neutraining |
-| 2: CI/CD für Pipelines | Tests auf Daten, Code und Modell; automatische Auslieferung | Produktbetrieb mit Monitoring |
+| 2: Continuous Integration und Continuous Delivery (CI/CD) für Pipelines | Tests auf Daten, Code und Modell; automatische Auslieferung | Produktbetrieb mit Monitoring |
 
 ::: {.callout-note appearance="simple" icon="false"}
 **Einordnung:** Im Semesterprojekt erreichen Sie Stufe 1: wiederholbare Pipeline, versionierte Daten und Modelle, dokumentierte Evaluation.
@@ -500,7 +500,7 @@ Betriebsdoku
 
 - **NL2SQL:** natürlichsprachige Fragen werden in SQL übersetzt; NL2SQLBench (VLDB 2026) vergleicht Lösungen modular
 - **Schemakontext:** SchemaRAG (SIGMOD 2026) ergänzt Abrufverfahren mit Schemawissen; PRISM (SIGMOD 2026) wägt Kosten gegen Genauigkeit ab
-- **Betrieb:** LLM-gestützte DBA-Assistenten und Konfigurationsabstimmung sind aktuelle Forschungsthemen
+- **Betrieb:** LLM-gestützte (LLM: Large Language Model) DBA-Assistenten und Konfigurationsabstimmung sind aktuelle Forschungsthemen
 - **Einordnung:** Die VLDB-2026-Keynote von Reynold Xin sieht ein drittes goldenes Zeitalter des Datenbank-Engineerings in der agentischen Ära
 - **Risiken:** falsche Abfragen, Datenschutz, Zugriffsrechte, Nachvollziehbarkeit
 
@@ -515,7 +515,7 @@ Betriebsdoku
 | Stufe | Arbeitsweise | Kontrolle | Typische Aufgabe |
 |---|---|---|---|
 | Vervollständigung | Vorschläge während des Tippens im Editor | Zeile für Zeile | Schablonen, Tests, Dokumentation |
-| Chat im Editor | Fragen, Erklären, Funktion entwerfen | Mensch übernimmt Ausschnitte | API verstehen, Fehler erklären |
+| Chat im Editor | Fragen, Erklären, Funktion entwerfen | Mensch übernimmt Ausschnitte | Application Programming Interface (API) verstehen, Fehler erklären |
 | Agent im Editor oder Terminal | liest Projekt, ändert Dateien, führt Tests aus | Review der Änderungen (Diff) | Refactoring, Funktion mit Tests |
 | Autonomer Hintergrund-Agent | bearbeitet Ticket und legt Pull Request an | Review am Ende | kleine, klar umrissene Aufgaben |
 
@@ -529,7 +529,7 @@ Betriebsdoku
 |---|---|---|
 | METR, Juli 2025 | erfahrene Open-Source-Entwickler brauchten mit KI 19 % länger (Konfidenzintervall +2 % bis +39 %), erwarteten aber eine Beschleunigung† | Anfang 2025, eigene große Repositories, 16 Personen† |
 | METR, Feb. 2026 (Update) | Rohdaten: −18 % (bisherige Teilnehmer) und −4 % (neue); Zeitersparnis plausibel | METR selbst: nur sehr schwache Evidenz; Auswahleffekte, viele wollten ohne KI nicht arbeiten |
-| DORA-Bericht 2025 | 90 % nutzen KI, über 80 % sehen Produktivitätsgewinn; Durchsatz steigt, Stabilität bleibt Herausforderung; KI wirkt als Verstärker | Befragung, Selbstauskunft |
+| DORA-Bericht (DORA: Digital Operational Resilience Act) 2025 | 90 % nutzen KI, über 80 % sehen Produktivitätsgewinn; Durchsatz steigt, Stabilität bleibt Herausforderung; KI wirkt als Verstärker | Befragung, Selbstauskunft |
 | Veracode 2025 | 45 % der KI-generierten Lösungen mit Sicherheitslücke; Java über 70 % | 80 Aufgaben mit bekanntem Risiko, über 100 Modelle |
 
 ::: {.callout-note appearance="simple" icon="false"}

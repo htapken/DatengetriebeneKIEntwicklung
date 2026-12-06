@@ -2,10 +2,10 @@
 
 ## Agenda {.fs26}
 
-- Überblick: ML-Pipeline, Problemtypen, Bias und Varianz
-- Verfahren im Detail: Bäume, Ensembles, SVM, lineare Modelle, neuronale Netze, ROCKET
+- Überblick: ML-Pipeline (ML: Maschinelles Lernen), Problemtypen, Bias und Varianz
+- Verfahren im Detail: Bäume, Ensembles, Support Vector Machine (SVM), lineare Modelle, neuronale Netze, Random Convolutional Kernel Transform (ROCKET)
 - Evaluation: Splits, Kreuzvalidierung, Hyperparameter
-- Metriken mit Rechenbeispiel, ROC und PR, Kosten
+- Metriken mit Rechenbeispiel, Receiver Operating Characteristic (ROC) und PR, Kosten
 - Kalibrierung, Unsicherheit, Erklärbarkeit
 - Fehleranalyse, Robustheit, Berichtswesen
 
@@ -17,7 +17,7 @@
 Wissen
 :::
 - Gängige Klassifikationsverfahren
-- Metriken: Precision, Recall, F1, AUC
+- Metriken: Precision, Recall, F1, Area Under the Curve (AUC)
 - Verfahren zur Kalibrierung
 :::
 ::: {.column width="33%"}
@@ -68,7 +68,7 @@ Anwenden
 3. Seminar (45 min)
 :::
 - Leckage-Fallstudien
-- PHM-Data-Challenge-Lösungen
+- PHM-Data-Challenge-Lösungen (PHM: Prognostics and Health Management (Zustandsüberwachung und Prognose))
 - Diskussion
 :::
 :::::
@@ -283,8 +283,8 @@ print(export_text(baum, feature_names=list(X.columns)))
 
 ## Neuronale Netze: Aufbau und Training {.fs28}
 
-- **Schichten:** gewichtete Summe plus Aktivierung (z. B. ReLU), Ausgabe mit Softmax für Klassen
-- **Verlust:** Kreuzentropie; Optimierer Adam oder SGD mit Momentum
+- **Schichten:** gewichtete Summe plus Aktivierung (z. B. Rectified Linear Unit (ReLU)), Ausgabe mit Softmax für Klassen
+- **Verlust:** Kreuzentropie; Optimierer Adam oder Stochastic Gradient Descent (SGD) mit Momentum
 - **Training:** Mini-Batches, Epochen, Rückpropagation berechnet Gradienten
 - **Überanpassung bremsen:** Dropout, Gewichtszerfall, Early Stopping, Datenaugmentierung
 - **Reproduzierbarkeit:** Zufallsstartwerte, Hardwareunterschiede dokumentieren
@@ -476,7 +476,7 @@ suche.fit(X_train, y_train, groups=g_train)
 - **Basislinie:** PR-Kurve eines Zufallsmodells liegt auf dem Defektanteil
 
 ::: {.callout-note appearance="simple" icon="false"}
-**Hinweis:** Ein hoher ROC-AUC kann bei seltener Defektklasse trotzdem viele Fehlalarme bedeuten: PR-AUC mitprüfen.
+**Hinweis:** Ein hoher ROC-AUC kann bei seltener Defektklasse trotzdem viele Fehlalarme bedeuten: Fläche unter der Precision-Recall-Kurve (PR-AUC) mitprüfen.
 :::
 
 ## Abbildung: ROC- und Precision-Recall-Kurve {.hasfig}
@@ -581,7 +581,7 @@ suche.fit(X_train, y_train, groups=g_train)
 ## Erklärbarkeit {.fs28}
 
 - **Globale Wichtigkeit:** Permutation Importance, Baum-Importance (Verzerrung bei korrelierten Merkmalen beachten)
-- **Lokale Erklärung:** SHAP-Werte† für einzelne Vorhersagen
+- **Lokale Erklärung:** SHAP-Werte (SHAP: SHapley Additive exPlanations)† für einzelne Vorhersagen
 - **Physikalische Plausibilität:** passen wichtige Merkmale zu bekannten Frequenzen oder Betriebsgrößen?
 - **Gefahr:** wichtige Merkmale können Artefakte (Sensorposition, Messreihe) sein
 - **Dokumentation:** Erklärungen gehören in das Modell-Datenblatt (Termin 11)

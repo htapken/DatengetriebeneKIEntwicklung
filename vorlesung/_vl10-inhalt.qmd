@@ -3,9 +3,9 @@
 ## Agenda {.fs26}
 
 - Überblick: Edge-Kontinuum, Hardwareklassen, Budget
-- Modell auf Ressourcen abbilden: Speicher, MACs, Latenz, Energie
+- Modell auf Ressourcen abbilden: Speicher, Multiply-Accumulate-Operationen (MACs), Latenz, Energie
 - Kompression: Quantisierung, Pruning, Distillation, Graphoptimierung
-- Frameworks und Export (TFLite, ONNX, ExecuTorch), Einbindung auf dem MCU
+- Frameworks und Export (TFLite, Open Neural Network Exchange (ONNX), ExecuTorch), Einbindung auf dem Mikrocontroller (MCU)
 - Streaming-Inferenz, Echtzeit, Sicherheit, Updates
 - Betrieb: Drift, Tests, Messprotokoll (Versuch 5)
 
@@ -136,7 +136,7 @@ unbegrenzte Ressourcen: Training, Flottenanalyse, Archiv
 | Datenschutz | Daten sollen das Gerät nicht verlassen | zentrale Kontrolle vorhanden |
 | Verfügbarkeit | Betrieb ohne Netz | stabile Verbindung |
 | Modellgröße | kleines Modell genügt | großes Modell nötig (z. B. Foundation Model) |
-| Update-Aufwand | wenige Geräte oder gute OTA-Infrastruktur | Updates zentral einfach |
+| Update-Aufwand | wenige Geräte oder gute OTA-Infrastruktur (OTA: Over-the-Air) | Updates zentral einfach |
 
 ## Ressourcenbudget am Beispiel {.fs28}
 
@@ -183,7 +183,7 @@ Preis
 |---|---|---|---|
 | Mikrocontroller | Cortex-M, ESP32, STM32 | kB bis wenige MB, mW | TFLite Micro, vendor-spezifisch |
 | Einplatinenrechner | Raspberry Pi | GB RAM, Watt | TFLite, ONNX Runtime |
-| Edge-GPU / NPU | Jetson-Module, Edge-TPU† | GB, 5 bis 30 W | TensorRT, herstellerspezifisch |
+| Edge-GPU / Neural Processing Unit (NPU) | Jetson-Module, Edge-TPU† | GB, 5 bis 30 W | TensorRT, herstellerspezifisch |
 | Industrie-PC / Gateway | x86, ARM-Gateways | GB, Watt bis zehn Watt | ONNX Runtime, Container |
 
 ::: {.callout-note appearance="simple" icon="false"}
@@ -242,10 +242,10 @@ Drift, Fehlerraten, Ressourcen
 | Ressource | Rolle | Bemerkung |
 |---|---|---|
 | Flash | enthält Programm und Modellgewichte | nichtflüchtig, meist 0,25 bis einige MB |
-| SRAM | enthält Aktivierungen, Puffer, Stack | knapp: oft 64 bis 512 KB |
-| Rechenwerk | Takt, FPU (optional), SIMD/DSP-Erweiterungen | INT8 oft schneller als FP32 |
+| Static Random Access Memory (SRAM) | enthält Aktivierungen, Puffer, Stack | knapp: oft 64 bis 512 KB |
+| Rechenwerk | Takt, Floating Point Unit (FPU) (optional), Single Instruction, Multiple Data (SIMD)/DSP-Erweiterungen | 8-Bit-Ganzzahl (INT8) oft schneller als 32-Bit-Gleitkommazahl (FP32) |
 | Bibliotheken | optimierte Kerne (z. B. CMSIS-NN†) | nutzen SIMD-Befehle |
-| Peripherie | ADC, DMA, Timer | DMA entlastet die CPU bei der Abtastung |
+| Peripherie | Analog-Digital-Umsetzer (ADC), Direct Memory Access (DMA), Timer | DMA entlastet die CPU bei der Abtastung |
 
 ## Speicherbedarf eines Modells abschätzen {.fs28}
 
@@ -305,7 +305,7 @@ Drift, Fehlerraten, Ressourcen
 
 # Vertiefung 2: Kompression und Export
 
-## Kompressionstechniken {.fs26 .tbl}
+## Kompressionstechniken {.fs24 .tbl}
 
 | Technik | Idee | Wirkung | Risiko |
 |---|---|---|---|
@@ -313,7 +313,7 @@ Drift, Fehlerraten, Ressourcen
 | Pruning | unwichtige Gewichte oder Kanäle entfernen | weniger Parameter und Rechenoperationen | Hardware nutzt Sparsity oft nicht |
 | Distillation | kleines Modell lernt vom großen | kleine, genaue Modelle | Trainingsaufwand |
 | Architektursuche | Modell für Budget optimieren | gute Genauigkeit je Ressource | Rechenaufwand |
-| Kleine Architekturen | z. B. Merkmale plus Baum oder kleines CNN | oft ausreichend | weniger flexibel |
+| Kleine Architekturen | z. B. Merkmale plus Baum oder kleines Convolutional Neural Network (CNN) | oft ausreichend | weniger flexibel |
 
 ::: {.callout-note appearance="simple" icon="false"}
 **Aktuell:** Ein Hardware-Survey zur Quantisierung (arXiv:2508.15008) und MLSys 2026 (z. B. HyperTinyPW, generative Kompression) zeigen die Dynamik des Feldes.
@@ -378,7 +378,7 @@ Drift, Fehlerraten, Ressourcen
 ![Abbildung: Genauigkeit über Bitbreite](/vorlesung/bilder/f10_bits.png){fig-align="center" fig-alt="Abbildung: Genauigkeit über Bitbreite"}
 
 ::: {.callout-note appearance="simple" icon="false"}
-**Lesart:** Eigenes Experiment: kleines MLP (1217 Parameter) auf synthetischen Daten, Gewichte symmetrisch je Schicht quantisiert. Ab 4 Bit bleibt die Genauigkeit nahe der FP32-Referenz (0,889), bei 2 Bit bricht sie ein (0,67). Ergebnisse hängen von Modell und Daten ab.
+**Lesart:** Eigenes Experiment: kleines Multilayer Perceptron (MLP) (1217 Parameter) auf synthetischen Daten, Gewichte symmetrisch je Schicht quantisiert. Ab 4 Bit bleibt die Genauigkeit nahe der FP32-Referenz (0,889), bei 2 Bit bricht sie ein (0,67). Ergebnisse hängen von Modell und Daten ab.
 :::
 
 ## Pruning: strukturiert und unstrukturiert {.fs28}
@@ -390,7 +390,7 @@ Drift, Fehlerraten, Ressourcen
 - **Hinweis:** Kombination mit Quantisierung ist üblich
 
 ::: {.callout-tip appearance="simple" icon="false"}
-**Merke:** Für MCUs zählt strukturierte Kompression: Nur sie verringert Speicher und Rechenzeit ohne Spezialhardware.
+**Merke:** Für Mikrocontroller (MCUs) zählt strukturierte Kompression: Nur sie verringert Speicher und Rechenzeit ohne Spezialhardware.
 :::
 
 ## Wissensdestillation: der Verlust {.fs28}
@@ -411,7 +411,7 @@ Drift, Fehlerraten, Ressourcen
 |---|---|---|---|
 | LiteRT (früher TensorFlow Lite) und TFLite Micro | Android, Linux, MCU | verbreitet, Quantisierungswerkzeuge, Dateiformat .tflite | Operatorumfang prüfen; PyPI-Paket ai-edge-litert |
 | ONNX Runtime | Server, Edge-CPU, GPU | offenes Austauschformat | MCU-Unterstützung begrenzt |
-| ExecuTorch (1.0 seit Okt. 2025) | mobile und eingebettete Systeme | PyTorch-nativ; Backends XNNPACK, Core ML, Qualcomm, Arm Ethos-U | jüngeres Ökosystem |
+| ExecuTorch (1.0 seit Okt. 2025) | mobile und eingebettete Systeme | PyTorch-nativ; Backends XNN-Rechenbibliothek für CPUs (XNNPACK), Core Maschinelles Lernen (ML), Qualcomm, Arm Ethos-U | jüngeres Ökosystem |
 | Apache TVM† | viele Ziele, Compiler | optimierte Codeerzeugung | Einarbeitung |
 | Herstellerwerkzeuge, Edge Impulse† | konkrete MCU-Familien | integrierte Toolchains | Bindung an Anbieter |
 
@@ -610,7 +610,7 @@ Alarm, Datenpaket, Protokoll
 ## Echtzeit, Scheduling und Robustheit im Betrieb {.fs28}
 
 - **Deadlines:** Abtastung hat Vorrang: Verlust von Abtastwerten ist schlimmer als verspätete Auswertung
-- **RTOS†:** Tasks mit Prioritäten, Interrupts für Abtastung, kurze Interrupt-Routinen
+- **Echtzeitbetriebssystem (RTOS)†:** Tasks mit Prioritäten, Interrupts für Abtastung, kurze Interrupt-Routinen
 - **Jitter:** Schwankung der Abtastzeit verfälscht Spektren; Hardware-Timer verwenden
 - **Wachhund (Watchdog):** Neustart bei Hängern, Fehlerzähler protokollieren
 - **Fehlerfälle:** Sensorausfall, Pufferüberlauf, ungültige Eingaben explizit behandeln
@@ -624,7 +624,7 @@ Alarm, Datenpaket, Protokoll
 - **Vertrauensanker:** Bootloader prüft die Signatur der Firmware (Secure Boot)
 - **Signierte Updates:** nur Pakete mit gültiger Signatur, mit Rollback-Schutz (keine Downgrades)
 - **Modellschutz:** Verschlüsselung der Gewichte, Schutz vor Auslesen und Manipulation
-- **Kommunikation:** TLS und Authentifizierung der Geräte
+- **Kommunikation:** Transport Layer Security (TLS) und Authentifizierung der Geräte
 - **Recht:** Der Cyber Resilience Act† verlangt Sicherheit über den Produktlebenszyklus
 
 ::: {.callout-tip appearance="simple" icon="false"}
@@ -643,9 +643,9 @@ Alarm, Datenpaket, Protokoll
 
 ## Drift erkennen: Population Stability Index {.fs28}
 
-- **PSI:** Summe über Klassen (Bins) von (p_i − q_i) · ln(p_i / q_i); p aktuell, q Referenz
+- **Population Stability Index (PSI):** Summe über Klassen (Bins) von (p_i − q_i) · ln(p_i / q_i); p aktuell, q Referenz
 - **Interpretation:** unter 0,1 stabil, 0,1 bis 0,25 beobachten, darüber deutliche Verschiebung (übliche Faustwerte†)
-- **Alternativen:** KS-Test, Jensen-Shannon-Divergenz, Anteil auffälliger Fenster
+- **Alternativen:** KS-Test (KS: Kolmogorov-Smirnov), Jensen-Shannon-Divergenz, Anteil auffälliger Fenster
 - **Auf dem Gerät:** Histogramme weniger Merkmale und Zähler statt Rohdaten
 - **Reaktion:** Alarm, Daten sammeln, Neutraining prüfen
 
@@ -794,7 +794,7 @@ print(f"Median {np.median(t):.2f} ms, p95 {np.percentile(t, 95):.2f} ms")
 |---|---|
 | Messaufbau | Shunt-Widerstand in der Versorgungsleitung, Spannungsabfall mit Oszilloskop oder Messgerät erfassen |
 | Auswertung | Strom I = U_Shunt / R, Energie E = Integral von U · I über die Dauer der Inferenz |
-| Zeitmarke | GPIO-Pin bei Beginn und Ende der Inferenz setzen, damit der Messausschnitt eindeutig ist |
+| Zeitmarke | GPIO-Pin (GPIO: General Purpose Input/Output) bei Beginn und Ende der Inferenz setzen, damit der Messausschnitt eindeutig ist |
 | Wiederholung | mindestens 20 Läufe, Median und Streuung berichten |
 | Ruhestrom | getrennt im Schlafzustand messen |
 

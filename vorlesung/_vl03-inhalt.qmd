@@ -4,7 +4,7 @@
 
 - Überblick: Datenbank-Landschaft und Zugriffsmuster
 - NoSQL-Modelle: Key-Value, Dokument, Spaltenfamilie, Graph
-- Speicher-Engines: B-Baum gegen LSM-Baum
+- Speicher-Engines: B-Baum gegen LSM-Baum (LSM: Log-Structured Merge-Tree)
 - Verteilung: Replikation, Sharding, Konsistenz, Quorum
 - Zeitreihen-DBMS: Chunks, Kompression, Aggregation, Kardinalität
 - Parquet und Spaltenformate, Systemvergleich, Benchmarking
@@ -17,7 +17,7 @@
 Wissen
 :::
 - Datenmodelle von NoSQL-Systemen
-- CAP-Theorem und Konsistenzmodelle
+- CAP-Theorem (CAP: Consistency, Availability, Partition Tolerance) und Konsistenzmodelle
 - Merkmale von Zeitreihen-DBMS
 :::
 ::: {.column width="33%"}
@@ -34,7 +34,7 @@ Anwenden
 :::
 - Dasselbe Szenario in drei Systemen umsetzen
 - Systeme anhand von Messwerten vergleichen
-- Eine DBMS-Wahl begründen
+- Eine DBMS-Wahl (DBMS: Datenbankmanagementsystem) begründen
 :::
 ::::
 
@@ -86,10 +86,10 @@ Anwenden
 
 ::::: {.hub-sats}
 ::: {.hub-sat}
-**Relational**<br>Tabellen, SQL
+**Relational**<br>Tabellen, Structured Query Language (SQL)
 :::
 ::: {.hub-sat}
-**Dokument**<br>JSON-Objekte
+**Dokument**<br>JSON-Objekte (JSON: JavaScript Object Notation)
 :::
 ::: {.hub-sat}
 **Key-Value**<br>Schlüssel zu Wert
@@ -355,7 +355,7 @@ db.messreihen.aggregate([
 - **Einzelfeld und zusammengesetzt:** Reihenfolge der Felder bestimmt die nutzbaren Abfragen
 - **Multikey:** Index über Arrayelemente (z. B. Sensoren je Messreihe)
 - **Partiell:** nur Dokumente mit Bedingung (z. B. nur Fehlerfälle) sparen Platz
-- **TTL:** Dokumente laufen automatisch nach einer Frist ab
+- **Time to Live (TTL):** Dokumente laufen automatisch nach einer Frist ab
 - **Prüfen:** Abfrageplan (explain) und Indexgröße beobachten
 
 ::: {.callout-important appearance="simple" icon="false"}
@@ -645,7 +645,7 @@ temperatur,antrieb=1 value=61.4 1772614800000000000
 ## Downsampling und kontinuierliche Aggregate {.fs28}
 
 - **Raster:** Rohdaten (Sekunden), Minuten- und Stundenaggregate in getrennten Tabellen
-- **Kennzahlen:** Mittelwert, Minimum, Maximum, Anzahl und Quadratsumme (für RMS) mitführen
+- **Kennzahlen:** Mittelwert, Minimum, Maximum, Anzahl und Quadratsumme (für Root Mean Square (Effektivwert) (RMS)) mitführen
 - **Inkrementell:** nur neue Zeitfenster berechnen und anhängen
 - **Aufbewahrung gestaffelt:** Rohdaten Tage, Minutenaggregate Monate, Stundenaggregate Jahre
 - **Konsequenz:** Merkmale, die Rohdaten brauchen (Spektrum), dürfen nicht nur aus Aggregaten abgeleitet werden
