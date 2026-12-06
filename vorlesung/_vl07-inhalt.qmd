@@ -1,0 +1,729 @@
+<!-- Automatisch aus tools/conv erzeugt; Inhalt hier pflegen: Folien und Lernskript binden diese Datei ein -->
+
+## Agenda {.fs26}
+
+- Überblick: ML-Pipeline, Problemtypen, Bias und Varianz
+- Verfahren im Detail: Bäume, Ensembles, SVM, lineare Modelle, neuronale Netze, ROCKET
+- Evaluation: Splits, Kreuzvalidierung, Hyperparameter
+- Metriken mit Rechenbeispiel, ROC und PR, Kosten
+- Kalibrierung, Unsicherheit, Erklärbarkeit
+- Fehleranalyse, Robustheit, Berichtswesen
+
+## Lernziele {.fs22}
+
+:::: {.columns .cards}
+::: {.column width="33%"}
+::: {.card-h}
+Wissen
+:::
+- Gängige Klassifikationsverfahren
+- Metriken: Precision, Recall, F1, AUC
+- Verfahren zur Kalibrierung
+:::
+::: {.column width="33%"}
+::: {.card-h}
+Verstehen
+:::
+- Warum zufällige Splits Ergebnisse überhöhen
+- Wie Kosten die Schwelle bestimmen
+- Wann Bäume Deep Learning schlagen
+:::
+::: {.column width="33%"}
+::: {.card-h}
+Anwenden
+:::
+- Leckagefreie Kreuzvalidierung
+- Modelle fair vergleichen
+- Ergebnisse kalibrieren und erklären
+:::
+::::
+
+::: {.callout-note appearance="simple" icon="false"}
+**Leitfrage:** Wie belastbar ist ein Klassifikator mit 99 % Genauigkeit, und welche Fehler kann sich der Betrieb leisten?
+:::
+
+## Ablauf dieses Termins (4 SWS = 180 min) {.fs28}
+
+::::: {.steps .cols3}
+::: {.step}
+::: {.step-h}
+1. Vorlesung (90 min)
+:::
+- Verfahren im Überblick
+- Leckage und Splits
+- Metriken, Kalibrierung
+- Erklärbarkeit
+:::
+::: {.step}
+::: {.step-h}
+2. Betreute Kleingruppe (45 min)
+:::
+- Versuch 4: Klassifikation
+- Baselines und Vergleich
+- Gruppierte Kreuzvalidierung
+- Leckage-Experiment
+:::
+::: {.step}
+::: {.step-h}
+3. Seminar (45 min)
+:::
+- Leckage-Fallstudien
+- PHM-Data-Challenge-Lösungen
+- Diskussion
+:::
+:::::
+
+::: {.callout-note appearance="simple" icon="false"}
+**Nachweis und Meilenstein:** Versuch 4 (Klassifikation mit leckagefreier Evaluation) bearbeitet: Notebook mit Vergleich zufälliger und gruppierter Splits.
+:::
+
+# Vorlesung: Klassifikation
+
+## ML-Pipeline im Überblick {.fs28}
+
+::::: {.steps .cols3}
+::: {.step}
+::: {.step-h}
+1. Daten
+:::
+Fenster, Merkmale, Labels
+:::
+::: {.step}
+::: {.step-h}
+2. Split
+:::
+nach Messreihe oder Maschine
+:::
+::: {.step}
+::: {.step-h}
+3. Vorverarbeitung
+:::
+Skalierung nur im Trainingsteil
+:::
+::: {.step}
+::: {.step-h}
+4. Modell
+:::
+Baseline, dann Kandidaten
+:::
+::: {.step}
+::: {.step-h}
+5. Evaluation
+:::
+Metriken, Kalibrierung, Fehleranalyse
+:::
+::: {.step}
+::: {.step-h}
+6. Freigabe
+:::
+Dokumentation, Risiko, Betrieb
+:::
+:::::
+
+::: {.callout-tip appearance="simple" icon="false"}
+**Merke:** Die Reihenfolge schützt vor Leckage: erst teilen, dann transformieren und lernen.
+:::
+
+## Problemtypen im Überblick {.fs26 .tbl}
+
+| Typ | Ausgabe | Beispiel |
+|---|---|---|
+| Klassifikation | Klasse | Lagerzustand: gesund, Außenring, Innenring |
+| Regression | Zahl | Restlebensdauer, Temperatur |
+| Anomalieerkennung | Score, Alarm | Abweichung vom Normalzustand |
+| Prognose | Zeitreihe | Stromverlauf morgen |
+
+## Bias und Varianz {.fs28}
+
+- **Bias:** systematischer Fehler, das Modell ist zu einfach (Unteranpassung)
+- **Varianz:** Empfindlichkeit gegenüber den Trainingsdaten, das Modell ist zu flexibel (Überanpassung)
+- **Gesamtfehler:** Bias² + Varianz + unvermeidbares Rauschen
+- **Diagnose:** Lernkurven: hoher Trainings- und Validierungsfehler deutet auf Bias, großer Abstand auf Varianz
+- **Mittel:** Regularisierung, mehr Daten, einfachere oder komplexere Modelle, Ensembles
+
+::: {.callout-tip appearance="simple" icon="false"}
+**Merke:** Mehr Modellkomplexität senkt den Bias, erhöht die Varianz: Das Optimum liegt dazwischen und wird durch Validierung gefunden.
+:::
+
+## Klassifikationsverfahren im Überblick {.fs24 .tbl}
+
+| Verfahren | Idee | Stärke | Hinweis |
+|---|---|---|---|
+| Logistische Regression | lineare Entscheidungsgrenze, Wahrscheinlichkeiten | robuste Baseline | Skalierung nötig |
+| Random Forest | viele dekorrelierte Entscheidungsbäume | wenig Tuning, robust | große Modelle |
+| Gradient Boosting | Bäume nacheinander auf Restfehler | oft beste Tabellengenauigkeit | Tuning, Überanpassung |
+| SVM | maximaler Rand, Kernel | gut bei kleinen Datensätzen | Skalierung auf viele Daten |
+| 1D-CNN | Faltung über Rohsignale | lernt Merkmale selbst | viele Daten, Rechenaufwand |
+| ROCKET, MiniRocket† | viele zufällige Faltungskerne plus lineares Modell | schnell, stark bei Zeitreihen | Kernparameter, Speicher |
+
+::: {.callout-note appearance="simple" icon="false"}
+**Evidenz:** Auf tabellarischen Daten schlagen Baumverfahren Deep Learning häufig (Grinsztajn et al., NeurIPS 2022)†. Immer eine einfache Baseline mitführen.
+:::
+
+## Datenleckage: Zufallssplit gegen Gruppensplit {.fs28}
+
+:::: {.columns .cards}
+::: {.column width="50%"}
+::: {.card-h}
+Zufälliger Split der Fenster
+:::
+- Fenster derselben Messreihe liegen in Training und Test
+- Modell erkennt die Messreihe, nicht den Zustand
+- Ergebnis: zu optimistische Genauigkeit
+- Typisch bei 95 bis 100 % auf Lagerdatensätzen
+:::
+::: {.column width="50%"}
+::: {.card-h}
+Split nach Messreihe oder Maschine
+:::
+- Testdaten stammen aus anderen Läufen oder Maschinen
+- misst Verallgemeinerung auf Neues
+- Ergebnis: realistisch, oft deutlich niedriger
+- Entspricht dem Einsatz im Feld
+:::
+::::
+
+::: {.callout-note appearance="simple" icon="false"}
+**Kernaussage:** Nicht die Modellkomplexität, sondern der Split entscheidet über die Aussagekraft der Zahl.
+:::
+
+## Abbildung: Leckage im Experiment {.hasfig}
+
+![Abbildung: Leckage im Experiment](/vorlesung/bilder/f07_leakage.png){fig-align="center" fig-alt="Abbildung: Leckage im Experiment"}
+
+::: {.callout-note appearance="simple" icon="false"}
+**Lesart:** Eigenes Experiment mit synthetischen Messreihen (40 Reihen mit je 30 Fenstern und reihenspezifischem „Fingerabdruck“): Random Forest erreicht beim Zufallssplit macro-F1 0,99, beim Gruppensplit nur 0,52, also Ratenniveau. Der Unterschied ist reine Leckage.
+:::
+
+# Vertiefung 1: Modelle im Detail
+
+## Entscheidungsbaum: Gini und Entropie {.fs28}
+
+- **Aufbau:** Knoten teilen die Daten mit einer Schwelle auf einem Merkmal; Blätter liefern die Klasse
+- **Gini-Unreinheit:** 1 − Summe der p²; für p = (0,9; 0,1) ergibt sich 0,18
+- **Entropie:** − Summe p · log2(p); für p = (0,9; 0,1) etwa 0,47 Bit
+- **Auswahl der Teilung:** größter Rückgang der Unreinheit (Informationsgewinn)
+- **Regularisierung:** maximale Tiefe, Mindestzahl Beispiele je Blatt, Pruning
+
+::: {.callout-tip appearance="simple" icon="false"}
+**Merke:** Einzelne Bäume sind lesbar, aber instabil: kleine Datenänderungen ergeben anderen Baum.
+:::
+
+## Baumstruktur lesen (scikit-learn) {.fs24 .codeslide}
+
+:::: {.columns}
+::: {.column width="62%"}
+```python
+from sklearn.tree import DecisionTreeClassifier, export_text
+
+baum = DecisionTreeClassifier(max_depth=3, random_state=0).fit(X, y)
+print(export_text(baum, feature_names=list(X.columns)))
+# |--- kurt <= 4.21
+# |   |--- band_1_5k <= 0.02 ... class: gesund
+```
+:::
+::: {.column width="38%"}
+- Regeln als Text: gut für die Fachdiskussion
+- Tiefe 3 genügt oft als erklärbare Baseline
+- Kommentarzeilen: erfundenes Beispiel der Ausgabeform
+:::
+::::
+
+::: {.callout-note appearance="simple" icon="false"}
+**Hinweis:** Ein lesbarer Baum macht Merkmale und Schwellen prüfbar: Passen sie zur Physik?
+:::
+
+## Random Forest: Bagging und Out-of-Bag-Fehler {.fs28}
+
+- **Bagging:** viele Bäume auf Bootstrap-Stichproben, Mehrheitsentscheid
+- **Zufällige Merkmale:** an jedem Knoten nur eine Teilmenge (typisch Wurzel aus Anzahl Merkmale)
+- **Wirkung:** senkt die Varianz, Bias bleibt gering
+- **Out-of-Bag-Schätzung:** Beispiele, die ein Baum nicht sah, bewerten ihn (Vorsicht: bei Gruppen nicht unabhängig)
+- **Stärken:** robust, wenig Tuning, mit Rangmerkmalen
+
+::: {.callout-note appearance="simple" icon="false"}
+**Hinweis:** OOB-Fehler verleitet bei korrelierten Fenstern zu zu guten Zahlen: Gruppenkreuzvalidierung bevorzugen.
+:::
+
+## Gradient Boosting: Idee und Stellschrauben {.fs28}
+
+- **Idee:** Bäume nacheinander, jeder korrigiert den Fehler (Gradient der Verlustfunktion) der bisherigen Summe
+- **Wichtige Parameter:** Lernrate, Anzahl Bäume, Baumtiefe, Teilstichprobe, Regularisierung
+- **Faustregel:** kleine Lernrate mit vielen Bäumen und Early Stopping auf Validierungsdaten
+- **Umsetzungen:** scikit-learn, XGBoost†, LightGBM†, CatBoost†
+- **Stärke:** oft beste Genauigkeit auf Tabellen- und Merkmalsdaten
+
+::: {.callout-note appearance="simple" icon="false"}
+**Risiko:** Early Stopping auf dem Testteil ist Leckage: eigenen Validierungsteil (gruppiert) verwenden.
+:::
+
+## Support Vector Machine: Rand und Kernel {.fs28}
+
+- **Maximaler Rand:** Trennebene mit größtem Abstand zu den nächsten Beispielen (Stützvektoren)
+- **Parameter C:** Toleranz für Fehlklassifikationen (kleines C: weicher Rand)
+- **Kernel:** RBF-Kernel mit Parameter gamma für nichtlineare Grenzen
+- **Skalierung zwingend:** Distanzbasiert, Merkmale vorher standardisieren
+- **Aufwand:** wächst stark mit der Anzahl Beispiele: für sehr große Datensätze weniger geeignet
+
+::: {.callout-note appearance="simple" icon="false"}
+**Praxis:** Gute Wahl bei wenigen hundert bis einigen zehntausend Merkmalsvektoren.
+:::
+
+## Lineare Modelle und k-Nächste-Nachbarn {.fs26 .tbl}
+
+| Verfahren | Prinzip | Stärke | Hinweis |
+|---|---|---|---|
+| Logistische Regression | p = σ(w·x + b), Entscheidung über Schwelle | Wahrscheinlichkeiten, Koeffizienten deutbar | L1 oder L2 regularisieren, skalieren |
+| k-Nächste-Nachbarn | Mehrheit der k ähnlichsten Beispiele | keine Trainingsphase | langsam bei vielen Daten, Skalierung wichtig |
+| Naive Bayes† | Wahrscheinlichkeit unter Unabhängigkeitsannahme | sehr schnell | Annahme selten erfüllt |
+
+::: {.callout-note appearance="simple" icon="false"}
+**Rolle:** Einfache Modelle sind die Referenz: Komplexere müssen ihren Mehrwert gegenüber ihnen belegen.
+:::
+
+## Neuronale Netze: Aufbau und Training {.fs28}
+
+- **Schichten:** gewichtete Summe plus Aktivierung (z. B. ReLU), Ausgabe mit Softmax für Klassen
+- **Verlust:** Kreuzentropie; Optimierer Adam oder SGD mit Momentum
+- **Training:** Mini-Batches, Epochen, Rückpropagation berechnet Gradienten
+- **Überanpassung bremsen:** Dropout, Gewichtszerfall, Early Stopping, Datenaugmentierung
+- **Reproduzierbarkeit:** Zufallsstartwerte, Hardwareunterschiede dokumentieren
+
+::: {.callout-tip appearance="simple" icon="false"}
+**Merke:** Neuronale Netze brauchen mehr Daten und Sorgfalt: mit Merkmals-Baseline vergleichen, bevor ein tiefes Modell begründet ist.
+:::
+
+## 1D-CNN für Vibrationsfenster (Keras-Skizze) {.fs24 .codeslide}
+
+:::: {.columns}
+::: {.column width="62%"}
+```python
+import tensorflow as tf
+L = tf.keras.layers
+
+modell = tf.keras.Sequential([
+    L.Input(shape=(2048, 3)),                       # Fenster x Achsen
+    L.Conv1D(16, 15, strides=2, activation="relu"),
+    L.BatchNormalization(),
+    L.Conv1D(32, 9, strides=2, activation="relu"),
+    L.BatchNormalization(),
+    L.GlobalAveragePooling1D(),
+    L.Dense(32, activation="relu"), L.Dropout(0.3),
+    L.Dense(n_klassen, activation="softmax")])
+modell.compile("adam", "sparse_categorical_crossentropy",
+               metrics=["accuracy"])
+```
+:::
+::: {.column width="38%"}
+- Faltungen lernen Filter über die Zeitachse
+- Global Pooling macht das Modell unabhängig von der Länge
+- Wenige Parameter: gut für Edge (Termin 10)
+:::
+::::
+
+::: {.callout-note appearance="simple" icon="false"}
+**Hinweis:** Skizze: Schichtgrößen und Fensterlänge an die Daten anpassen und mit der Merkmals-Baseline vergleichen.
+:::
+
+## ROCKET und MiniRocket: Prinzip {.fs28}
+
+- **Zufällige Faltungskerne:** tausende Kerne mit zufälliger Länge, Gewichten, Dilatation und Bias
+- **Merkmale je Kern:** Anteil positiver Werte (PPV) und Maximum (ROCKET)
+- **Klassifikator:** linear (Ridge) auf den Merkmalen
+- **Stärke:** sehr schnell, stark auf vielen Zeitreihen-Benchmarks (Dempster et al.)†
+- **Grenzen:** hoher Merkmalsvektor, Speicher; kleinere Varianten für Edge nötig
+
+::: {.callout-note appearance="simple" icon="false"}
+**Einordnung:** ROCKET-Familie ist ein starker Vergleichsmaßstab für Zeitreihenklassifikation ohne tiefes Training.
+:::
+
+# Vertiefung 2: Evaluation, Entscheidung, Erklärung
+
+## Kreuzvalidierungsvarianten {.fs26 .tbl}
+
+| Variante | Besonderheit | Einsatz |
+|---|---|---|
+| KFold | zufällige Teile | unabhängige Beispiele |
+| StratifiedKFold | Klassenverhältnis je Teil erhalten | Klassifikation, ungleiche Klassen |
+| GroupKFold | Gruppen nie auf Trainings- und Testseite | Messreihen, Maschinen |
+| StratifiedGroupKFold | Gruppen getrennt und Klassen ausgewogen | seltene Klassen mit Gruppen |
+| LeaveOneGroupOut | eine Gruppe als Test | wenige Maschinen |
+| TimeSeriesSplit | Trainingsmenge wächst, Test liegt später | Prognose |
+
+## Hyperparameter-Optimierung {.fs26 .tbl}
+
+| Verfahren | Prinzip | Hinweis |
+|---|---|---|
+| Rastersuche | alle Kombinationen | teuer, nur wenige Parameter |
+| Zufällige Suche | zufällige Kombinationen | oft effizienter als Raster |
+| Bayessche Optimierung (z. B. Optuna†) | Modell der Zielfunktion lenkt die Suche | wenige Läufe, mehr Aufwand |
+| Successive Halving | schlechte Kandidaten früh stoppen | spart Rechenzeit |
+
+## Verschachtelte Kreuzvalidierung {.fs28}
+
+- **Problem:** Wer Hyperparameter auf den Testfolds wählt und dort berichtet, überschätzt die Leistung
+- **Lösung:** innere Schleife wählt Parameter, äußere Schleife bewertet die gesamte Auswahlprozedur
+- **Mit Gruppen:** beide Schleifen gruppiert
+- **Kosten:** Rechenaufwand multipliziert sich; Raster klein halten
+- **Alternative:** fester Validierungsteil plus einmaliger Test am Ende
+
+::: {.callout-tip appearance="simple" icon="false"}
+**Merke:** Alles, was Entscheidungen beeinflusst, gehört in die Kreuzvalidierung: Skalierung, Auswahl, Tuning.
+:::
+
+## Pipeline mit Gruppensuche (scikit-learn) {.fs24 .codeslide}
+
+:::: {.columns}
+::: {.column width="62%"}
+```python
+from sklearn.pipeline import make_pipeline
+from sklearn.preprocessing import StandardScaler
+from sklearn.ensemble import GradientBoostingClassifier
+from sklearn.model_selection import GridSearchCV, GroupKFold
+
+pipe  = make_pipeline(StandardScaler(),
+                      GradientBoostingClassifier(random_state=0))
+raster = {"gradientboostingclassifier__max_depth": [2, 3],
+          "gradientboostingclassifier__n_estimators": [100, 300]}
+suche = GridSearchCV(pipe, raster, cv=GroupKFold(5), scoring="f1_macro")
+suche.fit(X_train, y_train, groups=g_train)
+```
+:::
+::: {.column width="38%"}
+- Skalierung steckt in der Pipeline: keine Leckage
+- Gruppen verhindern Trennung innerhalb einer Messreihe
+- Test nur einmal mit suche.best_estimator_
+:::
+::::
+
+::: {.callout-note appearance="simple" icon="false"}
+**Hinweis:** Ergebnisse als Mittelwert und Streuung über Folds berichten.
+:::
+
+## Überanpassung und Lernkurven {.fs28}
+
+- **Lernkurve:** Fehler auf Training und Validierung über der Datenmenge oder den Epochen
+- **Überanpassung:** Trainingsfehler klein, Validierungsfehler groß und weit entfernt
+- **Unteranpassung:** beide Fehler hoch und nahe beieinander
+- **Gegenmittel:** Regularisierung, einfachere Modelle, mehr Daten (besonders mehr Maschinen), Augmentierung
+- **Warnsignal:** Validierung viel besser als im Feld: Leckage oder Domain Shift
+
+::: {.callout-tip appearance="simple" icon="false"}
+**Merke:** Mehr Maschinen und Betriebspunkte im Training helfen mehr als mehr Fenster derselben Maschine.
+:::
+
+## Abbildung: Lernkurve mit Gruppenvalidierung {.hasfig}
+
+![Abbildung: Lernkurve mit Gruppenvalidierung](/vorlesung/bilder/f07_learning.png){fig-align="center" fig-alt="Abbildung: Lernkurve mit Gruppenvalidierung"}
+
+::: {.callout-note appearance="simple" icon="false"}
+**Lesart:** Training fehlerfrei, Validierung bleibt bei etwa 0,6: Das Modell lernt Messreihen, nicht Zustände. Mehr Fenster derselben Reihen helfen nicht.
+:::
+
+## Metriken: Definitionen {.fs28}
+
+- **Precision:** TP / (TP + FP): Anteil echter Defekte unter den Alarmen
+- **Recall (Sensitivität):** TP / (TP + FN): Anteil erkannter Defekte
+- **Spezifität:** TN / (TN + FP): Anteil richtig erkannter Gesunder
+- **F1:** 2 · Precision · Recall / (Precision + Recall)
+- **Matthews-Korrelation (MCC)†:** ausgewogen auch bei starkem Ungleichgewicht
+
+::: {.callout-tip appearance="simple" icon="false"}
+**Merke:** Alle Metriken folgen aus der Konfusionsmatrix: Sie ist der Ausgangspunkt jeder Auswertung.
+:::
+
+## Rechenbeispiel: Konfusionsmatrix {.fs26 .tbl}
+
+| Größe | Wert | Rechnung |
+|---|---|---|
+| TP, FN, FP, TN | 40, 10, 20, 930 | insgesamt 1000 Fenster, davon 50 defekt |
+| Accuracy | 0,970 | (40 + 930) / 1000 |
+| Precision | 0,667 | 40 / (40 + 20) |
+| Recall | 0,800 | 40 / (40 + 10) |
+| F1 | 0,727 | 2 · 0,667 · 0,800 / (0,667 + 0,800) |
+| Spezifität | 0,979 | 930 / (930 + 20) |
+
+::: {.callout-note appearance="simple" icon="false"}
+**Lehre:** Die Accuracy von 97 % klingt stark; jedes dritte Alarmsignal ist jedoch falsch, und jeder fünfte Defekt wird verpasst.
+:::
+
+## Abbildung: Konfusionsmatrix und Kennzahlen {.hasfig}
+
+![Abbildung: Konfusionsmatrix und Kennzahlen](/vorlesung/bilder/f07_confusion.png){fig-align="center" fig-alt="Abbildung: Konfusionsmatrix und Kennzahlen"}
+
+::: {.callout-note appearance="simple" icon="false"}
+**Lesart:** Das Zahlenbeispiel als Matrix: 97 % Accuracy, aber jeder dritte Alarm ist falsch und jeder fünfte Defekt wird verpasst.
+:::
+
+## Mehrklassenmetriken: macro, micro, weighted {.fs28}
+
+- **Macro:** Metrik je Klasse berechnen, dann ungewichtet mitteln: seltene Klassen zählen voll
+- **Micro:** Zählwerte aller Klassen zusammenfassen, dann berechnen: häufige Klassen dominieren
+- **Weighted:** Mittelung gewichtet nach Klassenhäufigkeit
+- **Empfehlung:** macro-F1 als Hauptmetrik bei seltenen Defektklassen, Konfusionsmatrix dazu
+- **Berichten:** Metrik je Klasse, nicht nur Mittelwert
+
+::: {.callout-tip appearance="simple" icon="false"}
+**Merke:** Die Wahl der Mittelung ist eine inhaltliche Entscheidung: Sie legt fest, welche Fehler zählen.
+:::
+
+## ROC- und PR-Kurve {.fs28}
+
+- **ROC:** Recall gegen Falsch-Positiv-Rate bei allen Schwellen; AUC ist die Wahrscheinlichkeit, einen Defekt höher zu bewerten als ein gesundes Fenster
+- **PR-Kurve:** Precision gegen Recall; bei seltenen Defekten aussagekräftiger
+- **Schwellenwahl:** Punkt auf der Kurve nach Kosten oder Betriebsanforderung
+- **Vergleichen:** Kurven mit Streuung über Folds, nicht nur eine Zahl
+- **Basislinie:** PR-Kurve eines Zufallsmodells liegt auf dem Defektanteil
+
+::: {.callout-note appearance="simple" icon="false"}
+**Hinweis:** Ein hoher ROC-AUC kann bei seltener Defektklasse trotzdem viele Fehlalarme bedeuten: PR-AUC mitprüfen.
+:::
+
+## Abbildung: ROC- und Precision-Recall-Kurve {.hasfig}
+
+![Abbildung: ROC- und Precision-Recall-Kurve](/vorlesung/bilder/f07_rocpr.png){fig-align="center" fig-alt="Abbildung: ROC- und Precision-Recall-Kurve"}
+
+::: {.callout-note appearance="simple" icon="false"}
+**Lesart:** Synthetischer Datensatz mit 3 % Defekten, logistische Regression: ROC-AUC 0,90 wirkt gut, die durchschnittliche Precision (AP) beträgt nur 0,32.
+:::
+
+## Kostensensitive Entscheidung: Rechenbeispiel {.fs28}
+
+- **Kosten:** verpasster Defekt 5000 €, Fehlalarm 200 €
+- **Regel:** Alarm auslösen, wenn p · 5000 größer ist als (1 − p) · 200
+- **Schwelle:** p größer als 200 / (200 + 5000) ≈ 0,038
+- **Konsequenz:** viel niedriger als 0,5: Das Modell darf bei kleiner Defektwahrscheinlichkeit alarmieren
+- **Voraussetzung:** kalibrierte Wahrscheinlichkeiten
+
+::: {.callout-tip appearance="simple" icon="false"}
+**Merke:** Die Schwelle folgt aus den Kosten, nicht aus der Gewohnheit: Fachseite nach den Kosten fragen.
+:::
+
+## Abbildung: Kosten über der Alarmschwelle {.hasfig}
+
+![Abbildung: Kosten über der Alarmschwelle](/vorlesung/bilder/f07_cost.png){fig-align="center" fig-alt="Abbildung: Kosten über der Alarmschwelle"}
+
+::: {.callout-note appearance="simple" icon="false"}
+**Lesart:** Simulation mit kalibrierten Wahrscheinlichkeiten, Kosten 5000 € (verpasster Defekt) und 200 € (Fehlalarm): Das Minimum liegt bei 0,037, nahe dem theoretischen Wert 0,038. Die Standardschwelle 0,5 kostet rund das 2,7-Fache.
+:::
+
+## Metriken bei Klassenungleichgewicht {.fs26 .tbl}
+
+| Metrik | Aussage | Hinweis |
+|---|---|---|
+| Accuracy | Anteil richtiger Vorhersagen | irreführend bei 99 % gesunden Daten |
+| Precision | Anteil echter Defekte unter den Alarmen | Kosten von Fehlalarmen |
+| Recall (Sensitivität) | Anteil erkannter Defekte | Kosten verpasster Defekte |
+| F1 / macro-F1 | harmonisches Mittel, über Klassen gemittelt | Standard bei mehreren Klassen |
+| PR-AUC, ROC-AUC | schwellenunabhängige Trennschärfe | PR-AUC bei seltenen Defekten aussagekräftiger |
+| Konfusionsmatrix | Fehlerarten je Klasse | Verwechslungen interpretieren |
+
+::: {.callout-note appearance="simple" icon="false"}
+**Rechnung:** Bei 1 % Defekten erreicht „immer gesund“ 99 % Accuracy und 0 % Recall.
+:::
+
+## Konforme Vorhersage†: Unsicherheit mit Garantie {.fs28}
+
+- **Idee:** Vorhersagemengen statt Einzelklassen, die mit vorgegebener Wahrscheinlichkeit (z. B. 95 %) die richtige Klasse enthalten
+- **Aufbau:** Kalibrierungsdatensatz bestimmt die Schwelle für die Nichtkonformität
+- **Annahme:** Kalibrierung und Einsatz sind austauschbar (selbe Verteilung)
+- **Nutzen:** Modell sagt „unsicher“ statt eine falsche Klasse zu behaupten
+- **Grenze:** Domain Shift bricht die Garantie
+
+::: {.callout-note appearance="simple" icon="false"}
+**Ausblick:** Für Edge-Entscheidungen praktisch: bei großen Vorhersagemengen Rückfall auf menschliche Prüfung.
+:::
+
+## Kalibrierung und Schwellenwerte {.fs28}
+
+- **Kalibrierung:** Wahrscheinlichkeiten sollen der Häufigkeit entsprechen (Zuverlässigkeitsdiagramm, Brier-Score)
+- **Verfahren:** Platt-Skalierung oder isotonische Regression (scikit-learn: CalibratedClassifierCV)
+- **Schwelle:** aus Kosten von Fehlalarm und verpasstem Defekt wählen, nicht pauschal 0,5
+- **Aktuell:** Die IJPHM 2026 enthält Arbeiten zu robusten Baselines und Wahrscheinlichkeitskalibrierung in der Predictive Maintenance
+- **Im Betrieb:** Kalibrierung regelmäßig prüfen, da sich Datenverteilungen verschieben
+
+::: {.callout-tip appearance="simple" icon="false"}
+**Merke:** Eine Entscheidung braucht eine Wahrscheinlichkeit, der man trauen kann, und eine begründete Schwelle.
+:::
+
+## Abbildung: Zuverlässigkeitsdiagramm {.hasfig}
+
+![Abbildung: Zuverlässigkeitsdiagramm](/vorlesung/bilder/f07_calibration.png){fig-align="center" fig-alt="Abbildung: Zuverlässigkeitsdiagramm"}
+
+::: {.callout-note appearance="simple" icon="false"}
+**Lesart:** Synthetisch: Das übermütige Modell sagt höhere Wahrscheinlichkeiten voraus, als Defekte auftreten (Kurve unter der Diagonalen). Das kalibrierte Modell folgt der Diagonalen.
+:::
+
+## Fehleranalyse systematisch {.fs28}
+
+- **Konfusionsmatrix:** Welche Klassen werden verwechselt, und passt das physikalisch?
+- **Fehlerfälle ansehen:** Signale und Spektren der falsch klassifizierten Fenster
+- **Slices:** Metriken je Betriebspunkt, Maschine, Sensor, Tageszeit
+- **Ursachen sortieren:** Datenfehler, Label-Fehler, Modellfehler, Domain Shift
+- **Maßnahmen:** Daten ergänzen, Labels korrigieren, Merkmale ändern
+
+::: {.callout-tip appearance="simple" icon="false"}
+**Merke:** Eine Gesamtmetrik versteckt Schwächen: Der Slice mit der schlechtesten Leistung bestimmt das Risiko im Feld.
+:::
+
+## Robustheit: Domain Shift testen {.fs28}
+
+- **Leave-one-machine-out:** Wie gut überträgt sich das Modell auf eine neue Maschine?
+- **Störungen:** Rauschen, Amplitudenänderung, Zeitverschiebung, Sensorposition
+- **Betriebspunkte:** Training auf einem Bereich, Test auf einem anderen
+- **Sensorwechsel:** anderes Gerät, andere Abtastrate (falls relevant)
+- **Ergebnis:** Robustheitstabelle neben der Hauptmetrik
+
+::: {.callout-tip appearance="simple" icon="false"}
+**Merke:** Robustheit ist keine Eigenschaft des Modells allein, sondern des Modells im definierten Einsatzbereich.
+:::
+
+## Erklärbarkeit {.fs28}
+
+- **Globale Wichtigkeit:** Permutation Importance, Baum-Importance (Verzerrung bei korrelierten Merkmalen beachten)
+- **Lokale Erklärung:** SHAP-Werte† für einzelne Vorhersagen
+- **Physikalische Plausibilität:** passen wichtige Merkmale zu bekannten Frequenzen oder Betriebsgrößen?
+- **Gefahr:** wichtige Merkmale können Artefakte (Sensorposition, Messreihe) sein
+- **Dokumentation:** Erklärungen gehören in das Modell-Datenblatt (Termin 11)
+
+::: {.callout-note appearance="simple" icon="false"}
+**Praxis:** Ein „erklärbares“ Modell, das auf Messartefakten beruht, ist nur erklärbar falsch.
+:::
+
+## Berichtsvorlage: Ergebnistabelle {.fs26 .tbl}
+
+| Modell | macro-F1 (Mittel ± Std.) | Recall Defekt | PR-AUC | Leckage-Split |
+|---|---|---|---|---|
+| Logistische Regression |  |  |  | Gruppen |
+| Random Forest |  |  |  | Gruppen |
+| Gradient Boosting oder MiniRocket |  |  |  | Gruppen |
+| Zufallssplit (nur Vergleich) |  |  |  | zufällig |
+
+::: {.callout-note appearance="simple" icon="false"}
+**Hinweis:** Alle Werte aus denselben Folds; Zufallssplit-Zeile dient nur der Leckage-Demonstration.
+:::
+
+## Kontrollfragen Termin 7 {.fs28}
+
+- Warum bringt ein Zufallssplit bei Fenstern derselben Messreihe zu gute Ergebnisse?
+- Berechnen Sie Precision, Recall und F1 für TP = 30, FP = 10, FN = 20.
+- Bestimmen Sie die Kostenschwelle für Fehlalarm 100 € und verpassten Defekt 2000 €.
+- Welche Entscheidungen gehören in die Kreuzvalidierung, und warum?
+- Wie testen Sie die Übertragbarkeit auf eine neue Maschine?
+
+::: {.callout-note appearance="simple" icon="false"}
+**Selbsttest:** Lösungen: Precision 0,75, Recall 0,6, F1 etwa 0,667; Schwelle 100 / 2100 ≈ 0,048.
+:::
+
+# Betreute Kleingruppe: Versuch 4
+
+## Versuch 4: Klassifikation mit leckagefreier Evaluation {.fs26 .tbl}
+
+| Schritt | Aufgabe | Ergebnis |
+|---|---|---|
+| 1 | Baselines: logistische Regression und Random Forest auf der Feature-Tabelle | Metriktabelle |
+| 2 | Zweites Modell: Gradient Boosting oder MiniRocket bzw. 1D-CNN | Vergleich |
+| 3 | Zufälligen Split und gruppierten Split gegenüberstellen | Leckage-Experiment |
+| 4 | macro-F1, PR-AUC, Konfusionsmatrix; Kalibrierung prüfen | Abbildungen |
+| 5 | Wichtige Merkmale deuten, physikalisch plausibilisieren | Kurzbericht |
+
+::: {.callout-note appearance="simple" icon="false"}
+**Nachweis:** Notebook mit Ergebnissen und Diskussion (2 Seiten); Abgabe bis Termin 8.
+:::
+
+## Leckage-Experiment: Zufallssplit gegen Gruppensplit {.fs24 .codeslide}
+
+:::: {.columns}
+::: {.column width="62%"}
+```python
+from sklearn.model_selection import KFold, GroupKFold, cross_val_score
+from sklearn.ensemble import RandomForestClassifier
+
+clf = RandomForestClassifier(n_estimators=300, random_state=0)
+kf = KFold(5, shuffle=True, random_state=0)
+zufall = cross_val_score(clf, X, y, cv=kf, scoring="f1_macro")
+gruppen = cross_val_score(clf, X, y, cv=GroupKFold(5), groups=g,
+                          scoring="f1_macro")
+print(zufall.mean(), gruppen.mean())     # Differenz = Leckage-Effekt
+```
+:::
+::: {.column width="38%"}
+- Erwartung: Zufallssplit liefert höhere Werte
+- Differenz im Bericht deuten
+- Ggf. mit Überlappungsfreiheit der Fenster wiederholen
+:::
+::::
+
+::: {.callout-note appearance="simple" icon="false"}
+**Nachweis:** Tabelle der beiden Werte mit Streuung und eine Interpretation in drei Sätzen.
+:::
+
+## Aufgabenblatt Versuch 4: Hinweise zur Bearbeitung {.fs26 .tbl}
+
+| Teil | Hinweis | Typischer Fehler |
+|---|---|---|
+| Baselines | logistische Regression und Random Forest mit festem Startwert | Skalierung vor dem Split |
+| Zweites Modell | Gradient Boosting oder MiniRocket, kleine Suche | Test zur Auswahl benutzt |
+| Leckage-Experiment | gleiche Modelle, zwei Splits | unterschiedliche Merkmale |
+| Kalibrierung | Zuverlässigkeitsdiagramm, ggf. CalibratedClassifierCV | auf Testdaten kalibriert |
+| Erklärung | Permutation Importance, physikalische Deutung | Artefaktmerkmale nicht erkannt |
+
+## Bewertungskriterien Versuch 4 {.fs28}
+
+- **Methodik:** Split-Strategie begründet, Testdaten einmalig genutzt, keine Leckage in der Pipeline
+- **Vergleich:** mindestens eine einfache Baseline, Streuung über Folds angegeben
+- **Interpretation:** Zahlen eingeordnet (Kosten, Klassenverhältnis, Gruppengröße)
+- **Reproduzierbarkeit:** Zufallszahl-Startwert, Versionsstände, ausführbares Notebook
+- **Ehrlichkeit:** Schwächen und Grenzen werden benannt
+
+::: {.callout-note appearance="simple" icon="false"}
+**Hinweis:** Ein schlechtes, aber sauber evaluiertes Ergebnis ist besser bewertet als ein gutes mit Leckage.
+:::
+
+# Seminar: Leckage und Evaluationsfehler
+
+## Fallstudien: PHM-Data-Challenges {.fs28}
+
+- **Challenge 2025:** Vorhersage des Wartungsbedarfs zweier Triebwerkskomponenten; die Gewinnerlösung eines MathWorks-Teams nutzte globale Gesundheitsindikatoren und Ingenieurwissen
+- **Lehre:** Domänenwissen für Merkmale schlägt oft komplexere Modelle
+- **Challenge 2026 (Europa):** Daten mit Rückkopplungsspannungen; öffentlicher Leaderboard und Endwertung
+- **Diskussion:** Wie verhindern Organisatoren Leckage (Split, verdeckte Testdaten)?
+
+::: {.callout-tip appearance="simple" icon="false"}
+**Aufgabe:** Je Gruppe ein Fall: Datenlage, Split, Metrik, Kernidee, Risiko für Leckage.
+:::
+
+## Bewertungsraster Kurzvortrag {.fs26 .tbl}
+
+| Kriterium | Anforderung | Gewicht |
+|---|---|---|
+| Fachliche Richtigkeit | Aussagen belegt, Quellen korrekt | 30 % |
+| Struktur | Problem, Idee, Evidenz, Grenzen, Folgerung | 20 % |
+| Verständlichkeit | Beispiele, Visualisierung, Zeitdisziplin | 20 % |
+| Kritische Einordnung | Grenzen, Alternativen, Bezug zum Projekt | 20 % |
+| Diskussion | beantwortet Fragen, stellt Rückfragen | 10 % |
+
+## Zusammenfassung {.fs28}
+
+- Zufällige Splits überhöhen Ergebnisse; Gruppen- oder Maschinensplits sind Pflicht
+- Bei seltenen Defekten zählen F1, Recall und PR-AUC statt Accuracy
+- Kalibrierung und Schwellen verbinden Modelle mit Betriebskosten
+- Erklärungen müssen physikalisch geprüft werden
+
+::: {.callout-note appearance="simple" icon="false"}
+**Bis zum nächsten Termin:** Versuch 4 abschließen; Clustering-Idee für unmarkierte Daten skizzieren (Termin 8).
+:::
+
+## Literatur und Forschung {.fs26}
+
+- Grinsztajn et al.: Why do tree-based models still outperform deep learning on tabular data? (NeurIPS 2022)†
+- Dempster et al.: ROCKET (DMKD 2020)†; MiniRocket (KDD 2021)†
+- Ismail Fawaz et al.: Deep learning for time series classification: a review (2019)†
+- Robust Baselines and Probability Calibration for TPM-Oriented Predictive Maintenance (IJPHM 2026)
+- Lundberg, Lee: A Unified Approach to Interpreting Model Predictions (NeurIPS 2017)†
+- PHM Society Data Challenges 2025 und 2026; MathWorks-Bericht zur Challenge 2025
+
+::: {.callout-note appearance="simple" icon="false"}
+**Hinweis:** † = bibliografische Angabe vor dem Einsatz prüfen (Stand der Recherche: Dezember 2026).
+:::
+

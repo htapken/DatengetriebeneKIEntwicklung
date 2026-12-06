@@ -1,0 +1,56 @@
+---
+title: "Übung 4: Integration und Datenqualität"
+subtitle: "Termin 4 · Modul 11M2000"
+---
+
+**Lernziele:** Zeitversatz schätzen; Dezimieren ohne Aliasing; Lücken füllen; Ausreißer erkennen; Qualitätsregeln als Code.
+
+**Daten:** [antrieb_messung.csv](daten/antrieb_messung.csv) · [lager_merkmale.csv](daten/lager_merkmale.csv) · [lager_signal.csv](daten/lager_signal.csv) · [erzeuge_daten.py](daten/erzeuge_daten.py)
+
+## Aufgabe 1: Zeitversatz
+
+Zwei Geräte messen dasselbe Signal mit unbekanntem Versatz. Schätze ihn per Kreuzkorrelation. Warum ist ein periodisches Signal allein nicht eindeutig?
+
+::: {.callout-tip collapse="true"}
+## Hinweis
+`scipy.signal.correlate`
+:::
+
+## Aufgabe 2: Dezimierung
+
+Reduziere 1 kHz auf 100 Hz: naiv und mit Tiefpass (`decimate`). Zeige das Aliasing an einem 430-Hz-Sinus.
+
+::: {.callout-tip collapse="true"}
+## Hinweis
+Nyquist: neue Grenze 50 Hz
+:::
+
+## Aufgabe 3: Lücken füllen
+
+Fülle die Lücke linear und per Halten (`ffill`). Wann ist welches Verfahren vertretbar?
+
+::: {.callout-tip collapse="true"}
+## Hinweis
+Lückenlänge beachten
+:::
+
+## Aufgabe 4: Hampel-Filter
+
+Erkenne die drei Spitzen mit `code/python/hampel.py` (Java: `Hampel.java`).
+
+::: {.callout-tip collapse="true"}
+## Hinweis
+Median und MAD statt Mittelwert und Streuung
+:::
+
+## Aufgabe 5: Regeln
+
+Formuliere fünf Qualitätsregeln als Code und prüfe die Datei. Welche Regeln schlagen erwartungsgemäß fehl?
+
+::: {.callout-tip collapse="true"}
+## Hinweis
+Bereichs-, Monotonie-, Lückenprüfung
+:::
+
+
+[Aufgabenblatt als Word-Datei](downloads/Uebung04_Aufgabenblatt.docx){download="Uebung04_Aufgabenblatt.docx"}

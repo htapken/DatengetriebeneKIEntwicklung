@@ -1,0 +1,9 @@
+/*-- scss:defaults --*/
+$primary: #0079A8;
+$link-color: #0079A8;
+$font-family-sans-serif: "Segoe UI", Arial, "Liberation Sans", sans-serif;
+/*-- scss:rules --*/
+h1.title { font-weight: 800; }
+.hs-topbar{display:flex;justify-content:space-between;align-items:center;padding:10px 24px;border-bottom:3px solid #00B0F0;background:#fff;margin-bottom:12px}
+.hs-brand img{height:40px;width:auto;display:block}
+.hs-back{font-weight:600;text-decoration:none}

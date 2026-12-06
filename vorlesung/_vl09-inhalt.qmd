@@ -1,0 +1,1036 @@
+<!-- Automatisch aus tools/conv erzeugt; Inhalt hier pflegen: Folien und Lernskript binden diese Datei ein -->
+
+## Agenda {.fs26}
+
+- Überblick: Forecasting-Aufgaben und Historie der Zeitreihenmodelle
+- Klassische Modelle und Lag-Feature-Baselines
+- Neuronale Architekturen: LSTM, TCN, Transformer, Patching
+- Foundation Models: Tokenisierung, Größe, Zero-Shot, Feintuning, Kovariaten
+- Probabilistische Prognosen, Metriken mit Rechenbeispiel
+- Benchmarks, Leckage, Rolling Origin, Grenzen und Hybride
+
+## Lernziele {.fs22}
+
+:::: {.columns .cards}
+::: {.column width="33%"}
+::: {.card-h}
+Wissen
+:::
+- Architekturen für Zeitreihen (CNN, RNN, Transformer)
+- Wichtige Zeitreihen-Foundation-Models
+- Idee von selbstüberwachtem Vortraining
+:::
+::: {.column width="33%"}
+::: {.card-h}
+Verstehen
+:::
+- Was Zero-Shot-Prognose bedeutet
+- Warum Benchmarks Leckage enthalten können
+- Wann ein Foundation Model sich lohnt
+:::
+::: {.column width="33%"}
+::: {.card-h}
+Anwenden
+:::
+- Rolling-Origin-Evaluation durchführen
+- Foundation Model gegen Baselines testen
+- Ergebnis kritisch einordnen
+:::
+::::
+
+::: {.callout-note appearance="simple" icon="false"}
+**Leitfrage:** Wann schlägt ein vortrainiertes Zeitreihenmodell ohne eigenes Training ein sorgfältig gebautes lokales Modell, und wie belegt man das fair?
+:::
+
+## Ablauf dieses Termins (4 SWS = 180 min) {.fs28}
+
+::::: {.steps .cols3}
+::: {.step}
+::: {.step-h}
+1. Vorlesung (90 min)
+:::
+- Neuronale Netze, Selbstüberwachung
+- Foundation Models für Zeitreihen
+- Benchmarks und Leckage
+- Generative Modelle
+:::
+::: {.step}
+::: {.step-h}
+2. Betreute Kleingruppe (30 min)
+:::
+- Rolling-Origin-Evaluation
+- Foundation Model gegen Baselines
+- Projektarbeit mit Betreuung
+:::
+::: {.step}
+::: {.step-h}
+3. Seminar (60 min)
+:::
+- Seminar Block 3: Methoden (3 Gruppen)
+- Diskussion
+- Einordnung in die Projekte
+:::
+:::::
+
+::: {.callout-note appearance="simple" icon="false"}
+**Nachweis und Meilenstein:** Seminar Block „Methoden“ gehalten; Foundation-Model-Experiment im Projekt (Zusatzbaustein) dokumentiert; Zwischenstand des Projektberichts.
+:::
+
+# Vorlesung: Moderne Verfahren für Zeitreihen
+
+## Forecasting-Aufgaben im Überblick {.fs26 .tbl}
+
+| Merkmal | Varianten | Beispiel |
+|---|---|---|
+| Ausgabe | Punktprognose oder Verteilung (Quantile) | Median und 90-%-Intervall des Stroms |
+| Horizont | ein Schritt oder mehrere Schritte | nächste Minute oder nächste 24 Stunden |
+| Reihen | univariat oder multivariat | Strom allein oder Strom, Drehzahl, Temperatur |
+| Kovariaten | vergangene oder bekannte zukünftige Größen | Solldrehzahlplan, Wetterprognose |
+| Zweck | Planung, Anomalie über Prognosefehler, Restlebensdauer | Wartung planen |
+
+## Historie der Zeitreihenmodelle {.fs26 .tbl}
+
+| Epoche | Verfahren | Merkmal |
+|---|---|---|
+| bis ca. 2000 | ARIMA, Exponentielle Glättung (ETS) | ein Modell je Reihe, wenig Daten |
+| ca. 2010 | Merkmalsbasierte ML-Modelle (Boosting, Zufallswälder) | Lag-Merkmale, viele Reihen |
+| ca. 2015 bis 2020 | RNN, LSTM, TCN, Transformer | globale Modelle über viele Reihen |
+| ab ca. 2023 | Foundation Models (Chronos, TimesFM, Moirai) | vortrainiert, Zero-Shot nutzbar |
+| 2025 und 2026 | Chronos-2, Moirai 2.0, TiRex, TimesFM 2.5, Toto 2.0, TimesFM 3.0 | multivariat, Kovariaten, kleinere und bessere Modelle |
+
+::: {.callout-note appearance="simple" icon="false"}
+**Einordnung:** Jede Stufe hat die vorherige nicht abgelöst: ARIMA und Boosting bleiben unverzichtbare Referenzen.
+:::
+
+## Landkarte: Verfahren für Zeitreihen {.fs28}
+
+::::: {.steps .cols3}
+::: {.step}
+::: {.step-h}
+1. Klassische Statistik
+:::
+ARIMA, ETS, Saison-Naive als Baseline
+:::
+::: {.step}
+::: {.step-h}
+2. Baum- und Merkmalsverfahren
+:::
+Features plus Random Forest oder Boosting
+:::
+::: {.step}
+::: {.step-h}
+3. Neuronale Netze
+:::
+1D-CNN, LSTM/GRU, Transformer
+:::
+::: {.step}
+::: {.step-h}
+4. Selbstüberwachte Modelle
+:::
+Masked Reconstruction, kontrastives Lernen
+:::
+::: {.step}
+::: {.step-h}
+5. Foundation Models
+:::
+vortrainiert auf Millionen Reihen, Zero-Shot nutzbar
+:::
+::: {.step}
+::: {.step-h}
+6. Hybride
+:::
+physikalisch informiert, Digitaler Zwilling, synthetische Daten
+:::
+:::::
+
+::: {.callout-important appearance="simple" icon="false"}
+**Regel:** Immer von einfach nach komplex: Saison-Naive, dann Feature-Modell, dann tiefes Modell, dann Foundation Model.
+:::
+
+## Neuronale Architekturen für Zeitreihen {.fs26 .tbl}
+
+| Architektur | Idee | Einsatz | Hinweis |
+|---|---|---|---|
+| 1D-CNN / TCN† | Faltung über die Zeitachse | Klassifikation, Anomalie | effizient, gut für Edge |
+| LSTM / GRU | rekurrente Zustände | Prognose, Sequenzlabels | sequentiell, langsam |
+| Transformer (z. B. PatchTST†) | Aufmerksamkeit über Zeitfenster-Patches | Prognose langer Horizonte | Daten- und Rechenbedarf |
+| Autoencoder | Rekonstruktion normaler Muster | Anomalieerkennung | Überrekonstruktion beachten |
+
+::: {.callout-note appearance="simple" icon="false"}
+**Evidenz:** Eine Studie von 2026 argumentiert, dass ein generischer Transformer mit gutem Trainingsrezept bereits Spitzenergebnisse erreicht: das Rezept zählt.
+:::
+
+# Vertiefung 1: Modelle und Architekturen
+
+## Klassische Modelle: Saison-Naive, ARIMA, ETS {.fs28}
+
+- **Saison-Naive:** Vorhersage = Wert der gleichen Phase der letzten Periode; unverzichtbare Referenz
+- **ARIMA(p, d, q):** autoregressiver Anteil, Differenzierung, gleitender Mittelwert über Fehler; mit saisonalem Anteil SARIMA
+- **ETS:** Niveau, Trend, Saison werden exponentiell geglättet
+- **Stärke:** wenige Parameter, probabilistische Ausgabe, schnell je Reihe
+- **Grenze:** keine Nutzung gemeinsamer Struktur vieler Reihen, begrenzt bei Nichtlinearität
+
+::: {.callout-important appearance="simple" icon="false"}
+**Regel:** Wer eine neue Methode berichtet, vergleicht gegen Saison-Naive und mindestens ein klassisches Verfahren.
+:::
+
+## Lag-Features mit Boosting als starke Baseline {.fs24 .codeslide}
+
+:::: {.columns}
+::: {.column width="62%"}
+```python
+import pandas as pd
+from sklearn.ensemble import HistGradientBoostingRegressor
+
+def lag_frame(s, lags=(1, 2, 3, 6, 12, 24)):
+    d = pd.DataFrame({f"lag{l}": s.shift(l) for l in lags})
+    d["y"] = s
+    return d.dropna()
+
+d = lag_frame(serie)
+train, test = d.iloc[:-h], d.iloc[-h:]            # zeitliche Trennung
+modell = HistGradientBoostingRegressor(random_state=0)
+modell.fit(train.drop(columns="y"), train["y"])
+prognose = modell.predict(test.drop(columns="y"))   # Ein-Schritt-Prognose
+```
+:::
+::: {.column width="38%"}
+- Lag-Features aus der Vergangenheit, Kovariaten ergänzen
+- Mehrschritt-Prognose: rekursiv oder direkt je Horizont
+- Zeitliche Trennung, nie zufällig mischen
+:::
+::::
+
+::: {.callout-note appearance="simple" icon="false"}
+**Hinweis:** Diese Baseline schlägt oft neuronale Netze auf kurzen Reihen: sie gehört in jeden Vergleich.
+:::
+
+## RNN, LSTM, GRU: Funktionsprinzip {.fs28}
+
+- **Rekurrenz:** verborgener Zustand wird von Schritt zu Schritt weitergegeben
+- **LSTM und GRU:** Gatter steuern, was gespeichert, vergessen und ausgegeben wird (mildert verschwindende Gradienten)
+- **Training:** Rückpropagation durch die Zeit, Sequenzen müssen nacheinander verarbeitet werden
+- **Stärke:** natürliche Verarbeitung variabler Längen
+- **Grenze:** langsam, schwierige lange Abhängigkeiten, schwer parallelisierbar
+
+::: {.callout-note appearance="simple" icon="false"}
+**Einordnung:** Transformer haben RNNs bei vielen Aufgaben abgelöst, LSTM bleiben für kleine Edge-Modelle interessant.
+:::
+
+## Temporal Convolutional Network (TCN) {.fs28}
+
+- **Kausale Faltung:** Ausgabe zum Zeitpunkt t sieht nur Werte bis t
+- **Dilatation:** Abstand der Kernelpunkte wächst exponentiell (1, 2, 4, 8, …) und vergrößert das Gesichtsfeld
+- **Gesichtsfeld:** 1 + (k − 1) · Summe der Dilatationen; für k = 3 und Dilatationen 1, 2, 4, 8 sind es 1 + 2 · 15 = 31 Werte
+- **Residualverbindungen:** stabiles Training tiefer Netze
+- **Stärke:** parallel trainierbar, effizient, gut für Edge
+
+::: {.callout-tip appearance="simple" icon="false"}
+**Merke:** Das Gesichtsfeld muss die relevante Zeitskala abdecken: Fensterlänge und Dilatation gemeinsam planen.
+:::
+
+## Self-Attention: die Kernformel {.fs28}
+
+- **Aufmerksamkeit:** Attention(Q, K, V) = softmax(Q · Kᵀ / √d_k) · V
+- **Bedeutung:** Jede Position gewichtet alle anderen nach Ähnlichkeit und bildet daraus eine Summe
+- **Positionskodierung:** liefert die Reihenfolge, da Attention selbst permutationsinvariant ist
+- **Aufwand:** quadratisch in der Sequenzlänge L (L² Paare)
+- **Konsequenz:** lange Rohsignale (Millionen Werte) sind direkt nicht handhabbar: Patching und Verdichtung nötig
+
+::: {.callout-tip appearance="simple" icon="false"}
+**Merke:** Der quadratische Aufwand erklärt, warum Zeitreihen-Transformer mit Patches statt mit Einzelwerten arbeiten.
+:::
+
+## Patching: Zeitreihen als Tokens {.fs28}
+
+- **Idee:** Aufeinanderfolgende Werte (z. B. 16 oder 32) werden zu einem Patch zusammengefasst und linear eingebettet
+- **Wirkung:** Sequenzlänge sinkt um den Patchfaktor, Aufwand um dessen Quadrat; lokale Semantik bleibt erhalten
+- **Beispiel:** 2048 Werte mit Patchlänge 32 ergeben 64 Tokens
+- **Kanalunabhängigkeit:** viele Modelle verarbeiten jeden Kanal getrennt (PatchTST†)
+- **Nachteil:** feine Strukturen innerhalb eines Patches gehen ohne eigene Merkmale verloren
+
+::: {.callout-tip appearance="simple" icon="false"}
+**Merke:** Patchlänge ist ein Hyperparameter: Sie entscheidet über die Auflösung, die das Modell überhaupt sehen kann.
+:::
+
+## Abbildung: Patching {.hasfig}
+
+![Abbildung: Patching](/vorlesung/bilder/f09_patching.png){fig-align="center" fig-alt="Abbildung: Patching"}
+
+::: {.callout-note appearance="simple" icon="false"}
+**Lesart:** 128 Einzelwerte werden zu 8 Patches mit je 16 Werten zusammengefasst; das Modell verarbeitet nur 8 Tokens.
+:::
+
+## Selbst- und teilüberwachtes Lernen {.fs28}
+
+- **Maskierte Rekonstruktion:** Teile des Signals verbergen, das Modell ergänzt sie (Vortraining ohne Labels)
+- **Kontrastives Lernen:** Fenster derselben Reihe sind „ähnlich“, andere „verschieden“ (z. B. TS2Vec†)
+- **Teilüberwacht:** Pseudolabels aus einem Modell, nur hochsichere übernehmen
+- **Nutzen:** wenige Labels reichen für Feintuning; Repräsentation überträgt sich auf neue Maschinen
+- **Risiko:** Vortraining auf anderen Domänen kann bei Maschinendaten schlecht übertragen
+
+::: {.callout-note appearance="simple" icon="false"}
+**Bezug:** Foundation Models sind ein Spezialfall: selbstüberwachtes Vortraining auf sehr großen, gemischten Zeitreihenkorpora.
+:::
+
+# Vertiefung 2: Foundation Models im Detail
+
+## Zeitreihen-Foundation-Models {.fs22 .tbl}
+
+| Modell | Herkunft | Besonderheit |
+|---|---|---|
+| Chronos-2 | Amazon (arXiv 2025) | von univariat zu universal: auch multivariate Reihen und Kovariaten |
+| TimesFM 2.5 | Google | Decoder-Modell, Variante mit 200 Mio. Parametern öffentlich |
+| Moirai 2.0 | Salesforce | Decoder-only, Korpus mit 36 Mio. Reihen, günstiges Verhältnis aus Genauigkeit, Tempo, Größe |
+| TiRex | Auer et al. (2025) | Spitzenplatzierung auf GIFT-Eval in 2025 |
+| Toto | Datadog | vortrainiert auf Infrastruktur-Monitoring-Metriken |
+| MOMENT / TTM | CMU† / IBM | MOMENT: mehrere Aufgaben (Prognose, Klassifikation, Anomalie); TTM: sehr leichtgewichtig |
+
+::: {.callout-note appearance="simple" icon="false"}
+**Hinweis:** Rankings ändern sich monatlich: Stand vor der Vorlesung im GIFT-Eval-Leaderboard prüfen. Lizenz der Gewichte beachten (kommerziell oder nicht).
+:::
+
+## Eingabedarstellung bei Foundation Models {.fs22 .tbl}
+
+| Modell | Darstellung | Konsequenz |
+|---|---|---|
+| Chronos† | Reihe skalieren, Werte quantisieren, als Token einer Sprache behandeln | Verteilung über Token ergibt probabilistische Prognose |
+| TimesFM† | Patches als Eingabe, Decoder sagt nächste Patches voraus | effizient für lange Kontexte |
+| Moirai | Multi-Patch-Größen und Any-Variate-Attention | beliebig viele Variablen in einem Modell |
+| Chronos-2 | Encoder-Transformer mit Zeit- und Gruppen-Attention, 21 Quantile | Querbezüge zwischen Reihen und Kovariaten nutzbar |
+| TimesFM 3.0 (Aug. 2026) | Decoder, Patches à 32 Schritte, Attention über Zeit und Variablen, ganzer Horizont in einem Durchlauf | nativ multivariat, 9 Quantile |
+| Toto 2.0 (Mai 2026) | Decoder mit Contiguous Patch Masking, 5 Größen von 4 Mio. bis 2,5 Mrd., Apache 2.0 | für Beobachtbarkeits-Daten (BOOM) trainiert |
+
+::: {.callout-note appearance="simple" icon="false"}
+**Hinweis:** Skalierung der Reihe (z. B. durch Mittelwert) ist Teil des Modells: Eingaben ohne Normalisierung verlangen Prüfung der Modelldokumentation.
+:::
+
+## Modellgrößen (Parameter) {.fs26 .tbl}
+
+| Familie | Variante | Parameter |
+|---|---|---|
+| Chronos-T5 | Tiny / Small / Base / Large | 8 Mio. / 46 Mio. / 200 Mio. / 710 Mio. |
+| TimesFM | 2.0 / 2.5 / 3.0 | 500 Mio. / 200 Mio. / 330 Mio. |
+| Chronos-2 | ein Basismodell | 120 Mio. |
+| Toto 2.0 | 4 Mio. bis 2,5 Mrd. | fünf Größen, offene Gewichte |
+| Moirai 1.1 | Small / Base / Large | 55 Mio. / 365 Mio. / 1,24 Mrd. |
+| Moirai 2.0 | kleiner und genauer als der Vorgänger | laut Autoren trotz weniger Parameter besser |
+
+::: {.callout-note appearance="simple" icon="false"}
+**Edge-Bezug:** Auf Mikrocontrollern (Hunderte KB) sind selbst die kleinsten Foundation Models zu groß; Einsatz auf Gateway oder Server, nicht am Sensor.
+:::
+
+## Abbildung: Modellgrößen im Vergleich {.hasfig}
+
+![Abbildung: Modellgrößen im Vergleich](/vorlesung/bilder/f09_params.png){fig-align="center" fig-alt="Abbildung: Modellgrößen im Vergleich"}
+
+::: {.callout-note appearance="simple" icon="false"}
+**Lesart:** Parameterzahlen laut Veröffentlichungen gegenüber einem typischen MCU-Modell: Der Abstand beträgt mindestens zwei, bei den größten Modellen über vier Größenordnungen.
+:::
+
+## Zero-Shot, Few-Shot, Feintuning {.fs28}
+
+- **Zero-Shot:** Modell prognostiziert ohne Training auf Ihren Daten; sofort einsetzbar, Domänenlücke möglich
+- **Kontextnutzung:** die letzten Werte der eigenen Reihe sind die Eingabe, ggf. mit Kovariaten
+- **Feintuning:** Gewichte auf Ihren Daten anpassen (volles Feintuning, Adapter wie LoRA†); braucht Daten und Sorgfalt
+- **Kosten:** Zero-Shot nur Inferenz; Feintuning zusätzlich Training und Evaluation gegen Überanpassung
+- **Entscheidung:** Zero-Shot als erste Messung, Feintuning nur bei belegbarem Bedarf
+
+::: {.callout-tip appearance="simple" icon="false"}
+**Merke:** Zero-Shot ist die faire erste Frage: Wie weit kommt das Modell ohne jede Anpassung?
+:::
+
+## Kovariaten und multivariate Reihen {.fs28}
+
+- **Kovariaten:** zusätzliche Größen, die die Zielreihe erklären (Drehzahl, Last, Umgebungstemperatur)
+- **Bekannte Zukunft:** Sollwerte und Pläne dürfen in die Zukunft reichen; Messwerte nicht
+- **Moirai, Chronos-2 und TimesFM 3.0:** unterstützen mehrere Variablen und Kovariaten in einem Modell (TimesFM bis 2.5 war nur univariat)
+- **Test:** Verbesserung durch Kovariaten gegen die Variante ohne Kovariaten prüfen
+- **Leckagegefahr:** Kovariaten, die erst nach der Zielgröße bekannt sind, verfälschen die Evaluation
+
+::: {.callout-note appearance="simple" icon="false"}
+**Beispiel:** Motortemperatur aus Strom und Drehzahl prognostizieren: Der Solldrehzahlplan ist bekannte Zukunft, der Strom nicht.
+:::
+
+## Probabilistische Prognose: Quantilverlust {.fs28}
+
+- **Quantil τ:** Das τ-Quantil ist der Wert, unter dem ein Anteil τ der Beobachtungen liegt
+- **Pinball-Verlust:** L_τ(y, q) = max(τ · (y − q), (τ − 1) · (y − q))
+- **Wirkung:** unterschätzen und überschätzen werden asymmetrisch bestraft; der Optimierer findet das Quantil
+- **Aggregation:** CRPS entspricht dem Mittel über alle Quantile; WQL gewichtet den Quantilverlust mit der Skala der Reihe
+- **Nutzen:** Intervalle für Entscheidungen, z. B. Wartung bei oberem Quantil oberhalb der Grenze
+
+::: {.callout-tip appearance="simple" icon="false"}
+**Merke:** Ein Punktprognosefehler verschweigt Unsicherheit: Für Betriebsentscheidungen sind Quantile hilfreicher.
+:::
+
+## Abbildung: Pinball-Verlust {.hasfig}
+
+![Abbildung: Pinball-Verlust](/vorlesung/bilder/f09_pinball.png){fig-align="center" fig-alt="Abbildung: Pinball-Verlust"}
+
+::: {.callout-note appearance="simple" icon="false"}
+**Lesart:** Je nach Quantil τ werden Über- und Unterschätzung unterschiedlich stark bestraft; τ = 0,5 entspricht dem absoluten Fehler (halbiert).
+:::
+
+## Prognosemetriken {.fs26 .tbl}
+
+| Metrik | Formel (Idee) | Eigenschaft |
+|---|---|---|
+| MAE | Mittel der absoluten Fehler | gleiche Einheit wie die Reihe |
+| RMSE | Wurzel des mittleren quadratischen Fehlers | bestraft große Fehler stark |
+| MAPE, sMAPE | prozentuale Fehler | problematisch nahe Null |
+| MASE | MAE geteilt durch den mittleren Fehler der Saison-Naiven im Training | skalenfrei, vergleichbar über Reihen |
+| WQL / CRPS | Quantilverluste, skaliert | probabilistische Güte |
+
+## Rechenbeispiel: MASE {.fs26 .tbl}
+
+| Größe | Wert | Rechnung |
+|---|---|---|
+| Training | 10, 12, 11, 13, 12 | Reihe der letzten fünf Werte |
+| Naive-Fehler (m = 1) | 1,5 | Mittel von \|12−10\|, \|11−12\|, \|13−11\|, \|12−13\| = (2 + 1 + 2 + 1) / 4 |
+| MAE der Prognose | 0,9 | gegebenes Beispiel |
+| MASE | 0,6 | 0,9 / 1,5 (Wert unter 1: besser als Naive) |
+
+::: {.callout-tip appearance="simple" icon="false"}
+**Merke:** MASE unter 1 heißt: besser als die Naive-Prognose. Bei Saisonalität die Saisonlänge m verwenden.
+:::
+
+## Abbildung: Prognose mit Intervall gegen Baseline {.hasfig}
+
+![Abbildung: Prognose mit Intervall gegen Baseline](/vorlesung/bilder/f09_forecast.png){fig-align="center" fig-alt="Abbildung: Prognose mit Intervall gegen Baseline"}
+
+::: {.callout-note appearance="simple" icon="false"}
+**Lesart:** Synthetische stündliche Last mit Tages- und Wochenzyklus, Horizont 48 h: Das Saison-Mittel über 7 Tage erreicht MASE 0,72 gegenüber 1,49 für Saison-Naive; das 90-%-Intervall aus Residuenquantilen deckt 94 % der Werte. Kein Foundation-Model-Ergebnis.
+:::
+
+## Benchmarks, Leckage und faire Evaluation {.fs28}
+
+- **GIFT-Eval:** 97 Aufgabenkonfigurationen aus 55 Datensätzen mit Leaderboard
+- **Leckageproblem:** Trainingskorpora können Testdaten enthalten; die Chronos-2-Autoren prüfen die Überlappung mit den Testanteilen und weisen Teilüberlappung mit Trainingsanteilen aus
+- **Filterregeln:** die Moirai-2.0-Studie vergleicht nur Modelle mit öffentlichem Replikationscode und ohne Testleckage
+- **Für Ihr Projekt:** Eigene Daten sind garantiert „neu“, aber auch eine eigene Domäne mit eigenem Rauschen
+- **Protokoll:** Rolling Origin, MASE und CRPS, Vergleich mit Saison-Naive
+
+::: {.callout-tip appearance="simple" icon="false"}
+**Merke:** Ein Foundation Model ist ein starker Kandidat, kein Ersatz für Evaluation auf den eigenen Daten.
+:::
+
+## Kontaminationsprüfung für das eigene Experiment {.fs28}
+
+- **Frage:** Könnten die Daten im Vortrainingskorpus enthalten sein? (öffentliche Datensätze oft ja)
+- **Eigene Messungen:** nicht veröffentlichte Daten sind garantiert neu
+- **Zeitliche Trennung:** Test nach dem Datum der Modellveröffentlichung, wenn möglich
+- **Dokumentation:** Modellstand, Gewichtsquelle, Datenherkunft in den Bericht
+- **Vorsicht:** Ergebnisse auf Standard-Benchmarks sind nicht automatisch auf Ihre Daten übertragbar
+
+::: {.callout-tip appearance="simple" icon="false"}
+**Merke:** Die Chronos-2-Autoren weisen Überschneidungen mit Trainingsanteilen aus: Solche Angaben gehören zu jedem seriösen Vergleich.
+:::
+
+## Rolling Origin: Ablauf der Auswertung {.fs28}
+
+::::: {.steps .cols3}
+::: {.step}
+::: {.step-h}
+1. Fold 1
+:::
+Training bis t1, Prognose der nächsten h Werte
+:::
+::: {.step}
+::: {.step-h}
+2. Fold 2
+:::
+Training bis t1 + h, Prognose der nächsten h Werte
+:::
+::: {.step}
+::: {.step-h}
+3. Fold 3
+:::
+Training bis t1 + 2h, nächste h Werte
+:::
+::: {.step}
+::: {.step-h}
+4. Aggregation
+:::
+Mittel der MASE über Folds und Reihen
+:::
+::: {.step}
+::: {.step-h}
+5. Streuung
+:::
+Standardabweichung oder Bootstrap über Reihen
+:::
+::: {.step}
+::: {.step-h}
+6. Vergleich
+:::
+Alle Modelle auf denselben Folds
+:::
+:::::
+
+::: {.callout-tip appearance="simple" icon="false"}
+**Merke:** Rolling Origin ahmt den Einsatz nach: Zu jedem Zeitpunkt sieht das Modell nur die Vergangenheit.
+:::
+
+## Abbildung: Rolling-Origin-Folds {.hasfig}
+
+![Abbildung: Rolling-Origin-Folds](/vorlesung/bilder/f09_rolling.png){fig-align="center" fig-alt="Abbildung: Rolling-Origin-Folds"}
+
+::: {.callout-note appearance="simple" icon="false"}
+**Lesart:** Jeder Fold sieht nur die Vergangenheit bis zum Prognosebeginn; die Trainingsdauer wächst von Fold zu Fold.
+:::
+
+## Evaluationsprotokoll: Rolling Origin und MASE {.fs24 .codeslide}
+
+:::: {.columns}
+::: {.column width="62%"}
+```python
+import numpy as np
+
+def mase(y_true, y_pred, y_train, m=1):
+    skala = np.mean(np.abs(y_train[m:] - y_train[:-m]))  # Naive-Fehler
+    return np.mean(np.abs(y_true - y_pred)) / skala
+
+def rolling_origin(y, h, n_folds, forecast_fn):
+    scores = []
+    for k in range(n_folds, 0, -1):
+        cut  = len(y) - k * h
+        pred = forecast_fn(y[:cut], h)   # nur Vergangenheit sichtbar
+        scores.append(mase(y[cut:cut + h], pred, y[:cut]))
+    return float(np.mean(scores))
+```
+:::
+::: {.column width="38%"}
+- forecast_fn kapselt Naive, ARIMA, lokales Modell oder Foundation Model
+- MASE unter 1: besser als die Naive-Prognose
+- Horizont h und Saisonlänge m begründen
+:::
+::::
+
+::: {.callout-note appearance="simple" icon="false"}
+**Fairness:** Alle Modelle sehen in jedem Fold exakt dieselbe Vergangenheit und werden auf denselben Zielfenstern bewertet.
+:::
+
+::: {.content-visible unless-format="revealjs"}
+## Quantilabdeckung (Coverage) prüfen {.fs26}
+
+- **Soll:** Ein 90-%-Intervall (5. bis 95. Quantil) sollte rund 90 % der Beobachtungen enthalten
+- **Ist:** Anteil der Beobachtungen im Intervall über die Folds zählen
+- **Abweichung:** zu enge Intervalle (Überzuversicht) oder zu weite (nutzlos)
+- **Anpassung:** konforme Kalibrierung auf Validierungsdaten†
+- **Berichten:** Coverage neben MASE und WQL
+
+::: {.callout-tip appearance="simple" icon="false"}
+**Merke:** Gute Punktprognose mit schlechter Coverage ist für Entscheidungen riskant.
+:::
+:::
+
+::: {.content-visible unless-format="revealjs"}
+## Embeddings und Prognosefehler als Anomaliesignal {.fs26}
+
+- **Embeddings:** Modelle wie MOMENT liefern Repräsentationen für Klassifikation, Clustering und Anomalieerkennung
+- **Nutzung:** Embeddings als Merkmale in einen einfachen Klassifikator (linear, Baum) geben
+- **Prognosefehler:** Residuum zwischen Prognose und Messung als Anomalie-Score (große Abweichung = ungewöhnlich)
+- **Vorteil:** keine Labels nötig, Baselines schon vorhanden
+- **Grenze:** Anomalie ist nicht gleich Defekt; Betriebspunktwechsel erzeugen Fehler
+
+::: {.callout-note appearance="simple" icon="false"}
+**Hinweis:** Das Foundation Model ersetzt hier nur den Prognoseteil: Schwellen und Alarmlogik bleiben Ihre Aufgabe.
+:::
+:::
+
+## Anomalie über Prognosefehler {.fs24 .codeslide}
+
+:::: {.columns}
+::: {.column width="62%"}
+```python
+import numpy as np
+
+resid = y_true - prognose_median
+med   = np.median(resid)
+mad   = np.median(np.abs(resid - med))
+z     = 0.6745 * (resid - med) / mad     # modifizierter z-Score
+alarm = np.abs(z) > 3.5                  # Schwelle: gesunde Validierung
+```
+:::
+::: {.column width="38%"}
+- Rest bezieht sich auf ein gesundes Referenzfenster
+- Schwelle begründet festlegen, nicht übernehmen
+- Alarmrate je Zeit auswerten
+:::
+::::
+
+::: {.callout-note appearance="simple" icon="false"}
+**Hinweis:** Dieselbe Logik funktioniert mit Saison-Naive, Boosting oder Foundation Model: der Rest ist die Vergleichsgröße.
+:::
+
+::: {.content-visible unless-format="revealjs"}
+## Selbstüberwachtes Vortraining: Verlustfunktionen {.fs26}
+
+- **Maskierte Rekonstruktion:** mittlerer quadratischer Fehler auf den maskierten Patches
+- **Autoregressiv:** Verlust auf der Vorhersage des nächsten Patches oder Tokens (Kreuzentropie bei Token, Quantilverlust bei Zahlen)
+- **Kontrastiv:** InfoNCE†: Positive Paare (zwei Ansichten desselben Fensters) nah, Negative fern
+- **Datenbasis:** sehr viele Reihen aus vielen Domänen, teils synthetisch ergänzt
+- **Folge:** Das Modell kennt allgemeine Zeitreihenmuster, aber keine Besonderheiten Ihrer Maschine
+
+::: {.callout-tip appearance="simple" icon="false"}
+**Merke:** Die Wahl des Verlusts bestimmt, was das Modell kann: Prognosemodelle sind nicht automatisch gute Klassifikatoren.
+:::
+:::
+
+::: {.content-visible unless-format="revealjs"}
+## Transfer und Domänenanpassung {.fs26}
+
+- **Domain Shift:** neue Maschine, Sensor oder Betriebsbereich verändern Verteilungen
+- **Feintuning mit wenig Daten:** nur wenige Schichten oder Adapter anpassen
+- **Vergessen:** starkes Feintuning kann allgemeines Wissen zerstören (Catastrophic Forgetting)
+- **Normalisierung:** Skalierung je Maschine reduziert Gerätevarianz
+- **Bewertung:** Leave-one-machine-out als Test der Übertragbarkeit
+
+::: {.callout-tip appearance="simple" icon="false"}
+**Merke:** Das Ziel ist Übertragbarkeit auf neue Maschinen, nicht Genauigkeit auf bekannten.
+:::
+:::
+
+::: {.content-visible unless-format="revealjs"}
+## Generative Modelle und Hybride {.fs26}
+
+- **Synthetische Daten:** Diffusionsmodelle erzeugen bedingte Zeitreihen, z. B. WaveStitch (SIGMOD 2026)
+- **Nutzen:** seltene Fehlerfälle ergänzen, Datenschutz wahren, Szenarien testen
+- **Risiko:** erzeugte Daten übernehmen die Fehler des Generators; nie im Testdatensatz verwenden
+- **Hybride:** physikalisch informierte Modelle und Digitale Zwillinge kombinieren Gleichungen und Daten
+- **Beispiel:** Triebwerks-Zwilling mit ML, physikalischem Modell und synthetischen Daten (PHM-Forschung)
+
+::: {.callout-important appearance="simple" icon="false"}
+**Regel:** Synthetische Daten dürfen Training ergänzen; die Bewertung erfolgt ausschließlich auf realen, unabhängigen Daten.
+:::
+:::
+
+::: {.content-visible unless-format="revealjs"}
+## Physikalisch informierte und hybride Modelle {.fs26}
+
+- **Physics-Informed Neural Network (PINN†):** Verlust = Datenverlust + Residuum einer physikalischen Gleichung
+- **Hybrid:** physikalisches Modell liefert Erwartung, ML modelliert den Rest
+- **Digitaler Zwilling:** Modell des Antriebs, abgeglichen mit Messdaten; synthetische Daten für seltene Fehler
+- **Stärke:** weniger Daten nötig, bessere Extrapolation, erklärbar
+- **Grenze:** Modellfehler und Aufwand für Parametrisierung
+
+::: {.callout-note appearance="simple" icon="false"}
+**Beispiel:** Thermisches Motormodell (RC-Netzwerk) plus ML auf dem Rest: Anomalien erscheinen als unerklärte Erwärmung.
+:::
+:::
+
+## Grenzen und Risiken von Foundation Models {.fs28}
+
+- **Domänenlücke:** Hochfrequente Vibration unterscheidet sich stark von Verbrauchs- und Wirtschaftsreihen
+- **Kontextlänge:** begrenzte Eingabelänge, lange Historien müssen verdichtet werden
+- **Kosten und Latenz:** Inferenz auf Server oder GPU, nicht auf MCU
+- **Intransparenz:** Trainingsdaten und Verhalten schwer prüfbar; Lizenz der Gewichte beachten
+- **Datenschutz:** Daten an Cloud-Dienste senden bedeutet Weitergabe: lokale Gewichte bevorzugen
+
+::: {.callout-note appearance="simple" icon="false"}
+**Fazit:** Foundation Models sind ein starkes Werkzeug in der Werkzeugkiste, kein Ersatz für Baselines und Evaluation.
+:::
+
+# Vertiefung 3: KI-Agenten für Daten- und Entwicklungsaufgaben
+
+## Vom Sprachmodell zum Agenten {.fs26 .tbl}
+
+| Stufe | Steuerung | Beispiel im Modul | Risiko |
+|---|---|---|---|
+| Sprachmodell (Chat) | Mensch fragt, Modell antwortet | Erklärung einer Kennzahl | falsche Antwort |
+| Workflow | fester Ablauf im Code, Modell erledigt Einzelschritte | Messprotokoll zusammenfassen, Metadaten extrahieren | Fehler pflanzt sich im Ablauf fort |
+| Agent | Modell wählt Werkzeuge und Schritte selbst, Schleife bis zum Ziel | Datenqualität prüfen, Abfragen schreiben und ausführen, Bericht entwerfen | falsche Aktionen, Kosten, Sicherheit |
+| Mehrere Agenten | Rollen, die sich Aufgaben und Ergebnisse übergeben | Prüfer-Agent kontrolliert Analyse-Agent | Fehler verstärken sich, schwer testbar |
+
+::: {.callout-note appearance="simple" icon="false"}
+**Faustregel:** So wenig Autonomie wie nötig: Ein fester Workflow ist billiger, schneller und leichter zu prüfen als ein Agent.
+:::
+
+## Die Agentenschleife {.fs28}
+
+::::: {.steps .cols3}
+::: {.step}
+::: {.step-h}
+1. Ziel
+:::
+Aufgabe und Randbedingungen im Kontext
+:::
+::: {.step}
+::: {.step-h}
+2. Planen
+:::
+nächsten Schritt wählen (Denken, Werkzeug oder Antwort)
+:::
+::: {.step}
+::: {.step-h}
+3. Handeln
+:::
+Werkzeug mit Argumenten aufrufen
+:::
+::: {.step}
+::: {.step-h}
+4. Beobachten
+:::
+Ergebnis oder Fehler zurück in den Kontext
+:::
+::: {.step}
+::: {.step-h}
+5. Prüfen
+:::
+Ziel erreicht? Abbruchgrenze erreicht? Freigabe nötig?
+:::
+::: {.step}
+::: {.step-h}
+6. Antworten
+:::
+Ergebnis mit Belegen und Protokoll
+:::
+:::::
+
+::: {.callout-tip appearance="simple" icon="false"}
+**Merke:** Die Schleife ist gewöhnlicher Programmcode: Obergrenze für Schritte, Allowlist für Werkzeuge, Protokoll jedes Schritts.
+:::
+
+## Bausteine eines Agentensystems {.fs18}
+
+::::: {.layers}
+::: {.layer}
+::: {.layer-h}
+Modell
+:::
+::: {.layer-b}
+Sprachmodell mit Werkzeugaufruf (Tool Use); austauschbar, lokal oder als Dienst
+:::
+:::
+::: {.layer}
+::: {.layer-h}
+Anweisungen und Kontext
+:::
+::: {.layer-b}
+Systemvorgabe, Schemabeschreibung, Beispiele, Projektregeln (zum Beispiel in einer AGENTS.md)
+:::
+:::
+::: {.layer}
+::: {.layer-h}
+Werkzeuge
+:::
+::: {.layer-b}
+Funktionen mit klarer Beschreibung und Typen: Datei lesen, SQL ausführen, Kennzahl berechnen; per MCP anbindbar
+:::
+:::
+::: {.layer}
+::: {.layer-h}
+Gedächtnis
+:::
+::: {.layer-b}
+Kurzzeit: Verlauf im Kontextfenster; Langzeit: Notizen, Vektorsuche, Datenbank (Risiko: Vergiftung)
+:::
+:::
+::: {.layer}
+::: {.layer-h}
+Leitplanken
+:::
+::: {.layer-b}
+Rechte, Obergrenzen, Freigaben, Sandbox, Eingabe- und Ausgabeprüfung
+:::
+:::
+::: {.layer}
+::: {.layer-h}
+Beobachtbarkeit
+:::
+::: {.layer-b}
+Protokoll der Schritte, Kosten, Latenz; Auswertung der Verläufe (Trajektorien)
+:::
+:::
+:::::
+
+::: {.callout-note appearance="simple" icon="false"}
+**Einordnung:** Je mehr Rechte ein Werkzeug hat, desto wichtiger werden Leitplanken: Lesen ist billig, Schreiben und Löschen brauchen Freigaben.
+:::
+
+## Protokolle und Konventionen für Agenten (Stand Dezember 2026) {.fs24 .tbl}
+
+| Name | Zweck | Stand |
+|---|---|---|
+| Model Context Protocol (MCP) | einheitliche Anbindung von Werkzeugen, Daten und Prompts an Modelle | Anthropic, Nov. 2024; seit Dez. 2025 bei der Agentic AI Foundation (Linux Foundation); Spezifikation 2026-07-28 |
+| AGENTS.md | Projektanweisungen für Coding-Agenten (Build, Tests, Konventionen) | OpenAI, Aug. 2025; ebenfalls bei der Agentic AI Foundation |
+| Agent2Agent (A2A)† | Kommunikation zwischen Agenten verschiedener Anbieter | Google, 2025; Linux Foundation† |
+| goose | quelloffener lokaler Agent | Block; bei der Agentic AI Foundation |
+| OpenTelemetry GenAI | einheitliche Messgrößen und Spuren für Modellaufrufe | Konventionen in Entwicklung† |
+
+::: {.callout-note appearance="simple" icon="false"}
+**Hinweis:** Die Spezifikationen ändern sich schnell: Version und Datum angeben, im Projekt festhalten, aktuelle Fassung vor Einsatz prüfen.
+:::
+
+## MCP im Überblick {.fs28}
+
+- **Rollen:** Host (Anwendung), Client (Verbindung) und Server (stellt Werkzeuge, Ressourcen und Prompts bereit)
+- **Transport:** lokal per stdio, entfernt per Streamable HTTP; die ältere HTTP-plus-SSE-Variante ist veraltet (deprecated)
+- **Spezifikation 2026-07-28:** zustandslos ohne Initialisierungs-Handshake, jede Anfrage trägt Version und Fähigkeiten; Aufgaben (Tasks) als Erweiterung
+- **Auslaufend:** Roots, Sampling und Logging sind als veraltet markiert; Anmeldung über Client-ID-Metadaten statt dynamischer Registrierung
+- **Sicherheit:** OAuth-basierte Autorisierung; Servern von Dritten ist nicht zu vertrauen (Werkzeugbeschreibungen sind Eingaben!)
+
+::: {.callout-note appearance="simple" icon="false"}
+**Praxis:** Ein eigener MCP-Server für die Messdatenbank (nur Lesezugriff, Schema und Beispielabfragen als Ressource) ist ein sinnvolles Projektthema.
+:::
+
+## Agentenschleife in Python und Java {.fs22 .codeslide}
+
+::: {.panel-tabset}
+### Python
+
+```python
+def agent(aufgabe: str, modell: Modell, max_schritte: int = 8, freigabe: Callable[[str, dict], bool] = lambda n, a: False) -> Lauf:
+    lauf = Lauf(verlauf=[{"rolle": "aufgabe", "inhalt": aufgabe}])
+    while lauf.schritte < max_schritte:                      # harte Obergrenze gegen Endlosschleifen und Kosten
+        lauf.schritte += 1
+        z = modell.entscheide(lauf.verlauf)
+        if "antwort" in z:
+            lauf.verlauf.append({"rolle": "antwort", "inhalt": z["antwort"]})
+            return lauf
+        name, args = z["werkzeug"], z["args"]
+        if name not in WERKZEUGE:                            # Allowlist: unbekannte Werkzeuge werden nie ausgeführt
+            lauf.verlauf.append({"rolle": "fehler", "inhalt": f"Werkzeug {name} nicht erlaubt"}); continue
+        if name not in ERLAUBT_OHNE_FREIGABE and not freigabe(name, args):
+            lauf.verlauf.append({"rolle": "fehler", "inhalt": "Freigabe verweigert"}); continue
+        try:
+            ergebnis = WERKZEUGE[name](**args)
+        except Exception as e:                               # Fehler als Beobachtung zurückgeben, nicht abstürzen
+            ergebnis = {"fehler": str(e)}
+        lauf.verlauf.append({"rolle": "beobachtung", "werkzeug": name, "inhalt": ergebnis})
+    lauf.verlauf.append({"rolle": "abbruch", "inhalt": "max_schritte erreicht"})
+    return lauf
+```
+
+### Java
+
+```java
+    static List<Eintrag> agent(String aufgabe, Modell modell, int maxSchritte) {
+        List<Eintrag> verlauf = new ArrayList<>(List.of(new Eintrag("aufgabe", aufgabe)));
+        for (int schritt = 1; schritt <= maxSchritte; schritt++) {      // harte Obergrenze
+            switch (modell.entscheide(verlauf)) {
+                case Antwort a -> { verlauf.add(new Eintrag("antwort", a.text())); return verlauf; }
+                case Aufruf c -> {
+                    var f = WERKZEUGE.get(c.werkzeug());
+                    if (f == null) { verlauf.add(new Eintrag("fehler", "Werkzeug nicht erlaubt: " + c.werkzeug())); continue; }
+                    try { verlauf.add(new Eintrag("beobachtung", f.apply(c.args()))); }
+                    catch (RuntimeException e) { verlauf.add(new Eintrag("beobachtung", "Fehler: " + e.getMessage())); }
+                }
+            }
+        }
+        verlauf.add(new Eintrag("abbruch", "maxSchritte erreicht"));
+        return verlauf;
+    }
+```
+
+:::
+- Schleife, Obergrenze, Allowlist und Fehlerbehandlung sind Code, kein Modell
+- Das Modell ist austauschbar: Offline-Regelmodell im Test, Sprachmodell im Betrieb
+- Tests prüfen Obergrenze und Allowlist
+
+[⬇ agent.py](../code/python/agent.py){download="agent.py"} · [⬇ test_agent.py](../code/python/test_agent.py){download="test_agent.py"} · [⬇ Agent.java](../code/java/Agent.java){download="Agent.java"}
+
+::: {.callout-note appearance="simple" icon="false"}
+**Hinweis:** Vollständige, getestete Dateien: Python 3.12+ und Java 21+ (Java 25 LTS). Ausführung im Terminal: python code/python/agent.py oder java -ea code/java/Agent.java
+:::
+
+## Agenten für Datenaufgaben: Chancen und Grenzen {.fs28}
+
+:::: {.columns .cards}
+::: {.column width="33%"}
+::: {.card-h}
+Datenqualität
+:::
+- Agent ruft Prüffunktionen auf und fasst Befunde zusammen
+- Gut: Routine, Protokoll
+- Grenze: Schwellen und Bewertung bleiben beim Menschen
+:::
+::: {.column width="33%"}
+::: {.card-h}
+Text-to-SQL
+:::
+- Modell erzeugt Abfragen aus Fragen und Schema
+- Nur Lese-Rolle, Zeitlimit, Zeilenlimit
+- Ergebnis plausibilisieren, Plan prüfen (EXPLAIN)
+:::
+::: {.column width="33%"}
+::: {.card-h}
+Experimente
+:::
+- Agent startet Läufe, sammelt Kennzahlen, schreibt Bericht
+- Feste Auswertungsregeln vorgeben
+- Selektive Berichte und Leckage aktiv ausschließen
+:::
+::::
+
+::: {.callout-tip appearance="simple" icon="false"}
+**Merke:** Agenten ersetzen nicht die Evaluation, sie brauchen eine: Ein Agent ist nur so gut wie die Tests, die seine Ergebnisse prüfen.
+:::
+
+## Sicherheit von Agenten: OWASP Top 10 für agentische Anwendungen (Dez. 2025) {.fs24 .tbl}
+
+| Risiko | Kurz erklärt | Gegenmaßnahme |
+|---|---|---|
+| ASI01 Zielübernahme | versteckte Anweisungen in Daten lenken den Agenten um (Prompt Injection) | Daten und Anweisungen trennen, Ausgaben prüfen, Freigaben |
+| ASI02 Werkzeugmissbrauch | legitime Werkzeuge werden destruktiv genutzt | kleinste Rechte, Allowlist, Trockenlauf |
+| ASI03 Identität und Rechte | Agent handelt mit zu weitreichenden Zugangsdaten | eigene Identität, kurzlebige Tokens |
+| ASI04 Lieferkette | manipulierte MCP-Server oder Plugins | Quellen prüfen, Versionen festschreiben |
+| ASI06 Gedächtnis-Vergiftung | manipuliertes Langzeitgedächtnis wirkt später | Herkunft speichern, Gedächtnis prüfbar halten |
+| ASI08 Kaskadenfehler | falsches Signal pflanzt sich durch Pipelines fort | Obergrenzen, Plausibilitätsprüfungen, Abbruch |
+
+::: {.callout-important appearance="simple" icon="false"}
+**Regel:** Alles, was ein Agent liest (Datei, Webseite, Messwert-Beschriftung), kann eine Anweisung enthalten: Behandeln Sie Eingaben als nicht vertrauenswürdig.
+:::
+
+## Agenten bewerten und betreiben {.fs28}
+
+- **Bewertung des Verlaufs:** nicht nur das Ergebnis, auch Schritte, Fehlversuche, Kosten und Dauer (Trajektorien)
+- **Zuverlässigkeit:** Wiederholung derselben Aufgabe k-mal; zählt, ob alle Läufe gelingen, nicht nur einer
+- **Benchmarks:** SWE-bench für Software-Aufgaben, τ-bench für Werkzeugnutzung im Dialog† – als Orientierung, nicht als Ersatz eigener Tests
+- **Betrieb:** Kostenlimit, Zeitlimit, Protokoll mit Spuren, Eskalation an Menschen bei Unsicherheit
+- **Recht:** Transparenzpflichten nach AI Act (Art. 50) bei Interaktion mit Menschen und synthetischen Inhalten; Haftung bleibt beim Betreiber
+
+::: {.callout-tip appearance="simple" icon="false"}
+**Merke:** Agenten sind Software mit einem unsicheren Bauteil: Gilt für sie Testbarkeit, Beobachtbarkeit und Rechtekonzept, sind sie beherrschbar.
+:::
+
+## Kontrollfragen: KI-Agenten {.fs28}
+
+- Worin unterscheiden sich ein Workflow und ein Agent, und wann ist der Workflow die bessere Wahl?
+- Welche drei Schutzmaßnahmen enthält die Agentenschleife im Beispielcode?
+- Warum sind Werkzeugbeschreibungen eines MCP-Servers von Dritten ein Sicherheitsrisiko?
+- Wie prüfen Sie, ob ein Agent zuverlässig ist, und nicht nur einmal Glück hatte?
+
+## Kontrollfragen Termin 9 {.fs28}
+
+- Berechnen Sie MASE für Naive-Fehler 2,0 und Modellfehler 1,5.
+- Warum arbeiten Zeitreihen-Transformer mit Patches? Nennen Sie Vorteil und Nachteil.
+- Was bedeutet Zero-Shot, und wann würden Sie dennoch feintunen?
+- Wie prüfen Sie eine mögliche Überschneidung zwischen Trainingskorpus und Testdaten?
+- Was sagt die Coverage eines 90-%-Intervalls aus, und wie nutzen Sie sie?
+
+::: {.callout-note appearance="simple" icon="false"}
+**Selbsttest:** Lösung zur ersten Frage: 1,5 / 2,0 = 0,75.
+:::
+
+# Betreute Kleingruppe: Foundation-Model-Experiment
+
+## Experiment: Foundation Model gegen lokale Modelle {.fs24 .tbl}
+
+| Schritt | Aufgabe | Ergebnis |
+|---|---|---|
+| 1 | Prognoseziel festlegen (z. B. Motortemperatur, Strombetrag, Lastverlauf), Horizont h wählen | Zielbeschreibung |
+| 2 | Baselines: Saison-Naive und ein lokales Modell (z. B. Gradient Boosting auf Lag-Features) | Baseline-Ergebnisse |
+| 3 | Ein Foundation Model zero-shot einsetzen (Gewichte und Lizenz dokumentieren) | Prognosen |
+| 4 | Rolling-Origin-Auswertung, MASE und, wenn möglich, Quantilfehler | Ergebnistabelle |
+| 5 | Diskussion: Wo gewinnt welches Modell, und warum? | Kurzbericht |
+
+::: {.callout-note appearance="simple" icon="false"}
+**Nachweis:** Teil des Projektberichts (Kapitel Methoden); kein separater Versuch.
+:::
+
+## Schnittstelle für den Modellvergleich {.fs24 .codeslide}
+
+:::: {.columns}
+::: {.column width="62%"}
+```python
+import numpy as np
+
+def prognose_naive(y, h, m=24):                  # Saison-Naive
+    return np.tile(y[-m:], int(np.ceil(h / m)))[:h]
+
+def prognose_fm(y, h):
+    # Hier die Schnittstelle des gewählten Foundation Models einsetzen
+    # und Version, Gewichtsquelle und Lizenz im Bericht dokumentieren.
+    raise NotImplementedError
+
+for name, fn in {"naive": prognose_naive, "fm": prognose_fm}.items():
+    print(name, rolling_origin(y, h=24, n_folds=10, forecast_fn=fn))
+```
+:::
+::: {.column width="38%"}
+- Alle Modelle als Funktion (Vergangenheit, Horizont) zu Prognose
+- Gleiche Folds für alle Modelle
+- Ergebnisse mit Streuung berichten
+:::
+::::
+
+::: {.callout-note appearance="simple" icon="false"}
+**Hinweis:** Die Modellschnittstellen ändern sich zwischen Versionen: Paketstand festhalten.
+:::
+
+## Ergebnisvorlage Foundation-Model-Experiment {.fs26 .tbl}
+
+| Modell | MASE (Mittel ± Std.) | WQL | Coverage 90 % | Laufzeit je Prognose |
+|---|---|---|---|---|
+| Saison-Naive |  |  |  |  |
+| ARIMA oder ETS |  |  |  |  |
+| Boosting mit Lag-Features |  |  |  |  |
+| Foundation Model (Zero-Shot) |  |  |  |  |
+| Foundation Model (Feintuning, optional) |  |  |  |  |
+
+::: {.callout-note appearance="simple" icon="false"}
+**Hinweis:** Modellstand, Hardware, Horizont und Anzahl Folds über der Tabelle angeben.
+:::
+
+## Betreuung: Projektbericht Zwischenstand {.fs28}
+
+- **Gliederung:** Einleitung, Daten, Architektur, Methoden, Ergebnisse, Edge-Deployment, Diskussion
+- **Kapitel Daten:** Datasheet, Qualitätsbefund, Split-Strategie
+- **Kapitel Methoden:** Baselines zuerst, Hyperparameter und Zufallsstartwerte
+- **Abbildungen:** gleiche Achsen, Legenden, lesbare Schriftgröße
+- **Rückmeldung:** Gruppen erhalten schriftliche Hinweise bis zum nächsten Termin
+
+::: {.callout-note appearance="simple" icon="false"}
+**Umfang:** 10 bis 20 Seiten; die Erläuterung (ca. 20 Minuten) folgt im Prüfungszeitraum.
+:::
+
+# Seminar: Methoden
+
+## Seminar Block 3: Methoden {.fs26 .tbl}
+
+| Gruppe | Thema | Einstieg |
+|---|---|---|
+| A | Zeitreihen-Foundation-Models | Chronos-2, TimesFM, Moirai 2.0 und GIFT-Eval |
+| B | Anomalieerkennung und Modellauswahl | Detection Model Selection in Time Series (PVLDB Vol. 19) |
+| C | Leckage und Benchmarks | Evaluationsabschnitte der Chronos-2- und Moirai-2.0-Studien |
+
+::: {.callout-tip appearance="simple" icon="false"}
+**Aufgabe:** Pro Vortrag: Kernaussage, Evidenz, ein Kritikpunkt, Konsequenz für das eigene Projekt (12 + 5 Minuten).
+:::
+
+## Bewertungsraster Kurzvortrag {.fs26 .tbl}
+
+| Kriterium | Anforderung | Gewicht |
+|---|---|---|
+| Fachliche Richtigkeit | Aussagen belegt, Quellen korrekt | 30 % |
+| Struktur | Problem, Idee, Evidenz, Grenzen, Folgerung | 20 % |
+| Verständlichkeit | Beispiele, Visualisierung, Zeitdisziplin | 20 % |
+| Kritische Einordnung | Grenzen, Alternativen, Bezug zum Projekt | 20 % |
+| Diskussion | beantwortet Fragen, stellt Rückfragen | 10 % |
+
+## Zusammenfassung {.fs28}
+
+- Beginnen Sie mit Baselines; komplexere Modelle müssen ihren Mehrwert belegen
+- Foundation Models für Zeitreihen ermöglichen starke Zero-Shot-Prognosen, aber nur gegen faire Benchmarks
+- Leckage in Trainingskorpora und Splits ist die Hauptgefahr bei Rankings
+- Synthetische Daten ergänzen das Training, ersetzen aber keine reale Evaluation
+
+::: {.callout-note appearance="simple" icon="false"}
+**Bis zum nächsten Termin:** Projekt auf Edge-Tauglichkeit prüfen (Modellgröße, Rechenaufwand); Hardware oder Simulator für Termin 10 vorbereiten.
+:::
+
+## Literatur und Forschung {.fs26}
+
+- Ansari et al.: Chronos-2: From Univariate to Universal Forecasting (arXiv:2510.15821)
+- Liu et al.: Moirai 2.0: When Less Is More for Time Series Forecasting (arXiv:2511.11698)
+- Aksu et al.: GIFT-Eval: A Benchmark for General Time Series Forecasting Model Evaluation (arXiv:2410.10393)
+- Revisiting the Generic Transformer: Deconstructing a Strong Baseline for Time Series Foundation Models (arXiv:2602.06909)
+- WaveStitch: Flexible and Fast Conditional Time Series Generation With Diffusion Models (SIGMOD 2026)
+- Detection Model Selection in Time Series (PVLDB Vol. 19)
+
+::: {.callout-note appearance="simple" icon="false"}
+**Hinweis:** † = bibliografische Angabe vor dem Einsatz prüfen (Stand der Recherche: Dezember 2026).
+:::
+

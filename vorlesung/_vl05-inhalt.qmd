@@ -1,0 +1,1154 @@
+<!-- Automatisch aus tools/conv erzeugt; Inhalt hier pflegen: Folien und Lernskript binden diese Datei ein -->
+
+## Agenda {.fs26}
+
+- Landkarte analytischer Datenarchitekturen: OLTP, OLAP und mehr
+- Data-Warehouse-Architekturen: Inmon, Kimball, Data Vault
+- Dimensionale Modellierung, SCD, OLAP, Spaltenspeicher, MPP
+- Data Lake, Lakehouse (Medaillon), Data Mesh, Data Fabric
+- Big Data, Raum-Zeit-Datenbanken, Datenräume
+- Distributed Ledger, Vektor- und multimodale Datenbanken
+
+## Lernziele {.fs22}
+
+:::: {.columns .cards}
+::: {.column width="33%"}
+::: {.card-h}
+Wissen
+:::
+- Architekturvarianten von Data Warehouses
+- Stern-, Schneeflocken- und Data-Vault-Modell
+- Lake, Lakehouse, Mesh, Datenräume
+:::
+::: {.column width="33%"}
+::: {.card-h}
+Verstehen
+:::
+- Wann welche Architektur trägt
+- Wie Historisierung (SCD) und Additivität wirken
+- Warum Datensouveränität eine Architekturfrage ist
+:::
+::: {.column width="33%"}
+::: {.card-h}
+Anwenden
+:::
+- Sternschema für das Szenario entwerfen
+- Medaillon-Pipeline aufsetzen
+- Architekturentscheidung begründen
+:::
+::::
+
+::: {.callout-note appearance="simple" icon="false"}
+**Leitfrage:** Wie skaliert die Datenbasis vom Prüfstand auf die Flotte, und wie teilt man Daten über Unternehmensgrenzen hinweg, ohne die Kontrolle zu verlieren?
+:::
+
+## Ablauf dieses Termins (4 SWS = 180 min) {.fs28}
+
+::::: {.steps .cols3}
+::: {.step}
+::: {.step-h}
+1. Vorlesung (90 min)
+:::
+- Warehouse-Architekturen
+- Dimensionale Modelle, OLAP
+- Lake, Lakehouse, Mesh
+- Raum-Zeit, Datenräume, Ledger
+:::
+::: {.step}
+::: {.step-h}
+2. Betreute Kleingruppe (55 min)
+:::
+- Pipeline im Projekt aufsetzen
+- Räumlich-zeitliche Abfrage
+- Architekturskizze für das Szenario
+:::
+::: {.step}
+::: {.step-h}
+3. Seminar (35 min)
+:::
+- Kurzvorträge Technologien, Teil 1 (2 Gruppen)
+- Diskussion je 5 Minuten
+- Bewertungsbogen
+:::
+:::::
+
+::: {.callout-note appearance="simple" icon="false"}
+**Nachweis und Meilenstein:** Seminar Block „Technologien“ Teil 1 gehalten; Datenpipeline läuft von der Quelle bis in die gewählte Datenbank.
+:::
+
+# Vorlesung: Große und verteilte Daten
+
+## OLTP und OLAP im Vergleich {.fs26 .tbl}
+
+| Merkmal | OLTP (operativ) | OLAP (analytisch) |
+|---|---|---|
+| Zweck | Tagesgeschäft, Buchen, Steuern | Auswerten, Berichten, Modellbilden |
+| Zugriff | viele kurze Schreib-/Lesetransaktionen | wenige, große lesende Abfragen |
+| Datenmodell | normalisiert (3NF) | dimensional, teils denormalisiert |
+| Datenumfang | aktueller Stand, GB | Historie, TB bis PB |
+| Optimiert für | Latenz und Konsistenz | Durchsatz und Scan-Geschwindigkeit |
+| Beispiel | Prüfstandsverwaltung | Flottenauswertung über Jahre |
+
+::: {.callout-tip appearance="simple" icon="false"}
+**Merke:** Ein Warehouse trennt analytische Last vom operativen System und bewahrt die Historie.
+:::
+
+## Landkarte analytischer Datenarchitekturen {.fs28}
+
+::::: {.steps .cols3}
+::: {.step}
+::: {.step-h}
+1. Data Warehouse
+:::
+ab ca. 1990: integrierte, historisierte, strukturierte Daten
+:::
+::: {.step}
+::: {.step-h}
+2. Data Mart
+:::
+fachbezogene Teilmenge, schnell nutzbar
+:::
+::: {.step}
+::: {.step-h}
+3. Data Lake
+:::
+ab ca. 2010: Rohdaten aller Art, Schema-on-Read
+:::
+::: {.step}
+::: {.step-h}
+4. Lakehouse
+:::
+ab ca. 2020: Lake-Speicher mit Warehouse-Transaktionen
+:::
+::: {.step}
+::: {.step-h}
+5. Data Mesh
+:::
+dezentral: Daten als Produkt je Fachdomäne
+:::
+::: {.step}
+::: {.step-h}
+6. Data Fabric
+:::
+Metadaten-getriebene Integrationsschicht
+:::
+:::::
+
+::: {.callout-note appearance="simple" icon="false"}
+**Einordnung:** Die Konzepte lösen einander nicht ab, sie überlagern sich: In der Praxis existieren mehrere nebeneinander.
+:::
+
+## Warum nicht nur OLAP? Anforderungen aus KI-Projekten {.fs28}
+
+- **Rohdaten bewahren:** Signale, Bilder und Logs lassen sich nicht in Würfel pressen
+- **Feature-Bildung:** Training braucht Zeilen mit Hunderten Merkmalen, nicht aggregierte Kennzahlen
+- **Reproduzierbarkeit:** Versionierung der Daten (Time Travel) für Modell und Auswertung
+- **Streaming:** Sensordaten kommen kontinuierlich, Auswertung soll nahezu in Echtzeit erfolgen
+- **Governance:** wer darf welche Daten sehen, woher stammen sie (Lineage)?
+
+::: {.callout-warning appearance="simple" icon="false"}
+**Folge:** Moderne Architekturen verbinden das Warehouse-Denken (Modell, Qualität) mit Lake-Eigenschaften (Offenheit, Skalierung).
+:::
+
+# Vertiefung 1: Data-Warehouse-Architekturen
+
+## Data Warehouse: Definition und Merkmale {.fs28}
+
+- **Themenorientiert:** organisiert nach Fachthemen (Messung, Antrieb, Zustand), nicht nach Anwendungen
+- **Integriert:** einheitliche Schlüssel, Einheiten, Namenskonventionen über alle Quellen
+- **Zeitraumbezogen:** Historie bleibt erhalten, jede Aussage hat einen Zeitbezug
+- **Nicht flüchtig:** Daten werden geladen und gelesen, nicht im Tagesgeschäft verändert
+- **Definition nach Inmon**†, Grundlage aller folgenden Architekturvarianten
+
+::: {.callout-note appearance="simple" icon="false"}
+**Abgrenzung:** Ein Data Mart ist ein auf einen Fachbereich zugeschnittener Ausschnitt oder eine eigenständige kleine Lösung.
+:::
+
+## Referenzarchitektur: Drei Schichten und mehr {.fs24}
+
+::::: {.layers}
+::: {.layer}
+::: {.layer-h}
+1. Quellsysteme
+:::
+::: {.layer-b}
+Prüfstände, Maschinen, ERP, Wartungsberichte, Dateien, Streams
+:::
+:::
+::: {.layer}
+::: {.layer-h}
+2. Staging-Bereich
+:::
+::: {.layer-b}
+Rohkopie der Quellen, flüchtig oder kurzzeitig, Basis für Prüfungen und Wiederholung
+:::
+:::
+::: {.layer}
+::: {.layer-h}
+3. Core Data Warehouse
+:::
+::: {.layer-b}
+integrierte, bereinigte, historisierte Daten (normalisiert, dimensional oder Data Vault)
+:::
+:::
+::: {.layer}
+::: {.layer-h}
+4. Data Marts
+:::
+::: {.layer-b}
+fachliche Sichten: dimensionale Modelle, Aggregate, Feature-Tabellen
+:::
+:::
+::: {.layer}
+::: {.layer-h}
+5. Nutzung
+:::
+::: {.layer-b}
+BI-Berichte, OLAP, Data Science, KI-Training, Dashboards
+:::
+:::
+:::::
+
+::: {.callout-note appearance="simple" icon="false"}
+**Querschnitt:** Metadaten, Qualitätssicherung, Sicherheit und Orchestrierung wirken über alle Schichten.
+:::
+
+## Architekturvarianten im Überblick {.fs26 .tbl}
+
+| Variante | Aufbau | Stärke | Schwäche |
+|---|---|---|---|
+| Virtuelles DWH | Abfragen werden live auf Quellen verteilt | schnell eingerichtet | Last auf Quellen, keine Historie |
+| Zentrales DWH | ein Datenhaltungsbereich für alles | einheitlich | Engpass bei Änderungen |
+| Hub-and-Spoke (Inmon) | zentrales Core-DWH, davon abhängige Data Marts | Konsistenz, Wiederverwendung | hoher Anfangsaufwand |
+| Bus-Architektur (Kimball) | Data Marts mit konformen Dimensionen | schneller Nutzen | Disziplin bei Dimensionen nötig |
+| Data Vault | Hubs, Links, Satelliten im Core | Agilität, Historie, Nachvollziehbarkeit | Komplexität, Marts nötig |
+| Föderiertes DWH | mehrere DWH mit gemeinsamer Abfrageschicht | Autonomie der Bereiche | Abstimmung der Semantik |
+
+## Inmon: Corporate Information Factory (Hub-and-Spoke) {.fs28}
+
+::::: {.layers}
+::: {.layer}
+::: {.layer-h}
+Quellen und ETL
+:::
+::: {.layer-b}
+Integration und Bereinigung vor dem Laden ins Core-DWH
+:::
+:::
+::: {.layer}
+::: {.layer-h}
+Core DWH (3NF)
+:::
+::: {.layer-b}
+normalisiert, unternehmensweit, historisiert: einzige Wahrheit der Daten
+:::
+:::
+::: {.layer}
+::: {.layer-h}
+Abhängige Data Marts
+:::
+::: {.layer-b}
+aus dem Core abgeleitet, dimensional modelliert, je Fachbereich
+:::
+:::
+::: {.layer}
+::: {.layer-h}
+Anwendungen
+:::
+::: {.layer-b}
+BI, Data Mining, Operational Data Store für zeitnahe Abfragen
+:::
+:::
+:::::
+
+::: {.callout-note appearance="simple" icon="false"}
+**Top-down:** Zuerst das unternehmensweite Datenmodell, dann die Marts: konsistent, aber langsam bis zum ersten Nutzen.
+:::
+
+## Kimball: Bus-Architektur mit konformen Dimensionen {.fs28}
+
+::::: {.layers}
+::: {.layer}
+::: {.layer-h}
+Quellen und Staging
+:::
+::: {.layer-b}
+Extraktion in einen nicht abfragbaren Staging-Bereich
+:::
+:::
+::: {.layer}
+::: {.layer-h}
+Dimensionale Data Marts
+:::
+::: {.layer-b}
+Sternschemata je Geschäftsprozess (z. B. Messung, Wartung)
+:::
+:::
+::: {.layer}
+::: {.layer-h}
+Konforme Dimensionen
+:::
+::: {.layer-b}
+gemeinsam genutzte Dimensionen (Zeit, Antrieb) verbinden alle Marts
+:::
+:::
+::: {.layer}
+::: {.layer-h}
+Bus-Matrix
+:::
+::: {.layer-b}
+Tabelle: Geschäftsprozesse in Zeilen, Dimensionen in Spalten, plant das Gesamtsystem
+:::
+:::
+:::::
+
+::: {.callout-note appearance="simple" icon="false"}
+**Bottom-up:** Mart für Mart liefern; die Bus-Matrix stellt sicher, dass die Marts zusammenpassen.
+:::
+
+## Data Vault: Hubs, Links und Satelliten {.fs20}
+
+::: {.hub-center}
+**Hub Messreihe**<br>Geschäftsschlüssel
+:::
+
+::::: {.hub-sats}
+::: {.hub-sat}
+**Satellit: Betriebspunkt**<br>Drehzahl, Last, historisiert
+:::
+::: {.hub-sat}
+**Satellit: Label**<br>Zustand mit Gültigkeit
+:::
+::: {.hub-sat}
+**Link: Messreihe-Sensor**<br>Beziehung
+:::
+::: {.hub-sat}
+**Hub Sensor**<br>Geschäftsschlüssel
+:::
+::: {.hub-sat}
+**Satellit: Sensor-Meta**<br>Einheit, Rate
+:::
+::: {.hub-sat}
+**Link: Messreihe-Antrieb**<br>Beziehung
+:::
+:::::
+
+::: {.callout-note appearance="simple" icon="false"}
+**Prinzip:** Hubs halten Schlüssel, Links die Beziehungen, Satelliten die beschreibenden Attribute mit Historie. Neue Quellen ergänzen nur Satelliten.
+:::
+
+## Inmon, Kimball und Data Vault im Vergleich {.fs26 .tbl}
+
+| Kriterium | Inmon | Kimball | Data Vault |
+|---|---|---|---|
+| Vorgehen | Top-down | Bottom-up | iterativ, quellnah |
+| Core-Modell | normalisiert (3NF) | dimensional (Stern) | Hub, Link, Satellit |
+| Nutzerzugriff | über Data Marts | direkt auf Sternschema | über Business Vault und Marts |
+| Änderbarkeit | mittel | mittel | hoch |
+| Historisierung | im Core | über SCD in Dimensionen | standardmäßig in Satelliten |
+| Passt zu | große Konzerne, stabile Strukturen | Fachbereichs-Analytik | viele, wechselnde Quellen |
+
+## Sternschema im Szenario AntriebsMonitor {.fs20}
+
+::: {.hub-center}
+**Fakt Messfenster**<br>rms, kurtosis, crest, n
+:::
+
+::::: {.hub-sats}
+::: {.hub-sat}
+**Dim Zeit**<br>Tag, Stunde, KW
+:::
+::: {.hub-sat}
+**Dim Antrieb**<br>Typ, Leistung
+:::
+::: {.hub-sat}
+**Dim Sensor**<br>Größe, Rate, Ort
+:::
+::: {.hub-sat}
+**Dim Betriebspunkt**<br>Drehzahl, Last
+:::
+::: {.hub-sat}
+**Dim Zustand**<br>Label, Schweregrad
+:::
+:::::
+
+::: {.callout-note appearance="simple" icon="false"}
+**Lesart:** Eine Zeile der Faktentabelle entspricht einem Messfenster; Dimensionen beschreiben das „Wer, Wo, Wann, Unter welchen Bedingungen“.
+:::
+
+## Sternschema oder Schneeflockenschema? {.fs28}
+
+:::: {.columns .cards}
+::: {.column width="50%"}
+::: {.card-h}
+Stern
+:::
+- Dimensionen denormalisiert (eine Tabelle je Dimension)
+- weniger Joins, schnelle Abfragen
+- Redundanz in Dimensionen
+- Standard in der Praxis
+:::
+::: {.column width="50%"}
+::: {.card-h}
+Schneeflocke
+:::
+- Dimensionen normalisiert (Hierarchie in mehreren Tabellen)
+- weniger Redundanz
+- mehr Joins, schwerer lesbar
+- sinnvoll bei großen, stark geteilten Dimensionen
+:::
+::::
+
+::: {.callout-note appearance="simple" icon="false"}
+**Faustregel:** Erst Stern; normalisieren nur, wenn Speicher oder Pflege es erzwingen.
+:::
+
+## Fakttabellen-Typen {.fs26 .tbl}
+
+| Typ | Eine Zeile steht für | Beispiel |
+|---|---|---|
+| Transaktionsfakt | ein Ereignis zu einem Zeitpunkt | ein Messfenster, ein Alarm |
+| Periodischer Snapshot | Zustand zum Periodenende | Gesundheitsindex je Antrieb und Tag |
+| Akkumulierender Snapshot | Lebenszyklus mit mehreren Meilensteinen | Wartungsauftrag: gemeldet, geplant, erledigt |
+| Faktenlos | Auftreten eines Ereignisses ohne Kennzahl | Antrieb war in Betrieb |
+
+::: {.callout-note appearance="simple" icon="false"}
+**Wichtig:** Zuerst die Granularität (Grain) festlegen: Was bedeutet genau eine Zeile? Alle Kennzahlen müssen darauf passen.
+:::
+
+## Additivität von Kennzahlen {.fs26 .tbl}
+
+| Art | Regel | Beispiel aus dem Szenario |
+|---|---|---|
+| Additiv | über alle Dimensionen summierbar | Energie in kWh, Anzahl Alarme |
+| Semi-additiv | nicht über die Zeit summierbar | Temperatur-Mittel, Füllstand, Gesundheitsindex |
+| Nicht additiv | nie summieren, aus Bestandteilen neu berechnen | RMS, Verhältnisse, Prozentwerte, Kurtosis |
+
+::: {.callout-note appearance="simple" icon="false"}
+**Fehlerquelle:** Der Mittelwert von Fenster-RMS-Werten ist nicht der RMS des Gesamtsignals: Quadratsumme und Anzahl mitführen.
+:::
+
+## Slowly Changing Dimensions (SCD) {.fs26 .tbl}
+
+| Typ | Verfahren | Historie | Beispiel |
+|---|---|---|---|
+| Typ 1 | Wert überschreiben | keine | Tippfehler im Antriebsnamen |
+| Typ 2 | neue Zeile mit Gültigkeit | vollständig | Sensor ausgetauscht, Standort geändert |
+| Typ 3 | Spalte für vorherigen Wert | ein Schritt | bisheriger und neuer Betriebsbereich |
+| Typ 4 | aktuelle Tabelle plus Historientabelle | vollständig, getrennt | häufig wechselnde Attribute |
+| Typ 6 | Kombination aus 1, 2 und 3 | vollständig plus Aktuell | Berichte mit aktuellem und historischem Wert |
+
+## Abbildung: SCD Typ 2 als Zeitleiste {.hasfig}
+
+![Abbildung: SCD Typ 2 als Zeitleiste](/vorlesung/bilder/f05_scd2.png){fig-align="center" fig-alt="Abbildung: SCD Typ 2 als Zeitleiste"}
+
+::: {.callout-note appearance="simple" icon="false"}
+**Lesart:** Bei einem Sensortausch wird die alte Dimensionszeile geschlossen und eine neue angelegt. Fakten verweisen auf die zum Messzeitpunkt gültige Version.
+:::
+
+## SCD Typ 2 in SQL {.fs24 .codeslide}
+
+:::: {.columns}
+::: {.column width="62%"}
+```sql
+-- Sensor S-017 wird ersetzt: alte Zeile schließen, neue anlegen
+UPDATE dim_sensor
+   SET gueltig_bis = now(), aktuell = false
+ WHERE sensor_nk = 'S-017' AND aktuell;
+
+INSERT INTO dim_sensor
+  (sensor_nk, typ, abtastrate_hz, gueltig_von, gueltig_bis, aktuell)
+VALUES ('S-017', 'MEMS-Beschleunigung', 4000,
+        now(), '9999-12-31', true);
+```
+:::
+::: {.column width="38%"}
+- Surrogatschlüssel je Version
+- Fakten verweisen auf die damals gültige Version
+- Natürlicher Schlüssel bleibt in sensor_nk
+:::
+::::
+
+::: {.callout-note appearance="simple" icon="false"}
+**Hinweis:** Beim Laden der Fakten wird die Dimensionszeile gewählt, deren Gültigkeit den Messzeitpunkt umfasst.
+:::
+
+## Sternschema-DDL (Auszug) {.fs24 .codeslide}
+
+:::: {.columns}
+::: {.column width="62%"}
+```sql
+CREATE TABLE dim_antrieb (
+  antrieb_key SERIAL PRIMARY KEY, antrieb_nk TEXT NOT NULL,
+  typ TEXT, nennleistung_kw NUMERIC);
+CREATE TABLE dim_zustand (
+  zustand_key SERIAL PRIMARY KEY, zustand TEXT, schweregrad INT);
+
+CREATE TABLE fakt_fenster (
+  zeit_key    INT REFERENCES dim_zeit,
+  antrieb_key INT REFERENCES dim_antrieb,
+  sensor_key  INT REFERENCES dim_sensor,
+  zustand_key INT REFERENCES dim_zustand,
+  rms DOUBLE PRECISION, kurtosis DOUBLE PRECISION,
+  crest DOUBLE PRECISION, n_samples INT NOT NULL);
+```
+:::
+::: {.column width="38%"}
+- Nur Schlüssel und Kennzahlen in der Faktentabelle
+- n_samples ermöglicht korrektes Zusammenfassen
+:::
+::::
+
+::: {.callout-note appearance="simple" icon="false"}
+**Entwurf:** Surrogatschlüssel entkoppeln das Warehouse von Schlüsseländerungen in den Quellen.
+:::
+
+## OLAP-Operationen {.fs26 .tbl}
+
+| Operation | Wirkung | Beispiel |
+|---|---|---|
+| Roll-up | Verdichten entlang einer Hierarchie | Tag zu Monat, Sensor zu Antrieb |
+| Drill-down | Detaillieren | Monat zu Tag zu Stunde |
+| Slice | eine Dimension auf einen Wert festlegen | nur Zustand = Lagerschaden |
+| Dice | mehrere Dimensionen einschränken | Antrieb A oder B, nur Q1 |
+| Pivot | Achsen drehen, Kreuztabelle | Zustände in Spalten, Monate in Zeilen |
+
+## Abbildung: Datenwürfel und Slice {.hasfig}
+
+![Abbildung: Datenwürfel und Slice](/vorlesung/bilder/f05_cube.png){fig-align="center" fig-alt="Abbildung: Datenwürfel und Slice"}
+
+::: {.callout-note appearance="simple" icon="false"}
+**Lesart:** Würfel mit drei Dimensionen. Ein Slice (orange) legt eine Dimension fest, hier einen Zustand, und zeigt alle Kombinationen aus Zeit und Antrieb.
+:::
+
+## OLAP in SQL: ROLLUP, CUBE, GROUPING SETS {.fs24 .codeslide}
+
+:::: {.columns}
+::: {.column width="62%"}
+```sql
+SELECT a.typ, z.zustand, date_trunc('month', t.tag) AS monat,
+       AVG(f.rms) AS rms_mittel, COUNT(*) AS n
+FROM fakt_fenster f
+JOIN dim_antrieb a USING (antrieb_key)
+JOIN dim_zustand z USING (zustand_key)
+JOIN dim_zeit    t USING (zeit_key)
+GROUP BY ROLLUP (a.typ, z.zustand, date_trunc('month', t.tag));
+```
+:::
+::: {.column width="38%"}
+- ROLLUP: Teilsummen entlang der Hierarchie
+- CUBE: alle Kombinationen
+- GROUPING SETS: gezielte Auswahl
+- GROUPING() unterscheidet Teilsummen von NULL
+:::
+::::
+
+::: {.callout-note appearance="simple" icon="false"}
+**Hinweis:** Dasselbe Ergebnis ohne Mehrfachabfragen: ein Scan, mehrere Aggregationsebenen.
+:::
+
+## ROLAP, MOLAP, HOLAP {.fs26 .tbl}
+
+| Variante | Speicherung | Stärke | Schwäche |
+|---|---|---|---|
+| ROLAP | relationale Tabellen (Stern), SQL-Abfragen | skaliert, flexibel | Aggregate müssen berechnet werden |
+| MOLAP | mehrdimensionale Arrays (Würfel) mit Vorberechnung | sehr schnelle Abfragen | Datenexplosion, starre Struktur |
+| HOLAP | Aggregate im Würfel, Details relational | Kompromiss | zwei Systeme pflegen |
+
+::: {.callout-note appearance="simple" icon="false"}
+**Heute:** Moderne spaltenorientierte Engines machen oft Vorberechnung überflüssig: ROLAP mit schnellen Scans.
+:::
+
+## Materialisierte Sichten und Aggregattabellen {.fs28}
+
+- **Idee:** Ergebnis häufiger, teurer Abfragen speichern (z. B. Tagesmittel je Sensor)
+- **Aktualisierung:** vollständig, inkrementell oder zeitgesteuert; Veralterung bewusst akzeptieren
+- **Abfrageumschreibung:** der Optimierer nutzt passende Aggregate automatisch (je nach System)
+- **Zeitreihen:** kontinuierliche Aggregate aktualisieren nur neue Zeitfenster
+- **Kosten:** Speicher und Pflegeaufwand; nur für belegte Zugriffsmuster anlegen
+
+::: {.callout-tip appearance="simple" icon="false"}
+**Merke:** Aggregate sind Optimierung, nicht Modell: Das Detailniveau (Grain) bleibt als Wahrheit erhalten.
+:::
+
+## Zeilen- und Spaltenspeicher {.fs28}
+
+:::: {.columns .cards}
+::: {.column width="50%"}
+::: {.card-h}
+Zeilenorientiert
+:::
+- alle Attribute eines Datensatzes zusammen
+- schnell für einzelne Datensätze und Änderungen
+- typisch für OLTP
+- schwächere Kompression
+:::
+::: {.column width="50%"}
+::: {.card-h}
+Spaltenorientiert
+:::
+- alle Werte einer Spalte zusammen
+- nur benötigte Spalten werden gelesen
+- hohe Kompression (gleichartige Werte), vektorisierte Verarbeitung
+- typisch für OLAP und Parquet
+:::
+::::
+
+::: {.callout-tip appearance="simple" icon="false"}
+**Merke:** Eine Abfrage über zwei von 200 Feature-Spalten liest im Spaltenformat nur etwa ein Prozent der Daten.
+:::
+
+## Abbildung: Zeilen- gegen Spaltenspeicher {.hasfig}
+
+![Abbildung: Zeilen- gegen Spaltenspeicher](/vorlesung/bilder/f05_columnar.png){fig-align="center" fig-alt="Abbildung: Zeilen- gegen Spaltenspeicher"}
+
+::: {.callout-note appearance="simple" icon="false"}
+**Lesart:** Eine Abfrage über zwei von acht Spalten liest im Spaltenformat nur diese Spalten, im Zeilenformat alle Spalten der betroffenen Zeilen.
+:::
+
+## MPP und Cloud-Warehouses {.fs28}
+
+- **Massively Parallel Processing:** Daten werden auf viele Knoten verteilt (Shared-Nothing), Abfragen laufen parallel
+- **Verteilungsstrategie:** Hash nach Schlüssel für Joins, Replikation kleiner Dimensionen an alle Knoten
+- **Cloud:** Trennung von Rechen- und Speicherschicht, elastische Skalierung, Abrechnung nach Nutzung
+- **Vorsicht:** Datenabfluss-Kosten, Abhängigkeit vom Anbieter, Datenschutz und Standort
+- **Beispiele:** Snowflake, Google BigQuery, Amazon Redshift, Azure Synapse
+
+::: {.callout-note appearance="simple" icon="false"}
+**Entscheidung:** Ohne Skalierungsbedarf genügt oft ein einzelner leistungsfähiger Knoten mit spaltenorientierter Engine.
+:::
+
+# Vertiefung 2: Data Lake, Lakehouse, Mesh
+
+## Data Lake: Zonen und Schema-on-Read {.fs28}
+
+::::: {.layers}
+::: {.layer}
+::: {.layer-h}
+Raw / Landing
+:::
+::: {.layer-b}
+Rohdaten unverändert, append-only, beliebige Formate (CSV, JSON, Parquet, Bilder)
+:::
+:::
+::: {.layer}
+::: {.layer-h}
+Cleansed / Curated
+:::
+::: {.layer-b}
+bereinigt, typisiert, dedupliziert, in offenen Spaltenformaten, partitioniert
+:::
+:::
+::: {.layer}
+::: {.layer-h}
+Consumption
+:::
+::: {.layer-b}
+aufbereitet für Anwendungen: Features, Aggregate, Berichte, Trainingsdaten
+:::
+:::
+:::::
+
+::: {.callout-note appearance="simple" icon="false"}
+**Prinzip:** Schema-on-Read: Struktur wird beim Lesen angewandt. Das ist flexibel, verschiebt aber Qualitätsarbeit in die Nutzung.
+:::
+
+## Data Swamp vermeiden {.fs28}
+
+- **Symptome:** niemand weiß, was in welchem Ordner liegt, Daten sind unvollständig dokumentiert, doppelt oder veraltet
+- **Katalog:** jede Tabelle mit Besitzer, Beschreibung, Schema, Aktualität
+- **Konventionen:** Ordnerstruktur, Namensschema, Partitionierung nach Datum
+- **Qualitätsregeln:** Prüfungen beim Übergang zwischen Zonen
+- **Lebenszyklus:** Aufbewahrungsfristen und Löschung (DSGVO)
+
+::: {.callout-tip appearance="simple" icon="false"}
+**Merke:** Ein Lake ohne Katalog und Qualitätsregeln wird zum Sumpf: Metadaten sind kein Beiwerk.
+:::
+
+## Lakehouse: Medaillon-Architektur {.fs28}
+
+::::: {.layers}
+::: {.layer}
+::: {.layer-h}
+Bronze
+:::
+::: {.layer-b}
+Rohdaten wie geliefert (append-only), inklusive Herkunft und Ladezeit
+:::
+:::
+::: {.layer}
+::: {.layer-h}
+Silber
+:::
+::: {.layer-b}
+bereinigt, dedupliziert, typisiert, zusammengeführt (Zeitsynchronisation, Einheiten)
+:::
+:::
+::: {.layer}
+::: {.layer-h}
+Gold
+:::
+::: {.layer-b}
+fachliche Tabellen: Sternschema, Aggregate, Feature-Tabellen für Training und Berichte
+:::
+:::
+:::::
+
+::: {.callout-note appearance="simple" icon="false"}
+**Lakehouse:** Offene Dateiformate auf Objektspeicher plus Transaktionsschicht: ein System für BI und maschinelles Lernen (Armbrust et al., CIDR 2021†).
+:::
+
+## Offene Tabellenformate auf Objektspeicher† {.fs26 .tbl}
+
+| Eigenschaft | Bedeutung | Nutzen für KI-Projekte |
+|---|---|---|
+| ACID-Transaktionen | Schreibvorgänge sind atomar, auch auf Objektspeicher | konsistente Trainingsdaten |
+| Time Travel | ältere Tabellenstände abfragbar | reproduzierbare Experimente |
+| Schema-Evolution | Spalten hinzufügen oder ändern ohne Neuaufbau | wachsende Feature-Sätze |
+| Metadatenschicht | Dateilisten, Statistiken im Transaktionslog | schnelle Planung, Datenüberspringen |
+| Beispiele | Delta Lake, Apache Iceberg, Apache Hudi | Wahl nach Ökosystem |
+
+## Data Mesh: vier Prinzipien† {.fs26 .tbl}
+
+| Prinzip | Inhalt | Konsequenz |
+|---|---|---|
+| Domänenverantwortung | Fachdomänen besitzen und liefern ihre Daten | Teams für Prüfstand, Flotte, Fertigung |
+| Daten als Produkt | Qualität, Dokumentation, Zugriff wie bei einem Produkt | Verantwortlicher, Service-Ziele |
+| Selbstbedienungsplattform | gemeinsame Infrastruktur für alle Domänen | Plattformteam stellt Werkzeuge bereit |
+| Föderierte Governance | gemeinsame Regeln, automatisiert durchgesetzt | Standards für Schlüssel, Datenschutz |
+
+::: {.callout-note appearance="simple" icon="false"}
+**Einordnung:** Mesh ist ein organisatorisches Muster: Es ersetzt keine Speicherarchitektur, sondern verteilt Verantwortung (Dehghani)†.
+:::
+
+## Entscheidungshilfe: Welche Architektur wann? {.fs26 .tbl}
+
+| Situation | Eher geeignet | Begründung |
+|---|---|---|
+| Stabile Kennzahlen, wenige Quellen | Warehouse (Stern) | Einfachheit, SQL-Werkzeuge |
+| Viele, wechselnde Quellen mit Historie | Data Vault im Core | Agilität und Nachvollziehbarkeit |
+| Rohsignale und ML im Mittelpunkt | Lakehouse (Medaillon) | offene Formate, Versionierung |
+| Viele autonome Fachbereiche | Mesh mit Fabric-Metadaten | Skalierung der Organisation |
+| Alarm in Sekunden | Streaming (Kappa) plus Speicher | Latenzanforderung |
+
+## Referenzpipeline im Szenario: Streaming bis Gold {.fs28}
+
+::::: {.steps .cols3}
+::: {.step}
+::: {.step-h}
+1. Edge
+:::
+Sensor und Gateway: Zeitstempel, Vorfilter, MQTT
+:::
+::: {.step}
+::: {.step-h}
+2. Bronze
+:::
+Rohsegmente als Parquet, append-only
+:::
+::: {.step}
+::: {.step-h}
+3. Silber
+:::
+Resampling, Einheiten, Bereinigung, Labels verknüpft
+:::
+::: {.step}
+::: {.step-h}
+4. Gold
+:::
+Merkmals- und Sterntabellen je Fenster
+:::
+::: {.step}
+::: {.step-h}
+5. Modell
+:::
+Training, Evaluation, Register
+:::
+::: {.step}
+::: {.step-h}
+6. Monitoring
+:::
+Drift und Qualität zurück ins Warehouse
+:::
+:::::
+
+::: {.callout-note appearance="simple" icon="false"}
+**Bezug:** Die Pipeline ist die Ausbaustufe der Versuche 1 bis 3 und liefert die Daten für die Versuche 4 und 5.
+:::
+
+# Vertiefung 3: Big Data, Raum-Zeit, Datenräume, Ledger
+
+## Big-Data-Architekturmuster {.fs26 .tbl}
+
+| Muster | Idee | Stärke | Schwäche |
+|---|---|---|---|
+| Lambda | Batch- und Speed-Layer parallel | genau und schnell | doppelte Logik |
+| Kappa | ein Streaming-Pfad, Neuberechnung durch Wiedergabe | eine Codebasis | hohe Anforderung an Log-Speicher |
+| Lakehouse | offene Tabellenformate auf Objektspeicher mit Transaktionen | ein System für BI und ML | Reife der Werkzeuge |
+| Data Mesh | Daten als Produkt, dezentrale Verantwortung | skaliert organisatorisch | Governance-Aufwand |
+
+::: {.callout-note appearance="simple" icon="false"}
+**Einordnung:** Lakehouse-Idee: Armbrust et al., CIDR 2021†. Im Modul reicht eine Referenzarchitektur auf Dateibasis (Parquet) plus DBMS.
+:::
+
+## Referenzarchitektur für das Szenario {.fs28}
+
+::::: {.steps .cols4}
+::: {.step}
+::: {.step-h}
+1. Edge
+:::
+Sensor, Vorverarbeitung, MQTT
+:::
+::: {.step}
+::: {.step-h}
+2. Ingestion
+:::
+Broker, Streaming-Puffer
+:::
+::: {.step}
+::: {.step-h}
+3. Speicher
+:::
+Rohdaten als Parquet, Metadaten im DBMS
+:::
+::: {.step}
+::: {.step-h}
+4. Nutzung
+:::
+Features, Training, Dashboards
+:::
+:::::
+
+::: {.callout-note appearance="simple" icon="false"}
+**Rückweg:** Ein Modell wird zurück an die Edge ausgeliefert (Termin 10) und liefert Betriebsdaten für das Monitoring.
+:::
+
+## Spatio-Temporal-Abfragen {.fs24 .codeslide}
+
+:::: {.columns}
+::: {.column width="62%"}
+```sql
+-- PostGIS: Messungen eines Fahrzeugs im Umkreis eines Ladepunkts
+SELECT f.fahrzeug_id, f.ts, f.soc_prozent
+FROM fahrzeugdaten f
+WHERE ST_DWithin(f.pos::geography,
+                 ST_SetSRID(ST_MakePoint(8.04, 52.28), 4326)::geography,
+                 500)                         -- Meter
+  AND f.ts BETWEEN '2026-05-01' AND '2026-05-02'
+ORDER BY f.ts;
+```
+:::
+::: {.column width="38%"}
+- Räumliche Indizes (GiST, R-Baum)
+- Zeit als zweite Dimension: Partitionierung oder kombinierte Indizes
+- Anwendungen: Flotten, Ladeinfrastruktur, Netzüberwachung
+:::
+::::
+
+::: {.callout-note appearance="simple" icon="false"}
+**Beispiel:** Die Mechatronik- und Fahrzeugtechnik-Studierenden finden hier direkte Anschlussfälle (Fahrzeug- und Ladedaten).
+:::
+
+## Datenräume und Datensouveränität {.fs28}
+
+- **Ziel:** Daten zwischen Unternehmen teilen, ohne die Kontrolle über Nutzung abzugeben
+- **Bausteine:** Konnektoren (Eclipse Dataspace Connector), Verzeichnisse, Nutzungsrichtlinien, Verwaltungsschale
+- **Initiativen:** Gaia-X (Rahmen), Catena-X (Automobil), Manufacturing-X (Produktion)
+- **Factory-X:** Leuchtturmprojekt für Maschinen- und Anlagenbau, BMWK-gefördert, Laufzeit laut Förderdaten bis 06/2026
+- **KI-Bezug:** Use Case „AI-as-a-Service“ stellt KI-Modelle über den Datenraum bereit
+
+::: {.callout-note appearance="simple" icon="false"}
+**Aktuell:** Das BMWE hat im Dezember 2025 einen Aufruf für anwendungsnahe Projekte zu industrieller KI veröffentlicht; Ergebnisse sind Seminarstoff.
+:::
+
+## Datenraum: Interaktion in vier Schritten {.fs28}
+
+::::: {.steps .cols4}
+::: {.step}
+::: {.step-h}
+1. 1. Auffinden
+:::
+Katalog zeigt, welche Datenangebote existieren
+:::
+::: {.step}
+::: {.step-h}
+2. 2. Verhandeln
+:::
+Nutzungsrichtlinie und Vertrag zwischen Anbieter und Nutzer
+:::
+::: {.step}
+::: {.step-h}
+3. 3. Übertragen
+:::
+Konnektor überträgt Daten direkt zwischen den Parteien
+:::
+::: {.step}
+::: {.step-h}
+4. 4. Nutzen und prüfen
+:::
+Nutzungskontrolle, Protokollierung, Abrechnung
+:::
+:::::
+
+::: {.callout-note appearance="simple" icon="false"}
+**Prinzip:** Daten bleiben beim Anbieter, bis ein Vertrag besteht; die Nutzungsbedingungen reisen mit den Daten (Konzept der Datensouveränität)†.
+:::
+
+## Distributed Ledger: Grundprinzip {.fs28}
+
+::::: {.steps .cols3}
+::: {.step}
+::: {.step-h}
+1. Block
+:::
+Transaktionen werden gebündelt und mit dem Hash des Vorgängers verkettet
+:::
+::: {.step}
+::: {.step-h}
+2. Konsens
+:::
+Knoten einigen sich auf die nächste Blockfolge
+:::
+::: {.step}
+::: {.step-h}
+3. Merkle-Baum
+:::
+Hash-Baum erlaubt effiziente Integritätsprüfung einzelner Einträge
+:::
+:::::
+
+::: {.callout-note appearance="simple" icon="false"}
+**Forschung:** SWMT (SIGMOD 2026) verwaltet Blockchain-Zustand mit einem Sliding-Window-Merkle-Tree und verzögerten Schreibvorgängen.
+:::
+
+## Merkle-Baum: Rechenbeispiel {.fs28}
+
+- **Aufbau:** vier Einträge T1 bis T4 ergeben vier Blatt-Hashes H1 bis H4
+- **Innere Knoten:** H12 = Hash(H1 und H2), H34 = Hash(H3 und H4); Wurzel = Hash(H12 und H34)
+- **Nachweis für T3:** Es genügen H4 und H12 sowie die Wurzel: zwei Hashes statt aller Daten
+- **Skalierung:** Bei einer Million Einträge sind etwa 20 Hashes nötig (log2 von 1.000.000 ist rund 20)
+- **Nutzen:** Integrität einzelner Messreihen belegen, ohne alle Daten offenzulegen
+
+::: {.callout-note appearance="simple" icon="false"}
+**Forschung:** SWMT (SIGMOD 2026) wendet einen Sliding-Window-Merkle-Tree auf die Zustandsverwaltung einer Blockchain an.
+:::
+
+## Abbildung: Merkle-Baum mit Nachweis {.hasfig}
+
+![Abbildung: Merkle-Baum mit Nachweis](/vorlesung/bilder/f05_merkle.png){fig-align="center" fig-alt="Abbildung: Merkle-Baum mit Nachweis"}
+
+::: {.callout-note appearance="simple" icon="false"}
+**Lesart:** Für den Eintrag T3 genügen die Hashes H4 und H12 sowie die Wurzel: Der Nachweis wächst nur logarithmisch mit der Zahl der Einträge.
+:::
+
+## Ledger in der Praxis: wann sinnvoll? {.fs28}
+
+:::: {.columns .cards}
+::: {.column width="50%"}
+::: {.card-h}
+Sinnvoll
+:::
+- mehrere Parteien ohne gegenseitiges Vertrauen
+- unveränderliche Nachweise (Herkunft, Prüfzertifikate)
+- Rückverfolgbarkeit in Lieferketten
+:::
+::: {.column width="50%"}
+::: {.card-h}
+Eher nicht
+:::
+- ein Betreiber kontrolliert alle Daten
+- hohe Schreibraten wie bei Sensordaten
+- personenbezogene Daten mit Löschpflicht
+:::
+::::
+
+::: {.callout-tip appearance="simple" icon="false"}
+**Merke:** Auf dem Ledger liegen Hashes und Nachweise, die großen Datenmengen bleiben in der Datenbank.
+:::
+
+## Vektor- und multimodale Datenbanken {.fs28}
+
+- **Einbettungen (Embeddings):** Signale, Texte oder Bilder werden als Vektoren abgebildet; Ähnlichkeit wird zur Abstandssuche
+- **Approximative Nächste-Nachbarn-Suche (ANN):** Graph- oder Cluster-Indizes für Milliarden Vektoren
+- **Filter und Zugriffsrechte:** Curator (SIGMOD 2026) behandelt Vektorsuche mit selektiven Filtern, Honeybee rollenbasierte Zugriffe
+- **Szenario:** ähnliche historische Fehlerfälle zu einem Vibrationsfenster finden
+- **Trend:** multimodale DBMS wie KathDB (CIDR 2026) verbinden Tabellen, Texte und Bilder
+
+::: {.callout-note appearance="simple" icon="false"}
+**Ausblick:** In Termin 9 werden Einbettungen aus Zeitreihenmodellen genutzt; in Termin 11 LLMs im Datenmanagement (NL2SQL).
+:::
+
+## Vektorsuche: Distanzmaße und Indizes {.fs26 .tbl}
+
+| Aspekt | Varianten | Hinweis |
+|---|---|---|
+| Distanzmaß | euklidisch, Kosinus, Skalarprodukt | zur Einbettung passend wählen |
+| Exakte Suche | Flat (alle Vektoren vergleichen) | langsam bei Millionen |
+| Partitionierung | IVF: Cluster bilden, nur wenige durchsuchen | Genauigkeit gegen Tempo |
+| Graphindex | HNSW: navigierbarer Nachbarschaftsgraph | schnell, speicherintensiv |
+| Kompression | Produktquantisierung (PQ) | weniger Speicher, etwas ungenauer |
+
+::: {.callout-note appearance="simple" icon="false"}
+**Messgrößen:** Recall (Trefferqualität), Latenz, Speicherbedarf; Filter und Zugriffsrechte beeinflussen alle drei (Curator, Honeybee, SIGMOD 2026).
+:::
+
+## Kontrollfragen Termin 5 {.fs28}
+
+- Nennen Sie vier Merkmale eines Data Warehouse und je ein Beispiel aus dem Szenario.
+- Worin unterscheiden sich Inmon, Kimball und Data Vault im Vorgehen und im Core-Modell?
+- Warum ist der RMS-Wert nicht additiv? Wie fassen Sie ihn korrekt zusammen?
+- Welche Aufgaben haben Bronze, Silber und Gold im Lakehouse?
+- Wann würden Sie auf ein Data Mesh verzichten?
+- Wie weist ein Merkle-Baum die Unverändertheit einer Messreihe nach?
+
+::: {.callout-note appearance="simple" icon="false"}
+**Selbsttest:** Jede Frage in zwei bis drei Sätzen beantworten können; Antworten im Seminar vergleichen.
+:::
+
+# Betreute Kleingruppe: Pipeline im Projekt
+
+## Pipeline im Projekt aufsetzen {.fs28}
+
+- **Quelle:** Replay der Messdaten über MQTT (Broker im Container) oder Dateiimport
+- **Rohspeicher:** Parquet-Dateien nach Messreihe und Tag partitioniert
+- **Metadaten:** im DBMS (Messreihe, Sensor, Label), Verweise auf Dateipfade
+- **Orchestrierung:** ein Skript oder einfacher Workflow-Runner; Wiederholbarkeit zählt mehr als Werkzeug
+- **Prüfung:** Zeilenzahlen und Prüfsummen zwischen Quelle und Ziel vergleichen
+
+::: {.callout-note appearance="simple" icon="false"}
+**Meilenstein:** Am Ende des Termins läuft die Pipeline einmal vollständig durch; der Datenbestand ist abfragbar.
+:::
+
+## Gold-Schicht abfragen: DuckDB über Parquet {.fs24 .codeslide}
+
+:::: {.columns}
+::: {.column width="62%"}
+```python
+import duckdb
+
+con = duckdb.connect()
+con.sql("""
+  SELECT zustand, count(*) AS n, avg(rms) AS rms_mittel,
+         quantile_cont(rms, 0.95) AS rms_p95
+  FROM read_parquet('gold/fenster/*.parquet')
+  GROUP BY zustand
+  ORDER BY n DESC
+""").show()
+```
+:::
+::: {.column width="38%"}
+- DuckDB liest Parquet direkt, ohne Server
+- Spaltenprojektion und Filter werden in die Datei geschoben
+- Ideal für Notebooks und Versuche
+:::
+::::
+
+::: {.callout-note appearance="simple" icon="false"}
+**Hinweis:** Dieselbe Abfrage lässt sich gegen das PostgreSQL-Sternschema aus der Vorlesung formulieren: Ergebnisse vergleichen.
+:::
+
+## Messdaten über MQTT abspielen (Replay) {.fs24 .codeslide}
+
+:::: {.columns}
+::: {.column width="62%"}
+```python
+import json, time
+import paho.mqtt.client as mqtt
+
+c = mqtt.Client(mqtt.CallbackAPIVersion.VERSION2)   # paho-mqtt 2.x: Callback-Version ist Pflicht
+c.connect("localhost", 1883)
+for row in df.itertuples():
+    c.publish("antrieb/1/vibration_x",
+              json.dumps({"t": row.t.isoformat(), "v": row.wert}))
+    time.sleep(1 / fs)       # Echtzeit nachbilden (oder beschleunigen)
+```
+:::
+::: {.column width="38%"}
+- Broker im Container starten
+- Ein Konsument schreibt in Bronze (Parquet)
+- Zeilenzahl Quelle gegen Ziel prüfen
+:::
+::::
+
+::: {.callout-note appearance="simple" icon="false"}
+**Hinweis:** Für lange Datensätze Replay beschleunigen und in Batches veröffentlichen.
+:::
+
+## Aufgabe: Architekturentscheidung begründen {.fs26 .tbl}
+
+| Kriterium (Gewicht) | Warehouse | Lakehouse | Mesh/Fabric |
+|---|---|---|---|
+| Rohsignale und Features (30 %) | Punkte 1 bis 5 | Punkte 1 bis 5 | Punkte 1 bis 5 |
+| Historie und Reproduzierbarkeit (20 %) |  |  |  |
+| Echtzeitanforderung (15 %) |  |  |  |
+| Betriebsaufwand (20 %) |  |  |  |
+| Governance und Rollen (15 %) |  |  |  |
+
+::: {.callout-tip appearance="simple" icon="false"}
+**Aufgabe:** Gewichte und Punkte begründen, gewichtete Summe bilden und eine Architektur für das Gruppenprojekt empfehlen (Teil des Berichts).
+:::
+
+## Architekturskizze für das Szenario {.fs26 .tbl}
+
+| Frage | Antwort der Gruppe (ausfüllen) |
+|---|---|
+| Wie viele Sensoren und welche Datenrate fallen an? | Rechnung in MB/s und GB/Tag |
+| Welche Daten bleiben roh, welche werden verdichtet? | Aufbewahrungsregeln |
+| Wo liegen Metadaten, wo Messwerte? | DBMS oder Dateien |
+| Wer darf welche Daten sehen (Rollen)? | Rechtekonzept |
+| Was verlässt das Unternehmen, was nicht? | Datenraum-Szenario |
+
+::: {.callout-note appearance="simple" icon="false"}
+**Nachweis:** Skizze mit Datenmengenrechnung; Teil des Projektberichts (Kapitel Architektur).
+:::
+
+# Seminar: Technologien
+
+## Seminar Block 1: Technologien (Teil 1) {.fs26 .tbl}
+
+| Gruppe | Thema | Einstieg |
+|---|---|---|
+| A | Datenräume und Verwaltungsschale | Manufacturing-X, Factory-X, AAS Dataspace for Everybody |
+| B | Lakehouse-Architekturen | Armbrust et al. (CIDR 2021)† |
+
+::: {.callout-note appearance="simple" icon="false"}
+**Bewertung:** Je 12 Minuten Vortrag plus 5 Minuten Diskussion; das dritte Thema (Zeitreihen und Graphdaten) folgt in Termin 6.
+:::
+
+## Bewertungsraster Kurzvortrag {.fs26 .tbl}
+
+| Kriterium | Anforderung | Gewicht |
+|---|---|---|
+| Fachliche Richtigkeit | Aussagen belegt, Quellen korrekt | 30 % |
+| Struktur | Problem, Idee, Evidenz, Grenzen, Folgerung | 20 % |
+| Verständlichkeit | Beispiele, Visualisierung, Zeitdisziplin | 20 % |
+| Kritische Einordnung | Grenzen, Alternativen, Bezug zum Projekt | 20 % |
+| Diskussion | beantwortet Fragen, stellt Rückfragen | 10 % |
+
+## Zusammenfassung {.fs28}
+
+- Lakehouse und Streaming-Architekturen verbinden Skalierung mit Analytik
+- Datenräume lösen Souveränitätsfragen architektonisch (Konnektoren, Richtlinien, AAS)
+- Ledger sichern Nachweise, ersetzen aber keine Datenbank für Messwerte
+- Vektor- und multimodale Datenbanken erweitern die Suche über Tabellen hinaus
+
+::: {.callout-note appearance="simple" icon="false"}
+**Bis zum nächsten Termin:** Pipeline stabilisieren; Exploration der Daten vorbereiten (Termin 6): drei Hypothesen zum Datensatz notieren.
+:::
+
+## Literatur und Forschung {.fs26}
+
+- Armbrust et al.: Lakehouse: A New Generation of Open Platforms (CIDR 2021)†
+- SWMT: A Sliding Window Merkle Tree with Delayed Writes (SIGMOD 2026)
+- Curator: Efficient Vector Search with Low-Selectivity Filters (SIGMOD 2026); Honeybee (SIGMOD 2026)
+- KathDB (CIDR 2026)
+- Factory-X (Fraunhofer ISST, IOSB); Manufacturing-X; BMWE-Aufruf Industrielle KI (Dezember 2025)
+- Ammar, Hofer, Rahm (arXiv:2601.00633)
+- Inmon: Building the Data Warehouse†; Kimball, Ross: The Data Warehouse Toolkit†
+- Linstedt: Data Vault 2.0†; Dehghani: Data Mesh†
+
+::: {.callout-note appearance="simple" icon="false"}
+**Hinweis:** † = bibliografische Angabe vor dem Einsatz prüfen (Stand der Recherche: Dezember 2026).
+:::
+

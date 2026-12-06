@@ -1,0 +1,12 @@
+---
+title: "Termin 11 · Anwendungen, Grenzen, Recht und Abschluss"
+subtitle: "Lernskript: alle Folien als eine Seite zum Nachlesen, Durchsuchen und Drucken"
+format:
+  html:
+    toc: true
+    toc-depth: 2
+---
+
+[▶ Folien](../vorlesung/vl11.html) · [⬇ PDF](../vorlesung/downloads/vl11.pdf) · [⬇ PPTX](../vorlesung/downloads/vl11.pptx)
+
+{{< include ../vorlesung/_vl11-inhalt.qmd >}}

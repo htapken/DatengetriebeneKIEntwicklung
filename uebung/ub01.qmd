@@ -1,0 +1,56 @@
+---
+title: "Übung 1: Datensichtung und Steckbrief"
+subtitle: "Termin 1 · Modul 11M2000"
+---
+
+**Lernziele:** Python-Umgebung prüfen; Rohdaten sichten; Datenqualität messen; Datenmengen abschätzen; Datensteckbrief.
+
+**Daten:** [antrieb_messung.csv](daten/antrieb_messung.csv) · [lager_merkmale.csv](daten/lager_merkmale.csv) · [lager_signal.csv](daten/lager_signal.csv) · [erzeuge_daten.py](daten/erzeuge_daten.py)
+
+## Aufgabe 1: Umgebung prüfen
+
+Gib die Versionen von Python, numpy und pandas aus. Welche Version würdest du in einer `requirements.txt` festhalten, und warum?
+
+::: {.callout-tip collapse="true"}
+## Hinweis
+`sys.version`, `numpy.__version__`
+:::
+
+## Aufgabe 2: Datei sichten
+
+Lies `antrieb_messung.csv` ein. Bestimme Zeilenzahl, Dauer, Kanäle und die Abtastrate. Warum ist der Median der Zeitdifferenzen besser als der Mittelwert?
+
+::: {.callout-tip collapse="true"}
+## Hinweis
+`df['zeit_s'].diff().median()`
+:::
+
+## Aufgabe 3: Qualität messen
+
+Nutze `code/python/qualitaet.py` (Java: `Qualitaet.java`). Bestimme je Kanal Fehlwerte, Duplikate, Lücken und Sättigung. Wo liegen die Fehler in der Zeit?
+
+::: {.callout-tip collapse="true"}
+## Hinweis
+Sättigung = Wert am Messbereichsrand
+:::
+
+## Aufgabe 4: Datenrate
+
+Schreibe eine Funktion, die die Datenmenge pro Tag aus Kanalzahl, Abtastrate und Bytes je Wert berechnet. Wie viel sind es bei 3 Achsen, 20 kHz, 2 Byte?
+
+::: {.callout-tip collapse="true"}
+## Hinweis
+86 400 Sekunden pro Tag
+:::
+
+## Aufgabe 5: Steckbrief
+
+Fasse Quelle, Messaufbau, Signale, Labels, Qualität und Problemformulierung in einem Datensteckbrief zusammen (ein Wörterbuch oder eine Markdown-Tabelle).
+
+::: {.callout-tip collapse="true"}
+## Hinweis
+Siehe Datasheets for Datasets
+:::
+
+
+[Aufgabenblatt als Word-Datei](downloads/Uebung01_Aufgabenblatt.docx){download="Uebung01_Aufgabenblatt.docx"}

@@ -1,0 +1,16 @@
+---
+title: "Klassifikation und Evaluation"
+subtitle: "Termin 7 · Modul 11M2000 Datengetriebene (KI-)Entwicklung"
+author: "Prof. Dr. Heiko Tapken · Hochschule Osnabrück · Fakultät IuI"
+format:
+  revealjs:
+    footer: 'Prof. Dr. Heiko Tapken · <a href="../skript/vl07.html">📖 Lernskript</a> · <a href="../index.html">Übersicht</a>'
+    include-in-header:
+      text: |
+        <style>
+        .reveal .slides section#title-slide::before { background-image: url("bilder/titel_vl07.png") !important; background-size: cover; background-position: center; }
+        .reveal .slides section.level1::before { background-image: url("bilder/titel_vl07.png") !important; background-size: cover; background-position: center; }
+        </style>
+---
+
+{{< include _vl07-inhalt.qmd >}}

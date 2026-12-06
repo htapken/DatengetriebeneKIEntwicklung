@@ -1,0 +1,47 @@
+---
+title: "Übung 10: Edge: Quantisierung und Drift"
+subtitle: "Termin 10 · Modul 11M2000"
+---
+
+**Lernziele:** Kleines Modell; int8-Quantisierung; Größe und Latenz; Drift mit PSI.
+
+**Daten:** [antrieb_messung.csv](daten/antrieb_messung.csv) · [lager_merkmale.csv](daten/lager_merkmale.csv) · [lager_signal.csv](daten/lager_signal.csv) · [erzeuge_daten.py](daten/erzeuge_daten.py)
+
+## Aufgabe 1: Kleines Modell
+
+Trainiere eine logistische Regression auf standardisierten Merkmalen (gesund / Schaden).
+
+::: {.callout-tip collapse="true"}
+## Hinweis
+`LogisticRegression`
+:::
+
+## Aufgabe 2: Quantisierung
+
+Quantisiere die Gewichte symmetrisch auf int8 und vergleiche die Genauigkeit. Java: `Quantisierung.java`.
+
+::: {.callout-tip collapse="true"}
+## Hinweis
+Skala = max|w| / 127
+:::
+
+## Aufgabe 3: Größe und Latenz
+
+Vergleiche Speicherbedarf und Latenz je Vorhersage.
+
+::: {.callout-tip collapse="true"}
+## Hinweis
+`time.perf_counter`
+:::
+
+## Aufgabe 4: PSI
+
+Implementiere den Population Stability Index und zeige ihn für stabile und verschobene Daten. Ab welchem Wert alarmierst du?
+
+::: {.callout-tip collapse="true"}
+## Hinweis
+Üblich: < 0,1 stabil, > 0,25 deutlich
+:::
+
+
+[Aufgabenblatt als Word-Datei](downloads/Uebung10_Aufgabenblatt.docx){download="Uebung10_Aufgabenblatt.docx"}

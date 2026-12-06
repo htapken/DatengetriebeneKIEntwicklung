@@ -1,0 +1,860 @@
+<!-- Automatisch aus tools/conv erzeugt; Inhalt hier pflegen: Folien und Lernskript binden diese Datei ein -->
+
+## Agenda {.fs26}
+
+- Überblick: Edge-Kontinuum, Hardwareklassen, Budget
+- Modell auf Ressourcen abbilden: Speicher, MACs, Latenz, Energie
+- Kompression: Quantisierung, Pruning, Distillation, Graphoptimierung
+- Frameworks und Export (TFLite, ONNX, ExecuTorch), Einbindung auf dem MCU
+- Streaming-Inferenz, Echtzeit, Sicherheit, Updates
+- Betrieb: Drift, Tests, Messprotokoll (Versuch 5)
+
+## Lernziele {.fs22}
+
+:::: {.columns .cards}
+::: {.column width="33%"}
+::: {.card-h}
+Wissen
+:::
+- Hardwareklassen von MCU bis Edge-GPU
+- Techniken der Modellkompression
+- Exportformate und Laufzeiten
+:::
+::: {.column width="33%"}
+::: {.card-h}
+Verstehen
+:::
+- Wie Quantisierung rechnet und was sie kostet
+- Warum Messungen auf Zielhardware zählen
+- Wie Datendrift erkannt wird
+:::
+::: {.column width="33%"}
+::: {.card-h}
+Anwenden
+:::
+- Modell quantisieren und exportieren
+- Latenz, Speicher, Energie messen
+- Eine Deployment-Entscheidung begründen
+:::
+::::
+
+::: {.callout-note appearance="simple" icon="false"}
+**Leitfrage:** Passt das beste Modell aus dem Labor in 256 KB Speicher und 50 ms Latenz, und was verliert man auf dem Weg dorthin?
+:::
+
+## Ablauf dieses Termins (4 SWS = 180 min) {.fs28}
+
+::::: {.steps .cols3}
+::: {.step}
+::: {.step-h}
+1. Vorlesung (90 min)
+:::
+- Edge-Motivation und Hardware
+- Kompression und Quantisierung
+- Export und Laufzeiten
+- Betrieb und Drift
+:::
+::: {.step}
+::: {.step-h}
+2. Betreute Kleingruppe (30 min)
+:::
+- Versuch 5: Edge-Deployment
+- Quantisieren und exportieren
+- Messung auf Zielhardware oder Simulator
+:::
+::: {.step}
+::: {.step-h}
+3. Seminar (60 min)
+:::
+- Projektfortschritt (je Gruppe 10 Minuten)
+- Peer-Feedback
+- Entscheidungsvorlage
+:::
+:::::
+
+::: {.callout-note appearance="simple" icon="false"}
+**Nachweis und Meilenstein:** Versuch 5 (Edge-Deployment) bearbeitet: Messprotokoll mit Latenz, Speicher, Genauigkeit und Entscheidungsvorlage.
+:::
+
+# Vorlesung: Vom Modell zum Gerät
+
+## Edge-Kontinuum: vom Sensor bis zur Cloud {.fs28}
+
+::::: {.layers}
+::: {.layer}
+::: {.layer-h}
+Sensorknoten (MCU)
+:::
+::: {.layer-b}
+Kilobyte-Speicher, Milliwatt, Mikrosekunden bis Millisekunden: Merkmale, kleine Modelle
+:::
+:::
+::: {.layer}
+::: {.layer-h}
+Edge-Gateway
+:::
+::: {.layer-b}
+Megabyte bis Gigabyte, Watt: Bündelung, mittelgroße Modelle, lokaler Puffer
+:::
+:::
+::: {.layer}
+::: {.layer-h}
+Betriebsrechenzentrum (Fog)
+:::
+::: {.layer-b}
+Server am Standort: Training kleiner Modelle, Aggregation mehrerer Anlagen
+:::
+:::
+::: {.layer}
+::: {.layer-h}
+Cloud
+:::
+::: {.layer-b}
+unbegrenzte Ressourcen: Training, Flottenanalyse, Archiv
+:::
+:::
+:::::
+
+::: {.callout-tip appearance="simple" icon="false"}
+**Merke:** Die Verarbeitung wandert dorthin, wo Latenz, Bandbreite und Datenschutz es verlangen; je weiter außen, desto kleiner das Modell.
+:::
+
+## Abbildung: Arbeitsspeicher je Hardwareklasse {.hasfig}
+
+![Abbildung: Arbeitsspeicher je Hardwareklasse](/vorlesung/bilder/f10_continuum.png){fig-align="center" fig-alt="Abbildung: Arbeitsspeicher je Hardwareklasse"}
+
+::: {.callout-note appearance="simple" icon="false"}
+**Lesart:** Typische Größenordnungen des Arbeitsspeichers, gerundet und herstellerabhängig: Zwischen Mikrocontroller und Server liegen mehrere Größenordnungen.
+:::
+
+## Entscheidung: Wo läuft die Inferenz? {.fs26 .tbl}
+
+| Kriterium | Spricht für Edge (außen) | Spricht für Server (innen) |
+|---|---|---|
+| Latenz | Entscheidung in Millisekunden nötig | Sekunden genügen |
+| Bandbreite | Rohdaten zu groß für die Leitung | Daten ohnehin vorhanden |
+| Datenschutz | Daten sollen das Gerät nicht verlassen | zentrale Kontrolle vorhanden |
+| Verfügbarkeit | Betrieb ohne Netz | stabile Verbindung |
+| Modellgröße | kleines Modell genügt | großes Modell nötig (z. B. Foundation Model) |
+| Update-Aufwand | wenige Geräte oder gute OTA-Infrastruktur | Updates zentral einfach |
+
+## Ressourcenbudget am Beispiel {.fs28}
+
+- **Zielhardware:** Cortex-M-Mikrocontroller mit 256 KB RAM, 1 MB Flash
+- **Zeit:** Entscheidung alle 100 ms, Inferenz darf höchstens 20 ms dauern
+- **Energie:** Batteriebetrieb, mittlere Leistung unter 1 mW im Dauerbetrieb
+- **Abgeleitete Grenzen:** Modell kleiner als etwa 300 KB, Aktivierungen unter 100 KB, wenige Hunderttausend MACs
+- **Ergebnis:** Budget als Tabelle vor dem Training festlegen
+
+::: {.callout-tip appearance="simple" icon="false"}
+**Merke:** Beispielwerte: Ein Budget entsteht aus Anforderungen und Hardware, nicht aus dem, was das Modell gerade braucht.
+:::
+
+## Warum Edge-Inferenz? {.fs28}
+
+:::: {.columns .cards}
+::: {.column width="50%"}
+::: {.card-h}
+Vorteile
+:::
+- geringe Latenz (Entscheidung am Sensor)
+- Datenschutz: Rohdaten verlassen das Gerät nicht
+- weniger Bandbreite und Kosten
+- Betrieb ohne Netzverbindung, geringerer Energiebedarf
+:::
+::: {.column width="50%"}
+::: {.card-h}
+Preis
+:::
+- knappe Rechen- und Speicherressourcen
+- Aktualisierung vieler verteilter Geräte
+- schwerere Fehlersuche im Feld
+- Hardwarevielfalt erschwert Portierung
+:::
+::::
+
+::: {.callout-tip appearance="simple" icon="false"}
+**Merke:** Typische TinyML-Systeme haben unter 1 MB Speicher, oft nur 64 bis 256 KB; das bestimmt Modellgröße und Architektur.
+:::
+
+## Hardwareklassen für Edge-KI {.fs26 .tbl}
+
+| Klasse | Beispiele | Ressourcen (Größenordnung) | Laufzeit |
+|---|---|---|---|
+| Mikrocontroller | Cortex-M, ESP32, STM32 | kB bis wenige MB, mW | TFLite Micro, vendor-spezifisch |
+| Einplatinenrechner | Raspberry Pi | GB RAM, Watt | TFLite, ONNX Runtime |
+| Edge-GPU / NPU | Jetson-Module, Edge-TPU† | GB, 5 bis 30 W | TensorRT, herstellerspezifisch |
+| Industrie-PC / Gateway | x86, ARM-Gateways | GB, Watt bis zehn Watt | ONNX Runtime, Container |
+
+::: {.callout-note appearance="simple" icon="false"}
+**Hinweis:** Die Zielhardware legt Modellklasse, Rechenbudget und Messmethode fest und steht daher am Anfang jedes Deployment-Plans.
+:::
+
+## Deployment-Pipeline {.fs28}
+
+::::: {.steps .cols3}
+::: {.step}
+::: {.step-h}
+1. 1. Trainieren
+:::
+Modell auf Zielplattform ausrichten (Operatoren, Größe)
+:::
+::: {.step}
+::: {.step-h}
+2. 2. Optimieren
+:::
+Quantisierung, Pruning, Distillation
+:::
+::: {.step}
+::: {.step-h}
+3. 3. Exportieren
+:::
+ONNX, TFLite oder ExecuTorch
+:::
+::: {.step}
+::: {.step-h}
+4. 4. Testen
+:::
+Genauigkeit und Latenz auf der Zielhardware
+:::
+::: {.step}
+::: {.step-h}
+5. 5. Ausliefern
+:::
+signierte Updates, Rollback-Plan
+:::
+::: {.step}
+::: {.step-h}
+6. 6. Überwachen
+:::
+Drift, Fehlerraten, Ressourcen
+:::
+:::::
+
+::: {.callout-note appearance="simple" icon="false"}
+**Praxis:** Jeder Schritt braucht ein Abbruchkriterium: Überschreitet die Latenz das Budget, geht es zurück zu Schritt 1 oder 2.
+:::
+
+# Vertiefung 1: Ressourcen berechnen
+
+## MCU-Ressourcen: Speicher und Rechenwerk {.fs26 .tbl}
+
+| Ressource | Rolle | Bemerkung |
+|---|---|---|
+| Flash | enthält Programm und Modellgewichte | nichtflüchtig, meist 0,25 bis einige MB |
+| SRAM | enthält Aktivierungen, Puffer, Stack | knapp: oft 64 bis 512 KB |
+| Rechenwerk | Takt, FPU (optional), SIMD/DSP-Erweiterungen | INT8 oft schneller als FP32 |
+| Bibliotheken | optimierte Kerne (z. B. CMSIS-NN†) | nutzen SIMD-Befehle |
+| Peripherie | ADC, DMA, Timer | DMA entlastet die CPU bei der Abtastung |
+
+## Speicherbedarf eines Modells abschätzen {.fs28}
+
+- **Gewichte (Flash):** Parameter · Bytes je Wert; 50.000 Parameter ergeben 200 KB in FP32 und 50 KB in INT8
+- **Aktivierungen (RAM):** größte gleichzeitig benötigte Zwischenergebnisse (Tensor Arena)
+- **Faustregel:** Spitzen-RAM ≈ Eingabe + Ausgabe der teuersten Schicht + Zusatzpuffer des Frameworks
+- **Beispiel:** Conv1D mit 1024 Ausgangswerten und 16 Kanälen in INT8: 16 KB Ausgabepuffer
+- **Prüfen:** Framework-Werkzeuge melden die tatsächliche Arena-Größe
+
+::: {.callout-tip appearance="simple" icon="false"}
+**Merke:** Nicht die Gewichte, sondern die Aktivierungen begrenzen oft das RAM: Schichtweite und Eingangslänge beachten.
+:::
+
+## Rechenaufwand: Multiply-Accumulate (MAC) zählen {.fs28}
+
+- **Dense:** MACs = Eingänge · Ausgänge
+- **Conv1D:** MACs = Ausgabelänge · Ausgangskanäle · Eingangskanäle · Kernellänge
+- **Beispiel:** 1024 · 16 · 3 · 15 = 737.280 MACs
+- **Summe über alle Schichten** ergibt den Gesamtaufwand einer Inferenz
+- **Hebel:** Strides, kleinere Kernel, weniger Kanäle, Tiefenweise-separierbare Faltungen
+
+::: {.callout-tip appearance="simple" icon="false"}
+**Merke:** MACs sind ein Maß, keine Laufzeit: Speicherzugriffe und Operatorqualität verändern die Zeit erheblich.
+:::
+
+## Latenz abschätzen und messen {.fs28}
+
+- **Abschätzung:** Latenz ≈ MACs / (MAC-Durchsatz); mit angenommenen 40 Mio. MAC/s sind 737.280 MACs etwa 18 ms
+- **Zu der Zahl:** Durchsatz hängt von Takt, SIMD, Bibliothek und Speicher ab: Annahme begründen
+- **Messung:** Zyklenzähler oder Timer, viele Läufe, Median und Maximum
+- **Gesamtlatenz:** Merkmalsberechnung und Vorverarbeitung mitzählen
+- **Budgetvergleich:** Worst Case, nicht Mittelwert, gegen die Deadline
+
+::: {.callout-note appearance="simple" icon="false"}
+**Hinweis:** Die Rechnung ist eine Vorabschätzung mit angenommenen Werten; entscheidend bleibt die Messung auf der Zielhardware.
+:::
+
+## Energie: Duty Cycling und Rechenbeispiel {.fs28}
+
+- **Energie je Inferenz:** E = P · t; bei 30 mW und 20 ms sind es 0,6 mJ
+- **Batterie:** 1000 mAh bei 3,0 V entsprechen 3 Wh = 10.800 J
+- **Anzahl Inferenzen:** 10.800 J / 0,0006 J = 18 Millionen (ohne Verluste und Ruhestrom)
+- **Duty Cycling:** Schlafzustand zwischen Messungen; Ruhestrom dominiert oft die Gesamtenergie
+- **Optimierung:** Modell verkleinern, Takt anpassen, selten messen, Vorfilter vor dem Modell
+
+::: {.callout-tip appearance="simple" icon="false"}
+**Merke:** Der Schlafstrom bestimmt Batterielaufzeiten stärker als die Inferenz selbst: beides messen.
+:::
+
+## Abbildung: Batterielaufzeit über Duty Cycle {.hasfig}
+
+![Abbildung: Batterielaufzeit über Duty Cycle](/vorlesung/bilder/f10_energy.png){fig-align="center" fig-alt="Abbildung: Batterielaufzeit über Duty Cycle"}
+
+::: {.callout-note appearance="simple" icon="false"}
+**Lesart:** Annahmen: 3 Wh Batterie, 30 mW aktiv, 20 µW Schlaf. Bei 2 % aktiver Zeit (20 ms je Sekunde) ergeben sich rund 200 Tage; bei sehr kleinem Duty Cycle begrenzt der Schlafstrom die Laufzeit.
+:::
+
+# Vertiefung 2: Kompression und Export
+
+## Kompressionstechniken {.fs26 .tbl}
+
+| Technik | Idee | Wirkung | Risiko |
+|---|---|---|---|
+| Quantisierung (INT8) | Gewichte und Aktivierungen mit 8 Bit statt 32 Bit | etwa 4-fach kleiner, schneller auf Integer-Einheiten | Genauigkeitsverlust |
+| Pruning | unwichtige Gewichte oder Kanäle entfernen | weniger Parameter und Rechenoperationen | Hardware nutzt Sparsity oft nicht |
+| Distillation | kleines Modell lernt vom großen | kleine, genaue Modelle | Trainingsaufwand |
+| Architektursuche | Modell für Budget optimieren | gute Genauigkeit je Ressource | Rechenaufwand |
+| Kleine Architekturen | z. B. Merkmale plus Baum oder kleines CNN | oft ausreichend | weniger flexibel |
+
+::: {.callout-note appearance="simple" icon="false"}
+**Aktuell:** Ein Hardware-Survey zur Quantisierung (arXiv:2508.15008) und MLSys 2026 (z. B. HyperTinyPW, generative Kompression) zeigen die Dynamik des Feldes.
+:::
+
+## Quantisierung: Rechnung und Kalibrierung {.fs28}
+
+- **Abbildung:** q = Rundung(x / s) + z mit Skalierung s und Nullpunkt z (affin, INT8)
+- **Beispiel:** Wertebereich −2,0 bis 3,0 auf 256 Stufen ergibt s = 5,0 / 255 ≈ 0,0196 pro Stufe
+- **Post-Training-Quantisierung (PTQ):** nach dem Training, mit kleinem Kalibrierdatensatz
+- **Quantization-Aware Training (QAT):** Quantisierung im Training simuliert, meist genauer
+- **Kalibrierdaten:** repräsentative Betriebsdaten, nicht der Testdatensatz
+
+::: {.callout-tip appearance="simple" icon="false"}
+**Merke:** Nach der Quantisierung immer Genauigkeit erneut messen; Metrik und Datensatz bleiben gleich.
+:::
+
+## Affine und symmetrische Quantisierung {.fs28}
+
+- **Affin:** real = s · (q − z) mit Skalierung s und Nullpunkt z; q liegt im ganzzahligen Bereich (z. B. −128 bis 127)
+- **Symmetrisch:** z = 0, Skalierung aus dem größten Betrag: einfacher, schneller
+- **Pro Tensor oder pro Kanal:** pro Kanal ist genauer bei Gewichten
+- **Aktivierungen:** Bereich aus Kalibrierdaten (Min, Max oder Perzentile)
+- **Rechnung:** q = Rundung(real / s) + z, danach auf den Zahlenbereich begrenzen (Clipping)
+
+::: {.callout-tip appearance="simple" icon="false"}
+**Merke:** Wenige Ausreißer in den Aktivierungen verschlechtern die Skalierung für alle: Perzentilbereiche begrenzen den Schaden.
+:::
+
+## Abbildung: Gewichte vor und nach INT8 {.hasfig}
+
+![Abbildung: Gewichte vor und nach INT8](/vorlesung/bilder/f10_quanthist.png){fig-align="center" fig-alt="Abbildung: Gewichte vor und nach INT8"}
+
+::: {.callout-note appearance="simple" icon="false"}
+**Lesart:** Normalverteilte Beispielgewichte: Die FP32-Verteilung wird auf ganzzahlige Stufen abgebildet; der Rundungsfehler ist höchstens s / 2.
+:::
+
+## PTQ und QAT im Vergleich {.fs26 .tbl}
+
+| Aspekt | Post-Training-Quantisierung | Quantization-Aware Training |
+|---|---|---|
+| Zeitpunkt | nach dem Training | während des Trainings (simulierte Quantisierung) |
+| Aufwand | gering (Kalibrierdaten) | höher (erneutes Training) |
+| Genauigkeit | meist ausreichend, bei kleinen Modellen Verlust | meist genauer |
+| Daten | kleiner repräsentativer Satz | volle Trainingsdaten |
+| Empfehlung | erster Versuch | wenn PTQ den Verlust nicht begrenzt |
+
+## Gemischte Präzision und Ausnahmen {.fs28}
+
+- **Empfindliche Schichten:** erste und letzte Schicht sowie Normalisierungen in höherer Genauigkeit lassen
+- **Aktivierungen 16 Bit, Gewichte 8 Bit:** Kompromiss bei Signalen mit hohem Dynamikbereich
+- **Analyse:** Schichtweise Sensitivität messen (Genauigkeit bei Quantisierung einer Schicht)
+- **Operatoren ohne INT8-Variante:** durch äquivalente ersetzen oder in FP32 lassen
+- **Kosten:** zusätzliche Konvertierungen zwischen den Datentypen
+
+::: {.callout-note appearance="simple" icon="false"}
+**Hinweis:** Reine INT8-Modelle sind schnell, aber nicht immer nötig: Messen entscheidet, nicht Dogma.
+:::
+
+## Abbildung: Genauigkeit über Bitbreite {.hasfig}
+
+![Abbildung: Genauigkeit über Bitbreite](/vorlesung/bilder/f10_bits.png){fig-align="center" fig-alt="Abbildung: Genauigkeit über Bitbreite"}
+
+::: {.callout-note appearance="simple" icon="false"}
+**Lesart:** Eigenes Experiment: kleines MLP (1217 Parameter) auf synthetischen Daten, Gewichte symmetrisch je Schicht quantisiert. Ab 4 Bit bleibt die Genauigkeit nahe der FP32-Referenz (0,889), bei 2 Bit bricht sie ein (0,67). Ergebnisse hängen von Modell und Daten ab.
+:::
+
+## Pruning: strukturiert und unstrukturiert {.fs28}
+
+- **Unstrukturiert:** einzelne kleine Gewichte auf null setzen (hohe Sparsity, aber Hardware nutzt sie selten)
+- **Strukturiert:** ganze Kanäle oder Filter entfernen (kleineres, dichtes Netz, direkt schneller)
+- **Kriterium:** Betrag der Gewichte (Magnitude), Einfluss auf den Verlust
+- **Ablauf:** Training, Beschneiden, Feintuning, Wiederholung
+- **Hinweis:** Kombination mit Quantisierung ist üblich
+
+::: {.callout-tip appearance="simple" icon="false"}
+**Merke:** Für MCUs zählt strukturierte Kompression: Nur sie verringert Speicher und Rechenzeit ohne Spezialhardware.
+:::
+
+## Wissensdestillation: der Verlust {.fs28}
+
+- **Lehrer:** großes, genaues Modell; **Schüler:** kleines Zielmodell
+- **Verlust:** L = α · CE(y, p_S) + (1 − α) · T² · KL(p_T\^(T) || p_S\^(T)) mit Temperatur T
+- **Weiche Ziele:** Wahrscheinlichkeiten des Lehrers enthalten Information über Klassenähnlichkeit
+- **Nutzen:** Schüler erreicht oft mehr als bei reinem Training
+- **Auch möglich:** Foundation-Model-Embeddings als Lehrer für ein kleines Edge-Modell
+
+::: {.callout-tip appearance="simple" icon="false"}
+**Merke:** Destillation überträgt Wissen aus einem Rechenzentrum-Modell auf ein Gerät mit Kilobyte-Speicher.
+:::
+
+## Frameworks und Laufzeiten im Vergleich {.fs26 .tbl}
+
+| Framework | Zielplattform | Stärke | Hinweis |
+|---|---|---|---|
+| LiteRT (früher TensorFlow Lite) und TFLite Micro | Android, Linux, MCU | verbreitet, Quantisierungswerkzeuge, Dateiformat .tflite | Operatorumfang prüfen; PyPI-Paket ai-edge-litert |
+| ONNX Runtime | Server, Edge-CPU, GPU | offenes Austauschformat | MCU-Unterstützung begrenzt |
+| ExecuTorch (1.0 seit Okt. 2025) | mobile und eingebettete Systeme | PyTorch-nativ; Backends XNNPACK, Core ML, Qualcomm, Arm Ethos-U | jüngeres Ökosystem |
+| Apache TVM† | viele Ziele, Compiler | optimierte Codeerzeugung | Einarbeitung |
+| Herstellerwerkzeuge, Edge Impulse† | konkrete MCU-Familien | integrierte Toolchains | Bindung an Anbieter |
+
+## Graphoptimierung und Operatorfusion {.fs28}
+
+- **Batch-Normalisierung falten:** in die vorherige Faltung einrechnen, spart Rechenzeit und Speicher
+- **Fusion:** Faltung plus Aktivierung in einem Schritt (weniger Zwischenspeicher)
+- **Konstanten falten:** feste Teilberechnungen zur Compile-Zeit
+- **Operatoren ersetzen:** nicht unterstützte durch unterstützte Äquivalente
+- **Prüfung:** Ausgaben vor und nach der Optimierung vergleichen (Golden Test)
+
+::: {.callout-tip appearance="simple" icon="false"}
+**Merke:** Optimierung darf das Ergebnis nur innerhalb definierter Toleranzen verändern: jeden Schritt gegen Referenzausgaben prüfen.
+:::
+
+## Vollständig quantisierter TFLite-Export (Keras) {.fs24 .codeslide}
+
+:::: {.columns}
+::: {.column width="62%"}
+```python
+import tensorflow as tf
+
+conv = tf.lite.TFLiteConverter.from_keras_model(model)
+conv.optimizations = [tf.lite.Optimize.DEFAULT]
+conv.representative_dataset = lambda: (
+    (x[None].astype("float32"),) for x in X_cal[:200])
+conv.target_spec.supported_ops = [tf.lite.OpsSet.TFLITE_BUILTINS_INT8]
+conv.inference_input_type  = tf.int8
+conv.inference_output_type = tf.int8
+
+open("modell_int8.tflite", "wb").write(conv.convert())
+```
+:::
+::: {.column width="38%"}
+- X_cal: repräsentative Fenster aus dem Training
+- Operatoren ohne INT8-Variante schlagen fehl: Architektur anpassen
+- Dateigröße und Genauigkeit vergleichen
+:::
+::::
+
+::: {.callout-note appearance="simple" icon="false"}
+**Alternative:** Klassische Modelle (Random Forest, Boosting) lassen sich nach ONNX exportieren (z. B. skl2onnx†) und mit ONNX Runtime ausführen.
+:::
+
+## Export klassischer Modelle nach ONNX {.fs24 .codeslide}
+
+:::: {.columns}
+::: {.column width="62%"}
+```python
+import numpy as np
+from skl2onnx import to_onnx
+
+onx = to_onnx(clf, X_train[:1].astype(np.float32))   # Eingabeform festlegen
+with open("modell.onnx", "wb") as f:
+    f.write(onx.SerializeToString())
+
+import onnxruntime as ort
+sess = ort.InferenceSession("modell.onnx")
+pred = sess.run(None, {sess.get_inputs()[0].name:
+                       X_test.astype(np.float32)})[0]
+```
+:::
+::: {.column width="38%"}
+- Gleiche Vorhersagen wie scikit-learn prüfen
+- Merkmalsberechnung (FFT, Skalierung) muss mitportiert werden
+- Zielhardware kann Baumensemble als C-Code bevorzugen
+:::
+::::
+
+::: {.callout-note appearance="simple" icon="false"}
+**Hinweis:** Die Pipeline vor dem Modell (Merkmale) ist Teil des Deployments, nicht nur das Modell.
+:::
+
+## Modell in das Firmware-Image einbinden {.fs24 .codeslide}
+
+:::: {.columns}
+::: {.column width="62%"}
+```bash
+# Modelldatei in ein C-Array umwandeln (liegt später im Flash)
+xxd -i modell_int8.tflite > modell_daten.cc
+
+# Ergebnis (Beispiel):
+#   unsigned char modell_int8_tflite[] = {0x1c, 0x00, 0x00, 0x00, ...};
+#   unsigned int  modell_int8_tflite_len = 38412;
+```
+:::
+::: {.column width="38%"}
+- Das Array wird in die Firmware kompiliert
+- Größe der Tensor Arena getrennt festlegen
+- Modellversion in die Firmware-Version aufnehmen
+:::
+::::
+
+::: {.callout-note appearance="simple" icon="false"}
+**Hinweis:** Das Vorgehen entspricht dem üblichen Weg bei TFLite Micro (LiteRT-Familie); Details je Toolchain und Version prüfen.
+:::
+
+## Quantisierung von Hand: int8 in Python und Java {.fs24 .codeslide}
+
+::: {.panel-tabset}
+### Python
+
+```python
+def quantisiere(w: np.ndarray):
+    """Symmetrisch, pro Tensor: w ≈ s * q mit q in [-127, 127]."""
+    s = np.max(np.abs(w)) / 127.0
+    return np.clip(np.round(w / s), -127, 127).astype(np.int8), s
+
+def dequantisiere(q: np.ndarray, s: float) -> np.ndarray:
+    return q.astype(np.float32) * s
+```
+
+### Java
+
+```java
+    static Quant quantisiere(float[] w) {
+        float max = 0;
+        for (float v : w) max = Math.max(max, Math.abs(v));
+        float s = max / 127f;
+        byte[] q = new byte[w.length];
+        for (int i = 0; i < w.length; i++) q[i] = (byte) Math.max(-127, Math.min(127, Math.round(w[i] / s)));
+        return new Quant(q, s);
+    }
+```
+
+:::
+- Symmetrisch, pro Tensor: Skala s = max|w| / 127
+- Rundungsfehler höchstens s/2
+- Speicher auf ein Viertel
+
+[⬇ quantisierung.py](../code/python/quantisierung.py){download="quantisierung.py"} · [⬇ Quantisierung.java](../code/java/Quantisierung.java){download="Quantisierung.java"}
+
+::: {.callout-tip appearance="simple" icon="false"}
+**Merke:** Frameworks (LiteRT, ONNX Runtime, ExecuTorch) automatisieren genau diese Rechnung, mit Kalibrierung und pro Kanal.
+:::
+
+# Vertiefung 3: Streaming, Betrieb und Sicherheit
+
+## Merkmalsberechnung auf dem Mikrocontroller {.fs28}
+
+- **FFT:** optimierte Bibliotheken (z. B. CMSIS-DSP†) mit Festkomma (Q15, Q31) oder Gleitkomma
+- **Fenster und Puffer:** Doppelpuffer, DMA lädt Abtastwerte, CPU rechnet im Hintergrund
+- **Gleichheit mit dem Training:** gleiche Fensterfunktion, Skalierung und Rundung wie in Python
+- **Test:** Merkmale auf dem Gerät gegen Python-Referenz mit identischem Signal vergleichen
+- **Speicher:** FFT-Puffer und Zwischenergebnisse in die Arena-Planung einbeziehen
+
+::: {.callout-note appearance="simple" icon="false"}
+**Fehlerquelle:** Unterschiede zwischen Trainings- und Geräte-Merkmalen (Training-Serving-Skew) sind häufigste Ursache für Einbrüche im Feld.
+:::
+
+## Streaming-Inferenz: Pipeline und Latenzbudget {.fs28}
+
+::::: {.steps .cols3}
+::: {.step}
+::: {.step-h}
+1. Abtasten
+:::
+ADC und DMA füllen den Puffer
+:::
+::: {.step}
+::: {.step-h}
+2. Fenstern
+:::
+Fenster mit Überlappung bilden
+:::
+::: {.step}
+::: {.step-h}
+3. Merkmale
+:::
+FFT, Statistik
+:::
+::: {.step}
+::: {.step-h}
+4. Inferenz
+:::
+quantisiertes Modell
+:::
+::: {.step}
+::: {.step-h}
+5. Entscheidung
+:::
+Schwelle, Glättung, Hysterese
+:::
+::: {.step}
+::: {.step-h}
+6. Ausgabe
+:::
+Alarm, Datenpaket, Protokoll
+:::
+:::::
+
+::: {.callout-note appearance="simple" icon="false"}
+**Budget:** Summe der Stufenzeiten plus Fensterdauer ergibt die Entscheidungslatenz: Fensterlänge geht direkt in die Reaktionszeit ein.
+:::
+
+## Echtzeit, Scheduling und Robustheit im Betrieb {.fs28}
+
+- **Deadlines:** Abtastung hat Vorrang: Verlust von Abtastwerten ist schlimmer als verspätete Auswertung
+- **RTOS†:** Tasks mit Prioritäten, Interrupts für Abtastung, kurze Interrupt-Routinen
+- **Jitter:** Schwankung der Abtastzeit verfälscht Spektren; Hardware-Timer verwenden
+- **Wachhund (Watchdog):** Neustart bei Hängern, Fehlerzähler protokollieren
+- **Fehlerfälle:** Sensorausfall, Pufferüberlauf, ungültige Eingaben explizit behandeln
+
+::: {.callout-tip appearance="simple" icon="false"}
+**Merke:** Ein robustes Edge-System behandelt Ausnahmen bewusst: Was tut das Gerät, wenn die Daten schlecht sind?
+:::
+
+## Sicherheit: Secure Boot und signierte Updates {.fs28}
+
+- **Vertrauensanker:** Bootloader prüft die Signatur der Firmware (Secure Boot)
+- **Signierte Updates:** nur Pakete mit gültiger Signatur, mit Rollback-Schutz (keine Downgrades)
+- **Modellschutz:** Verschlüsselung der Gewichte, Schutz vor Auslesen und Manipulation
+- **Kommunikation:** TLS und Authentifizierung der Geräte
+- **Recht:** Der Cyber Resilience Act† verlangt Sicherheit über den Produktlebenszyklus
+
+::: {.callout-tip appearance="simple" icon="false"}
+**Merke:** Wer Modelle ausrollen kann, kann auch Schadmodelle ausrollen: Update-Pfad ist ein Angriffsziel.
+:::
+
+## Update-Strategien {.fs26 .tbl}
+
+| Strategie | Prinzip | Vorteil |
+|---|---|---|
+| Over-the-Air (OTA) | Update über das Netz | keine Vor-Ort-Arbeit |
+| A/B-Partitionen | neues Image in zweiter Partition, Wechsel nach Selbsttest | automatischer Rollback |
+| Canary | erst wenige Geräte, dann alle | Fehler früh sichtbar |
+| Versionierung | Modell, Merkmalspipeline und Schwellen gemeinsam | Nachvollziehbarkeit |
+| Schattenbetrieb | neues Modell läuft mit, wirkt nicht | Vergleich im Feld ohne Risiko |
+
+## Drift erkennen: Population Stability Index {.fs28}
+
+- **PSI:** Summe über Klassen (Bins) von (p_i − q_i) · ln(p_i / q_i); p aktuell, q Referenz
+- **Interpretation:** unter 0,1 stabil, 0,1 bis 0,25 beobachten, darüber deutliche Verschiebung (übliche Faustwerte†)
+- **Alternativen:** KS-Test, Jensen-Shannon-Divergenz, Anteil auffälliger Fenster
+- **Auf dem Gerät:** Histogramme weniger Merkmale und Zähler statt Rohdaten
+- **Reaktion:** Alarm, Daten sammeln, Neutraining prüfen
+
+::: {.callout-tip appearance="simple" icon="false"}
+**Merke:** Drift entdecken ohne Labels ist möglich; sie zu bewerten (schadet sie dem Modell?) braucht Stichproben mit Labels.
+:::
+
+## Abbildung: Drift und PSI {.hasfig}
+
+![Abbildung: Drift und PSI](/vorlesung/bilder/f10_psi.png){fig-align="center" fig-alt="Abbildung: Drift und PSI"}
+
+::: {.callout-note appearance="simple" icon="false"}
+**Lesart:** Synthetisch: Mittelwert 0 auf 0,4 und Streuung 1 auf 1,15 verschoben. Der PSI über Dezile der Referenz beträgt 0,15 und liegt im Bereich „beobachten“ (Faustwerte).
+:::
+
+## On-Device-Lernen und Federated Learning (Ausblick)† {.fs28}
+
+- **On-Device-Lernen:** kleine Anpassungen direkt auf dem Gerät (z. B. letzte Schicht, Normalisierung)
+- **Federated Learning:** Geräte trainieren lokal, nur Modellaktualisierungen werden zusammengeführt
+- **Nutzen:** Datenschutz, Anpassung an das einzelne Gerät
+- **Herausforderungen:** Ressourcen, Heterogenität, Sicherheit der Aktualisierungen
+- **Stand:** aktive Forschung, in der Praxis noch selten auf MCU-Klasse
+
+::: {.callout-note appearance="simple" icon="false"}
+**Einordnung:** Als Ausblick im Seminar diskutieren: Wann lohnt sich lokales Lernen gegenüber zentralem Neutraining?
+:::
+
+## Testen: Golden Dataset und Hardware-in-the-Loop {.fs28}
+
+- **Golden Dataset:** feste Eingaben mit Referenzausgaben (Python, FP32) zum Vergleich mit Gerät und INT8
+- **Toleranzen:** zulässige Abweichung festlegen (z. B. höchstens 1 Prozentpunkt F1 und identische Alarmentscheidung bei 99 % der Fenster)
+- **Hardware-in-the-Loop:** Signal über einen Generator oder abgespielte Messreihe in das reale Gerät einspeisen
+- **Langzeittest:** Speicherlecks, Temperaturverhalten, Uhrendrift
+- **Protokoll:** Ergebnisse versioniert, mit Firmware- und Modellstand
+
+::: {.callout-tip appearance="simple" icon="false"}
+**Merke:** Ein Test mit Referenzdaten und Toleranzen macht das Deployment prüfbar und für Audits belegbar.
+:::
+
+## Messung auf der Zielhardware {.fs26 .tbl}
+
+| Messgröße | Wie messen? | Zielwert |
+|---|---|---|
+| Latenz | viele Läufe, Median und 95. Perzentil | unter Echtzeitbudget |
+| Durchsatz | Fenster pro Sekunde | über Datenrate der Sensoren |
+| Arbeitsspeicher | Spitzenverbrauch (RAM) | unter Hardwaregrenze |
+| Flash / Dateigröße | Größe des Modells | unter Hardwaregrenze |
+| Energie | Strommessung je Inferenz (mJ) | unter Energiebudget |
+| Genauigkeitsverlust | Metrik gegenüber FP32 | z. B. unter 1 Prozentpunkt |
+
+::: {.callout-note appearance="simple" icon="false"}
+**Referenz:** MLPerf Tiny (Banbury et al., NeurIPS 2021)† beschreibt standardisierte Messungen für kleine Geräte.
+:::
+
+## Betrieb: Drift, Monitoring, Updates {.fs28}
+
+- **Datendrift:** Eingabeverteilung verschiebt sich (Verschleiß, Umbauten, neue Sensorcharge)
+- **Erkennung:** Verteilungsvergleich der Merkmale (KS-Test, Population Stability Index†), Anteil auffälliger Fenster
+- **Rückkopplung:** Stichproben mit Labels sammeln, Neutraining planen
+- **Updates:** signiert, versioniert, mit Rollback und Testgruppe (Canary)
+- **Pipeline-Sicht:** Ein Juni-2026-Beitrag fasst Best Practices von der Datenerfassung bis zur Feldüberwachung auf Mikrocontrollern zusammen
+
+::: {.callout-tip appearance="simple" icon="false"}
+**Merke:** Ein Modell im Feld ist nie fertig: Monitoring und Update-Prozess sind Teil des Produkts.
+:::
+
+## Messprotokoll-Vorlage für Versuch 5 {.fs26 .tbl}
+
+| Größe | FP32 (Referenz) | INT8 | Budget |
+|---|---|---|---|
+| Modellgröße (KB) |  |  |  |
+| Spitzen-RAM (KB) |  |  |  |
+| Latenz Median (ms) |  |  |  |
+| Latenz p95 / Maximum (ms) |  |  |  |
+| Energie je Inferenz (mJ) |  |  |  |
+| macro-F1 auf Testdaten |  |  |  |
+| Übereinstimmung der Entscheidungen |  |  |  |
+
+::: {.callout-note appearance="simple" icon="false"}
+**Hinweis:** Hardware, Taktfrequenz, Compiler- und Framework-Version über der Tabelle angeben.
+:::
+
+## Kontrollfragen Termin 10 {.fs28}
+
+- Schätzen Sie Flash und RAM für ein Modell mit 80.000 Parametern in INT8.
+- Berechnen Sie die MACs einer Conv1D mit 512 Ausgabewerten, 8 Ausgangs-, 4 Eingangskanälen und Kernellänge 9.
+- Warum kann ein quantisiertes Modell schlechter sein, und wie begrenzen Sie den Schaden?
+- Was ist Training-Serving-Skew, und wie erkennen Sie ihn?
+- Wie rollen Sie ein neues Modell sicher auf 1000 Geräte aus?
+
+::: {.callout-note appearance="simple" icon="false"}
+**Selbsttest:** Lösungen: 80 KB Gewichte; 512 · 8 · 4 · 9 = 147.456 MACs.
+:::
+
+# Betreute Kleingruppe: Versuch 5
+
+## Versuch 5: Edge-Deployment {.fs24 .tbl}
+
+| Schritt | Aufgabe | Ergebnis |
+|---|---|---|
+| 1 | Zielhardware und Budget festlegen (Latenz, RAM, Energie) | Budgettabelle |
+| 2 | Bestes Modell aus Versuch 4 quantisieren (INT8) und exportieren | Modelldatei(en) |
+| 3 | Genauigkeit gegenüber FP32 messen (gleiche Testdaten) | Metrikvergleich |
+| 4 | Latenz, Speicher und, wenn möglich, Energie auf Zielhardware oder Simulator messen | Messprotokoll |
+| 5 | Entscheidungsvorlage: einsatzfähig, anpassen oder verwerfen? | Begründung (1 Seite) |
+
+::: {.callout-note appearance="simple" icon="false"}
+**Nachweis:** Messprotokoll und Entscheidungsvorlage; ohne Hardware: Simulator oder Emulator mit dokumentierter Annahme.
+:::
+
+## Latenzmessung (ONNX Runtime) {.fs24 .codeslide}
+
+:::: {.columns}
+::: {.column width="62%"}
+```python
+import time, numpy as np, onnxruntime as ort
+
+sess = ort.InferenceSession("modell.onnx",
+                            providers=["CPUExecutionProvider"])
+name = sess.get_inputs()[0].name
+x    = X_test[:1].astype(np.float32)
+
+for _ in range(50):            # Aufwärmen
+    sess.run(None, {name: x})
+t = []
+for _ in range(500):
+    t0 = time.perf_counter(); sess.run(None, {name: x})
+    t.append((time.perf_counter() - t0) * 1e3)
+print(f"Median {np.median(t):.2f} ms, p95 {np.percentile(t, 95):.2f} ms")
+```
+:::
+::: {.column width="38%"}
+- Aufwärmen verwerfen
+- Median und p95 berichten
+- Eingabe wie im Betrieb (Fenstergröße)
+:::
+::::
+
+::: {.callout-note appearance="simple" icon="false"}
+**Fallstrick:** Messungen auf dem Laptop sind keine Messungen auf dem Gerät: Zielhardware angeben.
+:::
+
+## Energiemessung: Aufbau und Auswertung {.fs26 .tbl}
+
+| Schritt | Beschreibung |
+|---|---|
+| Messaufbau | Shunt-Widerstand in der Versorgungsleitung, Spannungsabfall mit Oszilloskop oder Messgerät erfassen |
+| Auswertung | Strom I = U_Shunt / R, Energie E = Integral von U · I über die Dauer der Inferenz |
+| Zeitmarke | GPIO-Pin bei Beginn und Ende der Inferenz setzen, damit der Messausschnitt eindeutig ist |
+| Wiederholung | mindestens 20 Läufe, Median und Streuung berichten |
+| Ruhestrom | getrennt im Schlafzustand messen |
+
+::: {.callout-note appearance="simple" icon="false"}
+**Hinweis:** Ohne Messgerät: Datenblattwerte nennen und als Annahme kennzeichnen.
+:::
+
+## Entscheidungsvorlage (1 Seite) {.fs26 .tbl}
+
+| Frage | Antwort |
+|---|---|
+| Erfüllt das Modell das Budget (Latenz, Speicher, Energie)? | Tabelle mit Messwerten |
+| Wie groß ist der Genauigkeitsverlust gegenüber FP32? | Metrik, Streuung |
+| Welche Risiken verbleiben (Drift, Sicherheit, Update)? | Liste mit Gegenmaßnahmen |
+| Empfehlung | einsatzfähig, anpassen oder verwerfen mit Begründung |
+
+# Seminar: Projektfortschritt
+
+## Projektfortschritt und Peer-Feedback {.fs28}
+
+- Jede Gruppe zeigt in 10 Minuten: Datenlage, Modellergebnis, Edge-Plan, offene Risiken
+- Peer-Feedback anhand dreier Fragen: Ist die Evaluation leckagefrei? Passt das Modell zum Budget? Was fehlt im Bericht?
+- Schriftliches Feedback je Gruppe (Stichworte)
+- Lehrperson: Hinweise zu Berichtsstruktur und Prüfungserläuterung
+
+::: {.callout-note appearance="simple" icon="false"}
+**Ergebnis:** Gruppen kennen ihre drei wichtigsten Arbeitspakete bis zur Abgabe.
+:::
+
+## Bewertungsraster Kurzvortrag {.fs26 .tbl}
+
+| Kriterium | Anforderung | Gewicht |
+|---|---|---|
+| Fachliche Richtigkeit | Aussagen belegt, Quellen korrekt | 30 % |
+| Struktur | Problem, Idee, Evidenz, Grenzen, Folgerung | 20 % |
+| Verständlichkeit | Beispiele, Visualisierung, Zeitdisziplin | 20 % |
+| Kritische Einordnung | Grenzen, Alternativen, Bezug zum Projekt | 20 % |
+| Diskussion | beantwortet Fragen, stellt Rückfragen | 10 % |
+
+## Zusammenfassung {.fs28}
+
+- Edge-Inferenz gewinnt Latenz und Datenschutz, verlangt aber Ressourcendisziplin
+- Quantisierung ist der wichtigste Hebel; Genauigkeit danach neu messen
+- Nur Messungen auf der Zielhardware belegen die Tauglichkeit
+- Monitoring und Updates gehören zum Deployment
+
+::: {.callout-note appearance="simple" icon="false"}
+**Bis zum nächsten Termin:** Projektbericht weiterschreiben; Kapitel Recht und Grenzen vorbereiten (Termin 11); Abschlusspräsentation planen.
+:::
+
+## Literatur und Forschung {.fs26}
+
+- David et al.: TensorFlow Lite Micro: Embedded Machine Learning for TinyML Systems (MLSys 2021)†
+- Banbury et al.: MLPerf Tiny Benchmark (NeurIPS 2021, Datasets and Benchmarks)†
+- Hardware-centric survey on quantization for embedded deep neural networks (arXiv:2508.15008)
+- ExecuTorch: A Unified PyTorch Solution to Run ML Models On-Device (MLSys 2026)
+- HyperTinyPW: Once-for-All Channel Mixers, Generative Compression for TinyML (MLSys 2026)
+- Darvishi: Embedded Machine Learning for Microcontroller-Class Edge Devices (Juni 2026)
+
+::: {.callout-note appearance="simple" icon="false"}
+**Hinweis:** † = bibliografische Angabe vor dem Einsatz prüfen (Stand der Recherche: Dezember 2026).
+:::
+

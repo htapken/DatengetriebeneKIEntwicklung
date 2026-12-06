@@ -1,0 +1,56 @@
+---
+title: "Übung 5: Pipeline und Speicherformate"
+subtitle: "Termin 5 · Modul 11M2000"
+---
+
+**Lernziele:** Parquet; Analytische Abfrage mit DuckDB; Sternschema mit Zeitgültigkeit; Merkle-Baum; Lake oder Warehouse.
+
+**Daten:** [antrieb_messung.csv](daten/antrieb_messung.csv) · [lager_merkmale.csv](daten/lager_merkmale.csv) · [lager_signal.csv](daten/lager_signal.csv) · [erzeuge_daten.py](daten/erzeuge_daten.py)
+
+## Aufgabe 1: Parquet
+
+Schreibe die Messdaten als Parquet und vergleiche die Größe mit der CSV.
+
+::: {.callout-tip collapse="true"}
+## Hinweis
+`df.to_parquet`
+:::
+
+## Aufgabe 2: DuckDB
+
+Aggregiere je 5-s-Block direkt auf der Parquet-Datei mit DuckDB-SQL.
+
+::: {.callout-tip collapse="true"}
+## Hinweis
+`duckdb.sql("SELECT ... FROM 'datei.parquet'")`
+:::
+
+## Aufgabe 3: Sternschema
+
+Modelliere eine Sensordimension mit Zeitgültigkeit (SCD Typ 2, Firmwarewechsel bei 10 s) und verknüpfe sie mit der Faktentabelle. Berechne den RMS je Firmware.
+
+::: {.callout-tip collapse="true"}
+## Hinweis
+Join über Gültigkeitsintervall
+:::
+
+## Aufgabe 4: Merkle-Baum
+
+Baue einen Merkle-Baum über fünf Ereignisse, erzeuge einen Nachweis für das dritte und prüfe ihn, auch mit manipuliertem Inhalt.
+
+::: {.callout-tip collapse="true"}
+## Hinweis
+SHA-256; bei ungerader Zahl letzten Hash duplizieren
+:::
+
+## Aufgabe 5: Architektur
+
+Entscheide für das Szenario: was gehört in den Lake, was ins Warehouse? Begründe in zwei Sätzen.
+
+::: {.callout-tip collapse="true"}
+## Hinweis
+Rohdaten vs. kuratierte Kennzahlen
+:::
+
+
+[Aufgabenblatt als Word-Datei](downloads/Uebung05_Aufgabenblatt.docx){download="Uebung05_Aufgabenblatt.docx"}

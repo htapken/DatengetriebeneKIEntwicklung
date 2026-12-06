@@ -1,0 +1,825 @@
+<!-- Automatisch aus tools/conv erzeugt; Inhalt hier pflegen: Folien und Lernskript binden diese Datei ein -->
+
+## Agenda {.fs26}
+
+- Überblick: Integrationsarchitektur, ETL gegen ELT
+- Heterogenität, Schema-Matching, Entity Resolution
+- Zeit: Synchronisation, Zeitversatz, Resampling
+- Qualität: Fehlwerte, Ausreißer, Validierungsregeln
+- Lineage, Orchestrierung, robuste Pipelines
+- Prozessmodelle (CRISP-DM und Varianten), AAS und OPC UA
+
+## Lernziele {.fs22}
+
+:::: {.columns .cards}
+::: {.column width="33%"}
+::: {.card-h}
+Wissen
+:::
+- Arten von Heterogenität
+- Schritte von ETL und ELT
+- Phasen von CRISP-DM
+:::
+::: {.column width="33%"}
+::: {.card-h}
+Verstehen
+:::
+- Warum Zeitsynchronisation oft der Kern ist
+- Wie sich Qualitätsmängel auf Modelle auswirken
+- Rolle von Metadaten bei Integration
+:::
+::: {.column width="33%"}
+::: {.card-h}
+Anwenden
+:::
+- Heterogene Quellen zusammenführen
+- Qualitätskennzahlen berechnen
+- Pipeline und Datasheet dokumentieren
+:::
+::::
+
+::: {.callout-note appearance="simple" icon="false"}
+**Leitfrage:** Wie werden Messdaten aus verschiedenen Quellen zu einer Datenbasis, der man ein Modell anvertrauen kann?
+:::
+
+## Ablauf dieses Termins (4 SWS = 180 min) {.fs28}
+
+::::: {.steps .cols3}
+::: {.step}
+::: {.step-h}
+1. Vorlesung (90 min)
+:::
+- Heterogenität und Integration
+- Zeit, Einheiten, Duplikate
+- Qualität und Bereinigung
+- CRISP-DM, AAS
+:::
+::: {.step}
+::: {.step-h}
+2. Betreute Kleingruppe (60 min)
+:::
+- Versuch 3: Integration
+- CSV, JSON und Stream zusammenführen
+- Qualitätsbericht
+- Metadaten als AAS-Submodell
+:::
+::: {.step}
+::: {.step-h}
+3. Seminar (30 min)
+:::
+- Zwischenstand Projektskizze
+- Präsentation der Pipeline-Entwürfe
+- Feedback der Gruppen
+:::
+:::::
+
+::: {.callout-note appearance="simple" icon="false"}
+**Nachweis und Meilenstein:** Versuch 3 (Integration und Metadaten) bearbeitet; Projektskizze mit Zielgröße, Datenpipeline und Evaluationsplan liegt vor.
+:::
+
+# Vorlesung: Daten zusammenführen
+
+## Integrationsarchitektur im Überblick {.fs28}
+
+::::: {.layers}
+::: {.layer}
+::: {.layer-h}
+Quellen
+:::
+::: {.layer-b}
+Prüfstand-CSV, Sensor-JSON, Wartungsdatenbank, Labeltabellen
+:::
+:::
+::: {.layer}
+::: {.layer-h}
+Extraktion
+:::
+::: {.layer-b}
+Lesen, Prüfen, Rohkopie ablegen
+:::
+:::
+::: {.layer}
+::: {.layer-h}
+Transformation
+:::
+::: {.layer-b}
+Schema-Mapping, Einheiten, Zeitbasis, Bereinigung
+:::
+:::
+::: {.layer}
+::: {.layer-h}
+Laden
+:::
+::: {.layer-b}
+Zieltabellen und Dateien, historisiert
+:::
+:::
+::: {.layer}
+::: {.layer-h}
+Nutzung
+:::
+::: {.layer-b}
+Analyse, Merkmale, Training, Berichte
+:::
+:::
+:::::
+
+::: {.callout-tip appearance="simple" icon="false"}
+**Merke:** Jede Schicht ist testbar und wiederholbar; Rohdaten bleiben unverändert erhalten.
+:::
+
+## ETL oder ELT? {.fs28}
+
+:::: {.columns .cards}
+::: {.column width="50%"}
+::: {.card-h}
+ETL
+:::
+- Transformation vor dem Laden, außerhalb des Zielsystems
+- saubere Daten im Ziel
+- Rohdaten gehen verloren, wenn nicht gesichert
+- klassisch beim Data Warehouse
+:::
+::: {.column width="50%"}
+::: {.card-h}
+ELT
+:::
+- Rohdaten laden, im Zielsystem transformieren
+- flexibel, Rohdaten bleiben erhalten
+- Zielsystem muss Rechenlast tragen
+- typisch bei Lakehouse und Cloud-Warehouses
+:::
+::::
+
+::: {.callout-note appearance="simple" icon="false"}
+**Empfehlung:** Rohdaten immer sichern (Bronze), Transformationen als Code versionieren, egal ob ETL oder ELT.
+:::
+
+## Integrationsarten {.fs26 .tbl}
+
+| Art | Gegenstand | Beispiel |
+|---|---|---|
+| Datenintegration | Instanzen zusammenführen | Messwerte aus zwei Prüfständen |
+| Schemaintegration | Strukturen vereinheitlichen | Spalten „temp“ und „T_Motor_C“ |
+| Semantische Integration | Bedeutung angleichen | Drehzahl: 1/min oder rad/s |
+| Prozessintegration | Abläufe verbinden | Messung, Labeln, Training als Pipeline |
+
+## Heterogenität in Messdatenquellen {.fs26 .tbl}
+
+| Ebene | Konflikt | Beispiel |
+|---|---|---|
+| Syntax | unterschiedliche Formate | CSV, JSON, Binär, MQTT-Nachrichten |
+| Struktur | unterschiedliche Schemata | Spalte „temp“ gegenüber „T_Motor_C“ |
+| Semantik | unterschiedliche Bedeutung | Drehzahl in 1/min oder rad/s |
+| Zeit | unterschiedliche Zeitbasen | lokale Zeit, UTC, relative Zeit seit Start |
+| Qualität | unterschiedliche Zuverlässigkeit | kalibrierter Prüfstand und Feldsensor |
+
+::: {.callout-tip appearance="simple" icon="false"}
+**Merke:** Die meisten Fehler in KI-Pipelines entstehen bei der Integration, nicht im Modell.
+:::
+
+## Integrationsansätze {.fs28}
+
+::::: {.steps .cols3}
+::: {.step}
+::: {.step-h}
+1. Materialisiert (ETL)
+:::
+Daten werden extrahiert, transformiert und in ein Zielschema geladen
+:::
+::: {.step}
+::: {.step-h}
+2. Virtuell (föderiert)
+:::
+Abfragen werden zur Laufzeit auf Quellen verteilt
+:::
+::: {.step}
+::: {.step-h}
+3. ELT im Lakehouse
+:::
+Rohdaten laden, Transformation im Zielsystem
+:::
+:::::
+
+::: {.callout-note appearance="simple" icon="false"}
+**Abwägung:** ETL liefert saubere, stabile Daten; ELT bewahrt Rohdaten für spätere neue Fragestellungen.
+:::
+
+## Zeitsynchronisation und Resampling {.fs28}
+
+- **Zeitbasis klären:** UTC, Zeitzone, Sommerzeit, Uhrendrift der Geräte
+- **Gemeinsames Raster:** Resampling auf feste Abtastrate; Tiefpass vor dem Herunterabtasten (Aliasing!)
+- **Fehlstellen:** Lücken markieren statt stillschweigend auffüllen; Interpolation nur mit Begründung
+- **Ereignisse zuordnen:** Label- und Wartungsdaten mit Toleranzfenster verknüpfen (Zeitversatz)
+- **Test:** Plausibilitätscheck an bekannten Ereignissen (z. B. Anlauf des Motors)
+
+::: {.callout-note appearance="simple" icon="false"}
+**Praxis:** Ein Versatz von wenigen Sekunden zwischen Label und Signal kann Klassifikationsergebnisse verfälschen.
+:::
+
+# Vertiefung: Integration im Detail
+
+## Schema-Matching: Konflikte und Lösungen {.fs26 .tbl}
+
+| Konflikt | Beispiel | Lösung |
+|---|---|---|
+| Namenskonflikt | „temp“ gegen „T_Motor_C“ | Mapping-Tabelle, Glossar |
+| Typkonflikt | Zeit als Text gegen Zeit als Zahl | Typumwandlung mit Prüfung |
+| Einheitenkonflikt | g gegen m/s², mA gegen A | Umrechnungsfaktoren |
+| Strukturkonflikt | Tabelle breit gegen lang | Pivot und Unpivot |
+| Granularitätskonflikt | Sekundenwerte gegen Minutenwerte | Aggregation oder Interpolation |
+| Schlüsselkonflikt | „Antrieb-07“ gegen „A7“ | Schlüsselabbildung |
+
+## Mapping und Einheiten als Code {.fs24 .codeslide}
+
+:::: {.columns}
+::: {.column width="62%"}
+```python
+MAPPING = {
+  "strom.csv":       {"t": "ts", "I_L1": ("strom_l1", "A"),
+                      "I_L2": ("strom_l2", "A")},
+  "vibration.json":  {"time": "ts", "ax": ("vibration_x", "g")},
+}
+FAKTOR = {("g", "m/s^2"): 9.80665, ("mA", "A"): 1e-3}
+
+def umrechnen(wert, von, nach):
+    return wert if von == nach else wert * FAKTOR[(von, nach)]
+```
+:::
+::: {.column width="38%"}
+- Mapping als Daten, nicht verstreut im Code
+- Einheiten explizit, Zielstandard festlegen (SI)
+- Test: bekannter Wert muss nach der Umrechnung passen
+:::
+::::
+
+::: {.callout-note appearance="simple" icon="false"}
+**Fehlerquelle:** Ein falscher Faktor fällt erst im Modell auf: Umrechnungen mit Referenzwerten testen.
+:::
+
+## Entity Resolution: Ablauf {.fs28}
+
+::::: {.steps .cols3}
+::: {.step}
+::: {.step-h}
+1. 1. Normalisieren
+:::
+Schreibweisen vereinheitlichen
+:::
+::: {.step}
+::: {.step-h}
+2. 2. Blocking
+:::
+Kandidatenpaare begrenzen (z. B. gleiche Anlage)
+:::
+::: {.step}
+::: {.step-h}
+3. 3. Vergleichen
+:::
+Ähnlichkeit je Attribut berechnen
+:::
+::: {.step}
+::: {.step-h}
+4. 4. Entscheiden
+:::
+Schwellwert oder Klassifikator
+:::
+::: {.step}
+::: {.step-h}
+5. 5. Zusammenführen
+:::
+Golden Record bilden, Herkunft behalten
+:::
+::: {.step}
+::: {.step-h}
+6. 6. Prüfen
+:::
+Stichprobe manuell kontrollieren
+:::
+:::::
+
+::: {.callout-note appearance="simple" icon="false"}
+**Skalierung:** Ohne Blocking wächst die Zahl der Vergleiche quadratisch: 10.000 Datensätze ergeben rund 50 Millionen Paare.
+:::
+
+## Ähnlichkeitsmaße für Zeichenketten {.fs26 .tbl}
+
+| Maß | Idee | Beispiel |
+|---|---|---|
+| Levenshtein-Distanz | minimale Einfüge-, Lösch-, Ersetzungsoperationen | „Antrieb-07“ gegen „Antrieb 07“: 1 |
+| Jaccard auf Tokens | Überlappung der Wortmengen | \{Lager, defekt\} gegen \{defekt, Lager\}: 1,0 |
+| Jaro-Winkler† | Zeichenübereinstimmung mit Präfix-Bonus | Namen und Kennungen |
+| Normalisierung | Kleinschreibung, Sonderzeichen entfernen | „A-7“ und „a 7“ werden gleich |
+
+## Zeitversatz mit Kreuzkorrelation schätzen {.fs28}
+
+- **Problem:** Zwei Geräte messen dasselbe Ereignis, die Uhren sind gegeneinander verschoben
+- **Idee:** Kreuzkorrelation zweier gemeinsamer Signale; die Verschiebung mit maximaler Korrelation ist der Zeitversatz
+- **Voraussetzung:** gemeinsames, deutliches Ereignis (Anlauf, Lastsprung) und gleiche Abtastrate
+- **Auflösung:** begrenzt durch die Abtastperiode, Interpolation verfeinert
+- **Prüfung:** Ergebnis an einem zweiten Ereignis gegenprüfen
+
+::: {.callout-note appearance="simple" icon="false"}
+**Vorsicht:** Das Vorzeichen des Versatzes (wer eilt vor) im Code mit einem synthetischen Beispiel testen.
+:::
+
+## Abbildung: Zeitversatz per Kreuzkorrelation {.hasfig}
+
+![Abbildung: Zeitversatz per Kreuzkorrelation](/vorlesung/bilder/f04_xcorr.png){fig-align="center" fig-alt="Abbildung: Zeitversatz per Kreuzkorrelation"}
+
+::: {.callout-note appearance="simple" icon="false"}
+**Lesart:** Zwei Geräte erfassen dieselben Ereignisse, die Uhr von Gerät B ist um 0,37 s verschoben. Das Maximum der Kreuzkorrelation liefert diesen Versatz (synthetische Daten).
+:::
+
+## Zeitversatz bestimmen (scipy) {.fs24 .codeslide}
+
+:::: {.columns}
+::: {.column width="62%"}
+```python
+import numpy as np
+from scipy.signal import correlate, correlation_lags
+
+a = (a - a.mean()) / a.std()
+b = (b - b.mean()) / b.std()
+c   = correlate(a, b, mode="full")
+lag = correlation_lags(len(a), len(b))[c.argmax()]
+print("Versatz in Sekunden:", lag / fs)      # Vorzeichen prüfen
+```
+:::
+::: {.column width="38%"}
+- Normieren, damit die Amplitude nicht dominiert
+- Nur gleiche Abtastrate vergleichen
+- Versatz dokumentieren und korrigieren
+:::
+::::
+
+::: {.callout-note appearance="simple" icon="false"}
+**Test:** Mit einem künstlich verschobenen Signal prüfen, bevor reale Daten angepasst werden.
+:::
+
+## Resampling und Interpolation {.fs26 .tbl}
+
+| Verfahren | Wirkung | Geeignet für | Risiko |
+|---|---|---|---|
+| Mittelwert je Intervall | glättet, verdichtet | langsame Größen | Verlust von Spitzen |
+| Letzter Wert halten | Treppenfunktion | Zustände, Sollwerte | verzögert Änderungen |
+| Lineare Interpolation | gerade Verbindung | glatte Signale | erfindet Werte in Lücken |
+| Spline | glatte Kurve | Signale mit Krümmung | Überschwinger |
+| Nächster Nachbar | kein neuer Wert | Ereignisdaten | Zeitfehler bis Intervall/2 |
+
+::: {.callout-important appearance="simple" icon="false"}
+**Regel:** Beim Herunterabtasten Anti-Alias-Filter; Lücken nicht über längere Zeit stillschweigend interpolieren.
+:::
+
+## Abbildung: Umgang mit einer Datenlücke {.hasfig}
+
+![Abbildung: Umgang mit einer Datenlücke](/vorlesung/bilder/f04_resample.png){fig-align="center" fig-alt="Abbildung: Umgang mit einer Datenlücke"}
+
+::: {.callout-note appearance="simple" icon="false"}
+**Lesart:** Lineare Interpolation und „letzten Wert halten“ erfinden Verläufe, die vom wahren Signal abweichen können: Lücken markieren statt stillschweigend füllen.
+:::
+
+## Fehlwerte: MCAR, MAR, MNAR {.fs26 .tbl}
+
+| Typ | Bedeutung | Beispiel | Folge |
+|---|---|---|---|
+| MCAR | zufällig, unabhängig von allem | zufälliger Paketverlust | Verfahren meist unkritisch |
+| MAR | abhängig von beobachteten Größen | Ausfall bei hoher Temperatur (Temperatur gemessen) | Verzerrung beherrschbar |
+| MNAR | abhängig vom fehlenden Wert selbst | Sensor sättigt bei großen Werten | systematische Verzerrung |
+
+::: {.callout-tip appearance="simple" icon="false"}
+**Merke:** Fehlen hat oft Information: Ein Sensor fällt aus, weil etwas passiert. Fehlwertmaske als Merkmal kann nützlicher sein als Auffüllen.
+:::
+
+## Abbildung: Muster fehlender Werte {.hasfig}
+
+![Abbildung: Muster fehlender Werte](/vorlesung/bilder/f04_missing.png){fig-align="center" fig-alt="Abbildung: Muster fehlender Werte"}
+
+::: {.callout-note appearance="simple" icon="false"}
+**Lesart:** Synthetisches Beispiel, fehlende Werte orange: Blöcke deuten auf Geräteausfall, verstreute Einzelwerte auf Übertragungsverluste, die Häufung bei „Drehzahl“ ab Index 140 auf wertabhängiges Fehlen.
+:::
+
+## Verfahren für Fehlwerte {.fs26 .tbl}
+
+| Verfahren | Beschreibung | Vorteil | Nachteil |
+|---|---|---|---|
+| Löschen | Zeilen oder Fenster entfernen | einfach | Datenverlust, Verzerrung |
+| Median / Mittelwert | konstanter Ersatz | robust, einfach | verzerrt Verteilung |
+| Vorwärts füllen | letzter bekannter Wert | gut bei Zuständen | friert Werte ein |
+| Interpolation | Verlauf nachzeichnen | gut bei kurzen Lücken | erfindet Dynamik |
+| Modellbasiert | Nachbarn oder Regression (z. B. k-NN, MICE†) | nutzt Struktur | Aufwand, Leckagegefahr |
+| Maske behalten | Fehlstelle als Merkmal markieren | bewahrt Information | Modell muss damit umgehen |
+
+## Ausreißer robust erkennen (Hampel-Filter) {.fs24 .codeslide}
+
+::: {.panel-tabset}
+### Python
+
+```python
+import pandas as pd
+
+def hampel(x: pd.Series, k=7, n_sigma=3.0):
+    fenster = 2 * k + 1
+    med = x.rolling(fenster, center=True).median()
+    mad = (x - med).abs().rolling(fenster, center=True).median()
+    schwelle = n_sigma * 1.4826 * mad     # 1,4826: Normalverteilungsfaktor
+    return (x - med).abs() > schwelle     # True = verdächtig
+```
+
+### Java
+
+```java
+    static boolean[] hampel(double[] x, int fenster, double schwelle) {
+        int n = x.length, h = fenster / 2;
+        boolean[] maske = new boolean[n];
+        double[] w = new double[fenster], abw = new double[fenster];
+        for (int i = 0; i < n; i++) {
+            if (Double.isNaN(x[i])) continue;
+            int k = 0;
+            for (int j = Math.max(0, i - h); j <= Math.min(n - 1, i + h); j++) if (!Double.isNaN(x[j])) w[k++] = x[j];
+            double med = median(w, k);
+            for (int j = 0; j < k; j++) abw[j] = Math.abs(w[j] - med);
+            double mad = 1.4826 * median(abw, k);
+            maske[i] = mad > 0 && Math.abs(x[i] - med) > schwelle * mad;
+        }
+        return maske;
+    }
+```
+
+:::
+- Median und MAD sind robust gegen Ausreißer selbst
+- Fenster kleiner als typische Ereignisdauer wählen
+- Markieren, nicht stillschweigend löschen
+
+[⬇ hampel.py](../code/python/hampel.py){download="hampel.py"} · [⬇ test_hampel.py](../code/python/test_hampel.py){download="test_hampel.py"} · [⬇ Hampel.java](../code/java/Hampel.java){download="Hampel.java"}
+
+::: {.callout-note appearance="simple" icon="false"}
+**Wichtig:** Ein „Ausreißer“ kann der gesuchte Fehler sein: Entscheidung gemeinsam mit der Fachseite treffen.
+:::
+
+## Abbildung: Hampel-Filter in Aktion {.hasfig}
+
+![Abbildung: Hampel-Filter in Aktion](/vorlesung/bilder/f04_hampel.png){fig-align="center" fig-alt="Abbildung: Hampel-Filter in Aktion"}
+
+::: {.callout-note appearance="simple" icon="false"}
+**Lesart:** Synthetisches Signal mit fünf eingebauten Spitzen. Fensterlänge 21 und Schwelle 6 markieren genau diese; Fensterlänge 15 und Schwelle 3 hätten 29 Punkte markiert. Die Schwelle ist ein Hyperparameter.
+:::
+
+## Sättigung, Flatlines und Sprünge erkennen {.fs28}
+
+- **Sättigung (Clipping):** Anteil der Werte am Messbereichsrand; mehr als wenige Promille ist verdächtig
+- **Flatline:** konstanter Wert über ein Fenster: Sensor ausgefallen oder eingefroren
+- **Sprünge:** sehr große Differenzen aufeinanderfolgender Werte: Wackelkontakt, Umschaltung
+- **Rauschpegel:** Standardabweichung im Ruhezustand als Gesundheitskennzahl des Sensors
+- **Dokumentation:** jede Regel mit Schwelle und Begründung im Qualitätsbericht
+
+::: {.callout-note appearance="simple" icon="false"}
+**Praxis:** Die Regeln gehören als Funktionen ins Repository und laufen bei jedem Import automatisch.
+:::
+
+## Validierungsregeln als Code {.fs24 .codeslide}
+
+:::: {.columns}
+::: {.column width="62%"}
+```text
+regeln = {
+  "zeit_monoton":    lambda d: d["ts"].is_monotonic_increasing,
+  "keine_duplikate": lambda d: not d["ts"].duplicated().any(),
+  "strom_plausibel": lambda d: d["strom_l1"].between(-50, 50).all(),
+  "fehlquote_ok":    lambda d: d["strom_l1"].isna().mean() < 0.02,
+}
+befund = {name: bool(f(df)) for name, f in regeln.items()}
+assert all(befund.values()), befund        # Pipeline bricht bei Verstoß ab
+```
+:::
+::: {.column width="38%"}
+- Regeln als Daten: leicht erweiterbar
+- Fehlschlag stoppt die Pipeline, statt falsche Daten zu laden
+- Bibliotheken wie pandera oder Great Expectations† bieten Ähnliches
+:::
+::::
+
+::: {.callout-note appearance="simple" icon="false"}
+**Hinweis:** Schwellenwerte wie −50 bis 50 A sind Beispiele und aus dem Messbereich abzuleiten.
+:::
+
+## Data Lineage und Provenienz {.fs28}
+
+- **Frage:** Woher stammt dieser Wert, wie wurde er verändert, mit welcher Version?
+- **Ebenen:** Datensatz, Tabelle, Spalte; Prozessschritt mit Code-Version
+- **Standards und Werkzeuge:** W3C PROV† als Modell, OpenLineage† als Ereignisformat
+- **Minimal im Versuch:** Quelle, Datum, Skript-Commit und Parameter je Ausgabedatei als Metadaten-Datei
+- **Nutzen:** Fehlersuche, Nachvollziehbarkeit, Audit (AI Act, Termin 11)
+
+::: {.callout-tip appearance="simple" icon="false"}
+**Merke:** Lineage beantwortet Auditfragen und beschleunigt die Fehlersuche: später nachzubauen ist teuer.
+:::
+
+## Robuste Pipelines: Idempotenz und Inkrement {.fs28}
+
+- **Idempotenz:** Ein zweiter Lauf mit denselben Daten verändert das Ergebnis nicht (kein Doppelladen)
+- **Inkrementell:** nur neue oder geänderte Daten verarbeiten (Wasserzeichen, Änderungszeit)
+- **Atomare Schritte:** in temporäre Tabelle schreiben, dann umbenennen
+- **Wiederholbar:** Rohdaten unverändert, Transformationen deterministisch
+- **Beobachtbar:** Zeilenzahlen, Dauer, Fehlerquote je Lauf protokollieren
+
+::: {.callout-note appearance="simple" icon="false"}
+**Test:** Pipeline zweimal ausführen: Zeilenzahlen und Prüfsummen müssen identisch bleiben.
+:::
+
+## Orchestrierung: Aufgaben als Graph {.fs28}
+
+- **DAG:** Aufgaben mit Abhängigkeiten ohne Zyklen (Extrahieren, Prüfen, Transformieren, Laden)
+- **Scheduler:** startet zeitgesteuert oder durch Ereignis; Wiederholung bei Fehler (Retry)
+- **Beispiele:** Apache Airflow†, Dagster†, Prefect†; für Versuche genügt ein Skript mit klaren Funktionen
+- **Parameter:** Datumsfenster als Parameter, nicht fest im Code
+- **Monitoring:** Alarm bei Fehlern und bei ausbleibenden Daten
+
+::: {.callout-note appearance="simple" icon="false"}
+**Einordnung:** Werkzeug ist zweitrangig: Entscheidend sind klare Schritte, Abhängigkeiten und Wiederholbarkeit.
+:::
+
+## CRISP-DM: Aufgaben je Phase {.fs26 .tbl}
+
+| Phase | Aufgaben | Ergebnis |
+|---|---|---|
+| Business Understanding | Ziel, Erfolgskriterien, Randbedingungen | Projektziel, Plan |
+| Data Understanding | Daten sammeln, beschreiben, prüfen | Datenbericht |
+| Data Preparation | auswählen, bereinigen, integrieren, Merkmale bilden | Modelldatensatz |
+| Modeling | Verfahren wählen, Test planen, trainieren | Modelle, Parameter |
+| Evaluation | Ergebnis gegen Ziel und Risiken prüfen | Freigabeentscheidung |
+| Deployment | Einsatz, Überwachung, Abschlussbericht | Betriebskonzept |
+
+## Alternative Prozessmodelle {.fs26 .tbl}
+
+| Modell | Merkmal | Passt zu |
+|---|---|---|
+| KDD-Prozess† | Auswahl, Vorverarbeitung, Transformation, Data Mining, Interpretation | wissenschaftliche Datenanalyse |
+| SEMMA† | Sample, Explore, Modify, Model, Assess | werkzeuggetriebene Analytik |
+| TDSP† | Team-Data-Science-Prozess mit Rollen und Artefakten | Teams, Zusammenarbeit |
+| MLOps-Lebenszyklus | Daten, Modell, Deployment, Monitoring in Schleife | Produkte im Betrieb |
+
+::: {.callout-note appearance="simple" icon="false"}
+**Hinweis:** Alle Modelle sind iterativ: Rücksprünge zu Datenaufbereitung sind der Normalfall, nicht der Fehlerfall.
+:::
+
+## Datenqualität messen und verbessern {.fs26 .tbl}
+
+| Problem | Erkennung | Maßnahme |
+|---|---|---|
+| Fehlwerte | Fehlquote je Kanal und Zeitfenster | markieren, Segment verwerfen, begründet interpolieren |
+| Ausreißer | robuste Statistik (Median, MAD), Grenzwerte | prüfen, ob Fehler oder Ereignis |
+| Sättigung | Wert am Messbereichsrand | Segment kennzeichnen |
+| Duplikate | identische Zeitstempel | deduplizieren (Regel dokumentieren) |
+| Labelfehler | Stichprobenprüfung, Konsistenz mit Betriebsdaten | Rücksprache, Mehrfachlabeln |
+
+::: {.callout-note appearance="simple" icon="false"}
+**Forschung:** SHoTClean (SIGMOD 2026) verbindet harte und weiche Bedingungen zur Bereinigung multivariater Zeitreihen.
+:::
+
+## CRISP-DM als KI-Prozessmodell {.fs28}
+
+::::: {.steps .cols3}
+::: {.step}
+::: {.step-h}
+1. 1. Business Understanding
+:::
+Ziel, Erfolgskriterien
+:::
+::: {.step}
+::: {.step-h}
+2. 2. Data Understanding
+:::
+Daten sichten, Qualität prüfen
+:::
+::: {.step}
+::: {.step-h}
+3. 3. Data Preparation
+:::
+Integration, Features
+:::
+::: {.step}
+::: {.step-h}
+4. 4. Modeling
+:::
+Verfahren wählen, trainieren
+:::
+::: {.step}
+::: {.step-h}
+5. 5. Evaluation
+:::
+Ziel erreicht? Risiken?
+:::
+::: {.step}
+::: {.step-h}
+6. 6. Deployment
+:::
+Betrieb, Monitoring, Pflege
+:::
+:::::
+
+::: {.callout-note appearance="simple" icon="false"}
+**Einordnung:** CRISP-DM (Wirth, Hipp 2000)† ist iterativ; neuere Prozesse ergänzen MLOps, Datenmonitoring und Governance.
+:::
+
+## Metadaten als Verwaltungsschale (AAS), vereinfacht {.fs24 .codeslide}
+
+:::: {.columns}
+::: {.column width="62%"}
+```json
+{
+  "idShort": "TechnischeDaten",
+  "submodelElements": [
+    {"idShort": "Nennleistung_kW", "modelType": "Property",
+     "valueType": "xs:double", "value": "5.5"},
+    {"idShort": "Abtastrate_Hz",   "modelType": "Property",
+     "valueType": "xs:int",    "value": "20000"}
+  ]
+}
+```
+:::
+::: {.column width="38%"}
+- Vereinfachte Darstellung eines Submodells
+- Typisierte Eigenschaften mit eindeutigen Namen
+- Semantische IDs verweisen auf Definitionen (hier nicht gezeigt)
+:::
+::::
+
+::: {.callout-note appearance="simple" icon="false"}
+**Hinweis:** Das AAS-Metamodell ist umfangreicher; für Versuch 3 genügt ein sinnvoll strukturiertes Submodell oder Datasheet.
+:::
+
+## Metadaten standardisieren: Verwaltungsschale {.fs28}
+
+- **Asset Administration Shell (AAS):** digitale Beschreibung eines Geräts mit Submodellen (Typenschild, technische Daten, Dokumentation, Zeitreihen)
+- **Rolle in Datenräumen:** Manufacturing-X nutzt die Verwaltungsschale zusammen mit dem Eclipse Dataspace Connector aus Catena-X
+- **Nutzen für KI:** einheitlich beschriebene Messdaten ermöglichen Wiederverwendung über Hersteller hinweg
+- **Im Versuch:** Metadaten des Antriebs als AAS-Submodell (JSON) modellieren oder als strukturiertes Datasheet ablegen
+
+::: {.callout-note appearance="simple" icon="false"}
+**Aktuell:** Fraunhofer IESE betreibt einen „AAS Dataspace for Everybody“; Factory-X ist ein BMWK-gefördertes Manufacturing-X-Projekt (Laufzeit laut Förderdaten bis 06/2026).
+:::
+
+## OPC UA: Informationsmodell in Kürze {.fs28}
+
+- **Knoten:** Objekte, Variablen, Methoden, Typen in einem Adressraum
+- **Informationsmodell:** Typen und Beziehungen lassen sich über Companion Specifications branchenweit standardisieren
+- **Kommunikation:** Client-Server und Publish/Subscribe; Sicherheit über Zertifikate
+- **Nutzen für KI:** Variablen tragen Einheit, Bereich und Beschreibung, wenn das Modell sie definiert
+- **Praxis:** Gateways übersetzen OPC UA in MQTT und Speicherformate
+
+::: {.callout-note appearance="simple" icon="false"}
+**Einordnung:** OPC UA beschreibt Maschinen im Betrieb, die Verwaltungsschale beschreibt sie über den Lebenszyklus: beide ergänzen sich.
+:::
+
+## Checkliste: Integrationsfallen {.fs28}
+
+- Zeitzonen und Sommerzeit: alles in UTC speichern
+- Einheiten: SI-Einheit im Spaltennamen oder in den Metadaten
+- Dubletten nach Wiederholungsübertragung
+- Labeldaten mit anderem Zeitbezug als Signaldaten
+- Schema-Änderungen der Quelle ohne Benachrichtigung
+- Stillschweigendes Verwerfen unlesbarer Zeilen
+
+::: {.callout-note appearance="simple" icon="false"}
+**Test:** Für jede Falle ein automatischer Test oder eine Regel im Qualitätsbericht.
+:::
+
+## Kontrollfragen Termin 4 {.fs28}
+
+- Wann bevorzugen Sie ELT gegenüber ETL? Nennen Sie zwei Gründe.
+- Wie schätzen Sie den Zeitversatz zweier Messgeräte, und wie prüfen Sie das Ergebnis?
+- Worin unterscheiden sich MCAR, MAR und MNAR, und warum ist MNAR kritisch?
+- Was bedeutet Idempotenz einer Pipeline, und wie testen Sie sie?
+- Welche CRISP-DM-Phase verursacht in Ihrem Projekt den meisten Aufwand, und warum?
+
+::: {.callout-note appearance="simple" icon="false"}
+**Selbsttest:** Antworten im Seminar mit anderen Gruppen vergleichen.
+:::
+
+# Betreute Kleingruppe: Versuch 3
+
+## Versuch 3: Integration und Metadaten {.fs26 .tbl}
+
+| Schritt | Aufgabe | Ergebnis |
+|---|---|---|
+| 1 | Mindestens drei Quellen zusammenführen (z. B. Strom CSV, Vibration JSON, Labeltabelle) | Pipeline-Skript |
+| 2 | Zeitbasis vereinheitlichen, Resampling begründen | Zeit-Check mit Abbildung |
+| 3 | Qualitätskennzahlen je Kanal berechnen (Fehlquote, Sättigung, Duplikate) | Qualitätsbericht |
+| 4 | Metadaten als AAS-Submodell oder Datasheet ablegen | JSON bzw. Markdown |
+| 5 | Integrierte Daten in die Datenbank des gewählten Systems laden | Ladeprotokoll |
+
+::: {.callout-note appearance="simple" icon="false"}
+**Nachweis:** Pipeline und Bericht im Repository; Lineage (Quelle, Version, Transformation) je Spalte dokumentiert.
+:::
+
+## Pipeline-Skelett: Schritte als Funktionen {.fs24 .codeslide}
+
+:::: {.columns}
+::: {.column width="62%"}
+```python
+def extrahieren(pfad): ...        # Rohdaten lesen, nichts ändern
+def pruefen(df):       ...        # Regeln aus der Vorlesung
+def transformieren(df): ...       # Mapping, Einheiten, Zeitbasis
+def laden(df, ziel):    ...       # in Zieltabelle oder Parquet
+
+def lauf(quelle, ziel):
+    roh = extrahieren(quelle)
+    befund = pruefen(roh)         # Befund protokollieren
+    sauber = transformieren(roh)
+    laden(sauber, ziel)
+    return befund
+```
+:::
+::: {.column width="38%"}
+- Jede Funktion einzeln testbar
+- Zweiter Lauf darf nichts verändern (Idempotenz)
+- Befund wandert in den Qualitätsbericht
+:::
+::::
+
+::: {.callout-note appearance="simple" icon="false"}
+**Hinweis:** Aufrufe protokollieren: Quelle, Zeilenzahlen, Dauer, Commit.
+:::
+
+## Qualitätsbericht: Gliederung {.fs26 .tbl}
+
+| Abschnitt | Inhalt |
+|---|---|
+| 1. Datenbasis | Quellen, Zeitraum, Umfang, Lizenz |
+| 2. Kennzahlen je Kanal | Fehlquote, Sättigung, Duplikate, Lücken |
+| 3. Zeitbasis | Versatz, Korrektur, Prüfung |
+| 4. Maßnahmen | Bereinigung und Begründung |
+| 5. Verbleibende Risiken | bekannte Mängel, Folgen für Modelle |
+| 6. Lineage | Quelle, Version, Transformation je Spalte |
+
+## Versuch 3: Bewertungsraster {.fs26 .tbl}
+
+| Kriterium | Anforderung | Punkte |
+|---|---|---|
+| Integration | mindestens drei Quellen, reproduzierbar | 30 |
+| Zeitbasis | Versatz geschätzt, begründet korrigiert | 20 |
+| Qualität | Kennzahlen und Regeln als Code | 25 |
+| Metadaten | AAS-Submodell oder Datasheet, Lineage | 15 |
+| Bericht | klare Darstellung, Grenzen benannt | 10 |
+
+## Projektskizze (1 Seite) {.fs28}
+
+- **Fragestellung:** Zustandsklassifikation, Anomalieerkennung oder Restlebensdauer?
+- **Daten:** Quelle, Umfang, Labels, bekannte Probleme
+- **Pipeline:** Datenfluss von der Quelle bis zum Modell (Skizze)
+- **Evaluation:** Metriken, Split-Strategie (nach Maschine oder Lauf), Baselines
+- **Edge-Ziel:** Zielhardware, Latenz- und Speichergrenzen
+- **Risiken:** Datenleckage, kleine Klassen, Domain Shift
+
+::: {.callout-note appearance="simple" icon="false"}
+**Abgabe:** Skizze zu Beginn von Termin 5; Grundlage der Betreuung und des Projektberichts.
+:::
+
+# Seminar: Projektskizzen
+
+## Pipeline-Entwürfe vorstellen {.fs28}
+
+- Jede Gruppe zeigt in 5 Minuten die Datenpipeline als Diagramm
+- Leitfragen: Wo entstehen Zeitversatz und Duplikate? Welche Annahmen stecken in der Bereinigung?
+- Gruppen geben schriftliches Feedback zu einer anderen Skizze (je 3 Punkte)
+- Hinweis auf Datenräume: Welche Daten dürften eines Tages über Unternehmensgrenzen geteilt werden?
+
+::: {.callout-note appearance="simple" icon="false"}
+**Ergebnis:** Überarbeitete Skizze mit Beobachtungen aus dem Feedback.
+:::
+
+## Bewertungsraster Kurzvortrag {.fs26 .tbl}
+
+| Kriterium | Anforderung | Gewicht |
+|---|---|---|
+| Fachliche Richtigkeit | Aussagen belegt, Quellen korrekt | 30 % |
+| Struktur | Problem, Idee, Evidenz, Grenzen, Folgerung | 20 % |
+| Verständlichkeit | Beispiele, Visualisierung, Zeitdisziplin | 20 % |
+| Kritische Einordnung | Grenzen, Alternativen, Bezug zum Projekt | 20 % |
+| Diskussion | beantwortet Fragen, stellt Rückfragen | 10 % |
+
+## Zusammenfassung {.fs28}
+
+- Integration scheitert häufiger an Zeit, Einheiten und Semantik als an Technik
+- Qualitätskennzahlen machen Mängel sichtbar und vergleichbar
+- CRISP-DM strukturiert den Gesamtprozess und fordert Iteration
+- Standardisierte Metadaten (AAS) ermöglichen Wiederverwendung und Datenräume
+
+::: {.callout-note appearance="simple" icon="false"}
+**Bis zum nächsten Termin:** Versuch 3 abschließen; Projektskizze überarbeiten; Seminarvortrag Technologien vorbereiten (Termin 5).
+:::
+
+## Literatur und Forschung {.fs26}
+
+- Han, Kamber: Data Mining: Concepts and Techniques
+- SHoTClean (SIGMOD 2026): multivariate Zeitreihenbereinigung
+- Whang et al.: Data collection and quality challenges in deep learning: a data-centric AI perspective (VLDB Journal 2023)†
+- Wirth, Hipp: CRISP-DM: Towards a standard process model for data mining (2000)†
+- Su, Lee: PHM-Data-Challenge-Review (arXiv:2312.16810)
+- Manufacturing-X, Factory-X, Fraunhofer IESE: AAS Dataspace for Everybody
+
+::: {.callout-note appearance="simple" icon="false"}
+**Hinweis:** † = bibliografische Angabe vor dem Einsatz prüfen (Stand der Recherche: Dezember 2026).
+:::
+

@@ -1,0 +1,8 @@
+{
+  "name": "Datengetriebene KI-Entwicklung 11M2000",
+  "dockerComposeFile": "../compose.yml",
+  "service": "workspace",
+  "workspaceFolder": "/workspace",
+  "customizations": { "vscode": { "extensions": ["quarto.quarto", "ms-python.python", "redhat.java", "vscjava.vscode-java-pack"] } },
+  "forwardPorts": [5432, 4200]
+}

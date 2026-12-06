@@ -1,0 +1,121 @@
+---
+pagetitle: "Datengetriebene (KI-)Entwicklung · HS Osnabrück"
+page-layout: custom
+format:
+  html:
+    theme: none
+    toc: false
+    css: assets/site.css
+---
+
+```{=html}
+<header class="hero"><div class="wrap">
+<div class="top"><a class="logo" href="https://www.hs-osnabrueck.de"><img src="assets/hs-logo.png" alt="Hochschule Osnabrück"></a></div>
+<p class="eyebrow">Modul 11M2000 · Master Informatik · 5 ECTS</p>
+<h1>Datengetriebene (KI-)Entwicklung</h1>
+<p class="lead">Folien, Lernskripte, Quellcode und Übungen von Messdaten und Metadaten über Datenmanagement, Lernverfahren und Zeitreihen-Foundation-Models bis zu KI-Agenten, Edge-Deployment und KI-gestützter Programmierung – mit durchgängigem Szenario (AntriebsMonitor). Prof. Dr. Heiko Tapken, Hochschule Osnabrück.</p>
+<div class="badges"><span>🐍 Python und Java</span><span>⚙️ Antriebs- und Zustandsdaten</span><span>🤖 Agenten und AI-assisted Programming</span><span>📄 Folien · Lernskript · PDF/PPTX</span></div>
+<p><a class="btn hero-btn" href="plan.html">📅 Ablaufplan ansehen</a> <a class="btn hero-btn" href="downloads.html">⬇ Alle Downloads</a></p>
+</div></header>
+<main class="wrap">
+<section class="grid">
+<article class="card">
+<div class="ch"><div class="ico">🧭</div><div><div class="kap">Termin 1</div><h2>Einführung: KI, Daten und Metadaten</h2></div></div>
+<p>Was muss über Messdaten bekannt sein, bevor ein Lernverfahren sinnvoll darauf angewendet werden kann?</p>
+<div class="tags"><span>50 Folien</span><span>Übung: Datensichtung und Steckbrief</span></div>
+<div class="links"><div class="lbl">Folien</div><div class="lnk"><a class="btn pri" href="vorlesung/vl01.html">▶ Öffnen</a></div>
+<div class="lbl">Lernskript</div><div class="lnk"><a class="btn" href="skript/vl01.html">Lesen</a></div>
+<div class="lbl">Download</div><div class="lnk"><a class="btn" href="vorlesung/downloads/vl01.pdf">⬇ PDF</a><a class="btn" href="vorlesung/downloads/vl01.pptx">⬇ PPTX</a></div><div class="lbl">Übung</div><div class="lnk"><a class="btn" href="uebung/ub01.html">Blatt 1</a></div></div>
+</article>
+<article class="card">
+<div class="ch"><div class="ico">🗄️</div><div><div class="kap">Termin 2</div><h2>Relationale DBMS, SQL und CRUD-Operationen</h2></div></div>
+<p>Wie speichere und frage ich Messkampagnen so ab, dass Stammdaten, Messwerte und Zustandslabels konsistent zusammenpassen?</p>
+<div class="tags"><span>54 Folien</span><span>Übung: SQL für Messdaten</span></div>
+<div class="links"><div class="lbl">Folien</div><div class="lnk"><a class="btn pri" href="vorlesung/vl02.html">▶ Öffnen</a></div>
+<div class="lbl">Lernskript</div><div class="lnk"><a class="btn" href="skript/vl02.html">Lesen</a></div>
+<div class="lbl">Download</div><div class="lnk"><a class="btn" href="vorlesung/downloads/vl02.pdf">⬇ PDF</a><a class="btn" href="vorlesung/downloads/vl02.pptx">⬇ PPTX</a></div><div class="lbl">Übung</div><div class="lnk"><a class="btn" href="uebung/ub02.html">Blatt 2</a></div></div>
+</article>
+<article class="card">
+<div class="ch"><div class="ico">⏱️</div><div><div class="kap">Termin 3</div><h2>NoSQL und Zeitreihen-Datenbanken</h2></div></div>
+<p>Welches Datenbanksystem passt zu welchem Zugriffsmuster, und wie belegt man die Wahl mit Messwerten statt mit Bauchgefühl?</p>
+<div class="tags"><span>50 Folien</span><span>Übung: Zeitreihen speichern</span></div>
+<div class="links"><div class="lbl">Folien</div><div class="lnk"><a class="btn pri" href="vorlesung/vl03.html">▶ Öffnen</a></div>
+<div class="lbl">Lernskript</div><div class="lnk"><a class="btn" href="skript/vl03.html">Lesen</a></div>
+<div class="lbl">Download</div><div class="lnk"><a class="btn" href="vorlesung/downloads/vl03.pdf">⬇ PDF</a><a class="btn" href="vorlesung/downloads/vl03.pptx">⬇ PPTX</a></div><div class="lbl">Übung</div><div class="lnk"><a class="btn" href="uebung/ub03.html">Blatt 3</a></div></div>
+</article>
+<article class="card">
+<div class="ch"><div class="ico">🔗</div><div><div class="kap">Termin 4</div><h2>Datenintegration, Datenqualität und Prozessmodelle</h2></div></div>
+<p>Wie werden Messdaten aus verschiedenen Quellen zu einer Datenbasis, der man ein Modell anvertrauen kann?</p>
+<div class="tags"><span>47 Folien</span><span>Übung: Integration und Datenqualität</span></div>
+<div class="links"><div class="lbl">Folien</div><div class="lnk"><a class="btn pri" href="vorlesung/vl04.html">▶ Öffnen</a></div>
+<div class="lbl">Lernskript</div><div class="lnk"><a class="btn" href="skript/vl04.html">Lesen</a></div>
+<div class="lbl">Download</div><div class="lnk"><a class="btn" href="vorlesung/downloads/vl04.pdf">⬇ PDF</a><a class="btn" href="vorlesung/downloads/vl04.pptx">⬇ PPTX</a></div><div class="lbl">Übung</div><div class="lnk"><a class="btn" href="uebung/ub04.html">Blatt 4</a></div></div>
+</article>
+<article class="card">
+<div class="ch"><div class="ico">🏗️</div><div><div class="kap">Termin 5</div><h2>Fortgeschrittenes Datenmanagement: Big Data, Datenräume, Ledger</h2></div></div>
+<p>Wie skaliert die Datenbasis vom Prüfstand auf die Flotte, und wie teilt man Daten über Unternehmensgrenzen hinweg, ohne die Kontrolle zu verlieren?</p>
+<div class="tags"><span>58 Folien</span><span>Übung: Pipeline und Speicherformate</span></div>
+<div class="links"><div class="lbl">Folien</div><div class="lnk"><a class="btn pri" href="vorlesung/vl05.html">▶ Öffnen</a></div>
+<div class="lbl">Lernskript</div><div class="lnk"><a class="btn" href="skript/vl05.html">Lesen</a></div>
+<div class="lbl">Download</div><div class="lnk"><a class="btn" href="vorlesung/downloads/vl05.pdf">⬇ PDF</a><a class="btn" href="vorlesung/downloads/vl05.pptx">⬇ PPTX</a></div><div class="lbl">Übung</div><div class="lnk"><a class="btn" href="uebung/ub05.html">Blatt 5</a></div></div>
+</article>
+<article class="card">
+<div class="ch"><div class="ico">📊</div><div><div class="kap">Termin 6</div><h2>Datenanalyse, Lernverfahren und Merkmale</h2></div></div>
+<p>Welche Fragen darf man an Daten stellen, wie lange darf man suchen, und welche Zahlen aus dem Signal tragen die Aussage?</p>
+<div class="tags"><span>51 Folien</span><span>Übung: Merkmale und Spektrum</span></div>
+<div class="links"><div class="lbl">Folien</div><div class="lnk"><a class="btn pri" href="vorlesung/vl06.html">▶ Öffnen</a></div>
+<div class="lbl">Lernskript</div><div class="lnk"><a class="btn" href="skript/vl06.html">Lesen</a></div>
+<div class="lbl">Download</div><div class="lnk"><a class="btn" href="vorlesung/downloads/vl06.pdf">⬇ PDF</a><a class="btn" href="vorlesung/downloads/vl06.pptx">⬇ PPTX</a></div><div class="lbl">Übung</div><div class="lnk"><a class="btn" href="uebung/ub06.html">Blatt 6</a></div></div>
+</article>
+<article class="card">
+<div class="ch"><div class="ico">🎯</div><div><div class="kap">Termin 7</div><h2>Klassifikation und Evaluation</h2></div></div>
+<p>Wie belastbar ist ein Klassifikator mit 99 % Genauigkeit, und welche Fehler kann sich der Betrieb leisten?</p>
+<div class="tags"><span>50 Folien</span><span>Übung: Klassifikation ehrlich bewerten</span></div>
+<div class="links"><div class="lbl">Folien</div><div class="lnk"><a class="btn pri" href="vorlesung/vl07.html">▶ Öffnen</a></div>
+<div class="lbl">Lernskript</div><div class="lnk"><a class="btn" href="skript/vl07.html">Lesen</a></div>
+<div class="lbl">Download</div><div class="lnk"><a class="btn" href="vorlesung/downloads/vl07.pdf">⬇ PDF</a><a class="btn" href="vorlesung/downloads/vl07.pptx">⬇ PPTX</a></div><div class="lbl">Übung</div><div class="lnk"><a class="btn" href="uebung/ub07.html">Blatt 7</a></div></div>
+</article>
+<article class="card">
+<div class="ch"><div class="ico">🔍</div><div><div class="kap">Termin 8</div><h2>Clustering, Anomalieerkennung und Assoziationsanalyse</h2></div></div>
+<p>Was lässt sich aus Daten ohne Labels lernen, und wie weiß man, ob das Gefundene mehr ist als Rechenartefakt?</p>
+<div class="tags"><span>46 Folien</span><span>Übung: Unüberwachtes Lernen und Anomalien</span></div>
+<div class="links"><div class="lbl">Folien</div><div class="lnk"><a class="btn pri" href="vorlesung/vl08.html">▶ Öffnen</a></div>
+<div class="lbl">Lernskript</div><div class="lnk"><a class="btn" href="skript/vl08.html">Lesen</a></div>
+<div class="lbl">Download</div><div class="lnk"><a class="btn" href="vorlesung/downloads/vl08.pdf">⬇ PDF</a><a class="btn" href="vorlesung/downloads/vl08.pptx">⬇ PPTX</a></div><div class="lbl">Übung</div><div class="lnk"><a class="btn" href="uebung/ub08.html">Blatt 8</a></div></div>
+</article>
+<article class="card">
+<div class="ch"><div class="ico">🤖</div><div><div class="kap">Termin 9</div><h2>Ausgewählte Algorithmen: Zeitreihen-Foundation-Models</h2></div></div>
+<p>Wann schlägt ein vortrainiertes Zeitreihenmodell ohne eigenes Training ein sorgfältig gebautes lokales Modell, und wie belegt man das fair?</p>
+<div class="tags"><span>59 Folien</span><span>Übung: Prognose und Agenten</span></div>
+<div class="links"><div class="lbl">Folien</div><div class="lnk"><a class="btn pri" href="vorlesung/vl09.html">▶ Öffnen</a></div>
+<div class="lbl">Lernskript</div><div class="lnk"><a class="btn" href="skript/vl09.html">Lesen</a></div>
+<div class="lbl">Download</div><div class="lnk"><a class="btn" href="vorlesung/downloads/vl09.pdf">⬇ PDF</a><a class="btn" href="vorlesung/downloads/vl09.pptx">⬇ PPTX</a></div><div class="lbl">Übung</div><div class="lnk"><a class="btn" href="uebung/ub09.html">Blatt 9</a></div></div>
+</article>
+<article class="card">
+<div class="ch"><div class="ico">📟</div><div><div class="kap">Termin 10</div><h2>Deployment von KI-Modellen auf Edge-Hardware</h2></div></div>
+<p>Passt das beste Modell aus dem Labor in 256 KB Speicher und 50 ms Latenz, und was verliert man auf dem Weg dorthin?</p>
+<div class="tags"><span>53 Folien</span><span>Übung: Edge: Quantisierung und Drift</span></div>
+<div class="links"><div class="lbl">Folien</div><div class="lnk"><a class="btn pri" href="vorlesung/vl10.html">▶ Öffnen</a></div>
+<div class="lbl">Lernskript</div><div class="lnk"><a class="btn" href="skript/vl10.html">Lesen</a></div>
+<div class="lbl">Download</div><div class="lnk"><a class="btn" href="vorlesung/downloads/vl10.pdf">⬇ PDF</a><a class="btn" href="vorlesung/downloads/vl10.pptx">⬇ PPTX</a></div><div class="lbl">Übung</div><div class="lnk"><a class="btn" href="uebung/ub10.html">Blatt 10</a></div></div>
+</article>
+<article class="card">
+<div class="ch"><div class="ico">🏁</div><div><div class="kap">Termin 11</div><h2>Anwendungen, Grenzen, Recht und Abschluss</h2></div></div>
+<p>Was darf, was kann und was sollte ein datengetriebenes System in einem sicherheitsrelevanten technischen Produkt leisten?</p>
+<div class="tags"><span>58 Folien</span><span>Übung: KI-gestützt arbeiten, prüfen, einordnen</span></div>
+<div class="links"><div class="lbl">Folien</div><div class="lnk"><a class="btn pri" href="vorlesung/vl11.html">▶ Öffnen</a></div>
+<div class="lbl">Lernskript</div><div class="lnk"><a class="btn" href="skript/vl11.html">Lesen</a></div>
+<div class="lbl">Download</div><div class="lnk"><a class="btn" href="vorlesung/downloads/vl11.pdf">⬇ PDF</a><a class="btn" href="vorlesung/downloads/vl11.pptx">⬇ PPTX</a></div><div class="lbl">Übung</div><div class="lnk"><a class="btn" href="uebung/ub11.html">Blatt 11</a></div></div>
+</article>
+</section>
+<section class="uebs"><h3>Übungsblätter</h3><p class="uhint">Ausgabe im Termin <em>x</em>, Bearbeitung in der betreuten Kleingruppe, Abgabe im Termin <em>x</em>+1. Datenbasis: <a href="uebung/daten/antrieb_messung.csv">antrieb_messung.csv</a>, <a href="uebung/daten/lager_merkmale.csv">lager_merkmale.csv</a>, <a href="uebung/daten/lager_signal.csv">lager_signal.csv</a> (erzeugt mit <a href="uebung/daten/erzeuge_daten.py">erzeuge_daten.py</a>).</p>
+<table><thead><tr><th>Blatt</th><th>Thema</th><th>Ausgabe → Abgabe</th><th></th></tr></thead><tbody><tr><td><strong>Blatt 1</strong></td><td>Datensichtung und Steckbrief</td><td>Termin 1 → 2</td><td><a class="btn pri" href="uebung/ub01.html">Aufgaben</a><a class="btn" href="uebung/downloads/Uebung01_Aufgabenblatt.docx">⬇ DOCX</a></td></tr><tr><td><strong>Blatt 2</strong></td><td>SQL für Messdaten</td><td>Termin 2 → 3</td><td><a class="btn pri" href="uebung/ub02.html">Aufgaben</a><a class="btn" href="uebung/downloads/Uebung02_Aufgabenblatt.docx">⬇ DOCX</a></td></tr><tr><td><strong>Blatt 3</strong></td><td>Zeitreihen speichern</td><td>Termin 3 → 4</td><td><a class="btn pri" href="uebung/ub03.html">Aufgaben</a><a class="btn" href="uebung/downloads/Uebung03_Aufgabenblatt.docx">⬇ DOCX</a></td></tr><tr><td><strong>Blatt 4</strong></td><td>Integration und Datenqualität</td><td>Termin 4 → 5</td><td><a class="btn pri" href="uebung/ub04.html">Aufgaben</a><a class="btn" href="uebung/downloads/Uebung04_Aufgabenblatt.docx">⬇ DOCX</a></td></tr><tr><td><strong>Blatt 5</strong></td><td>Pipeline und Speicherformate</td><td>Termin 5 → 6</td><td><a class="btn pri" href="uebung/ub05.html">Aufgaben</a><a class="btn" href="uebung/downloads/Uebung05_Aufgabenblatt.docx">⬇ DOCX</a></td></tr><tr><td><strong>Blatt 6</strong></td><td>Merkmale und Spektrum</td><td>Termin 6 → 7</td><td><a class="btn pri" href="uebung/ub06.html">Aufgaben</a><a class="btn" href="uebung/downloads/Uebung06_Aufgabenblatt.docx">⬇ DOCX</a></td></tr><tr><td><strong>Blatt 7</strong></td><td>Klassifikation ehrlich bewerten</td><td>Termin 7 → 8</td><td><a class="btn pri" href="uebung/ub07.html">Aufgaben</a><a class="btn" href="uebung/downloads/Uebung07_Aufgabenblatt.docx">⬇ DOCX</a></td></tr><tr><td><strong>Blatt 8</strong></td><td>Unüberwachtes Lernen und Anomalien</td><td>Termin 8 → 9</td><td><a class="btn pri" href="uebung/ub08.html">Aufgaben</a><a class="btn" href="uebung/downloads/Uebung08_Aufgabenblatt.docx">⬇ DOCX</a></td></tr><tr><td><strong>Blatt 9</strong></td><td>Prognose und Agenten</td><td>Termin 9 → 10</td><td><a class="btn pri" href="uebung/ub09.html">Aufgaben</a><a class="btn" href="uebung/downloads/Uebung09_Aufgabenblatt.docx">⬇ DOCX</a></td></tr><tr><td><strong>Blatt 10</strong></td><td>Edge: Quantisierung und Drift</td><td>Termin 10 → 11</td><td><a class="btn pri" href="uebung/ub10.html">Aufgaben</a><a class="btn" href="uebung/downloads/Uebung10_Aufgabenblatt.docx">⬇ DOCX</a></td></tr><tr><td><strong>Blatt 11</strong></td><td>KI-gestützt arbeiten, prüfen, einordnen</td><td>Termin 11 → Abschluss</td><td><a class="btn pri" href="uebung/ub11.html">Aufgaben</a><a class="btn" href="uebung/downloads/Uebung11_Aufgabenblatt.docx">⬇ DOCX</a></td></tr></tbody></table></section>
+<section class="howto"><h3>So arbeiten Sie mit den Folien</h3>
+<div class="how"><div><strong>Navigieren</strong><p><kbd>→</kbd> <kbd>Leertaste</kbd> weiter · <kbd>F</kbd> Vollbild · <kbd>O</kbd> Übersicht · <kbd>M</kbd> Menü</p></div>
+<div><strong>📄 Lernskript</strong><p>Alle Folien als eine lange Seite – zum Nachlesen, Durchsuchen (<kbd>Strg</kbd>+<kbd>F</kbd>) und Drucken. Es enthält zusätzlich vertiefende Folien zu Agenten und KI-gestützter Programmierung.</p></div>
+<div><strong>💻 Code</strong><p>Beispiele liegen in Python und Java vor und sind in den Folien als Download verlinkt (siehe <a href="downloads.html">Downloads</a>).</p></div></div></section>
+<section class="feedback"><div><h3>✏️ Fehler gefunden? Eine Idee?</h3><p>Hinweise zu Folien und Übungen erscheinen als Issue im GitHub-Repository der Vorlesung. Dafür brauchen Sie ein kostenloses GitHub-Konto – bitte keine persönlichen Daten eintragen.</p></div>
+<div><a class="btn pri" href="https://github.com/htapken/DatengetriebeneKIEntwicklung/issues/new">✏️ Hinweis geben</a></div></section>
+</main>
+<footer class="foot"><div class="wrap">© 2026 Prof. Dr. Heiko Tapken, Hochschule Osnabrück · Lizenz: <a href="https://creativecommons.org/licenses/by/4.0/deed.de">CC BY 4.0</a> · <a href="https://github.com/htapken/DatengetriebeneKIEntwicklung">Quellcode auf GitHub</a></div></footer>
+```

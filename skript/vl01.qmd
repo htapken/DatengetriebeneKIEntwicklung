@@ -1,0 +1,12 @@
+---
+title: "Termin 1 · Einführung: KI, Daten und Metadaten"
+subtitle: "Lernskript: alle Folien als eine Seite zum Nachlesen, Durchsuchen und Drucken"
+format:
+  html:
+    toc: true
+    toc-depth: 2
+---
+
+[▶ Folien](../vorlesung/vl01.html) · [⬇ PDF](../vorlesung/downloads/vl01.pdf) · [⬇ PPTX](../vorlesung/downloads/vl01.pptx)
+
+{{< include ../vorlesung/_vl01-inhalt.qmd >}}

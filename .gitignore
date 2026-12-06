@@ -1,0 +1,9 @@
+_site/
+_site-lehre/
+.quarto/
+__pycache__/
+*.pyc
+/.jupyter_cache/
+
+/.quarto/
+**/*.quarto_ipynb

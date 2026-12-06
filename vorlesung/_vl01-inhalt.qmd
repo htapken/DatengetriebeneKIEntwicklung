@@ -1,0 +1,868 @@
+<!-- Automatisch aus tools/conv erzeugt; Inhalt hier pflegen: Folien und Lernskript binden diese Datei ein -->
+
+## Agenda {.fs26}
+
+- Überblick: Das Modul, die 11 Termine und das Szenario AntriebsMonitor
+- Begriffe und Prozesskette: KI, ML, Deep Learning, Edge
+- Messdaten verstehen: Abtastung, Aliasing, Auflösung, Zeitbasis
+- Daten, Metadaten, Qualität, Standards (OPC UA, MQTT, AAS)
+- Labels, Lizenzen, Reproduzierbarkeit, Datasheets
+- Organisation: Versuche, Seminar, Prüfung
+
+## Lernziele {.fs22}
+
+:::: {.columns .cards}
+::: {.column width="33%"}
+::: {.card-h}
+Wissen
+:::
+- Begriffe KI, ML, DL und Data Science
+- Stationen der Prozesskette bis zum Edge-Deployment
+- Arten von Daten und Metadaten
+:::
+::: {.column width="33%"}
+::: {.card-h}
+Verstehen
+:::
+- Warum Datenmanagement der Enabler für KI ist
+- Regelbasierte und datengetriebene Ansätze unterscheiden
+- Dimensionen der Datenqualität deuten
+:::
+::: {.column width="33%"}
+::: {.card-h}
+Anwenden
+:::
+- Metadaten eines Messdatensatzes bestimmen
+- Datenqualität erstmals prüfen (Python)
+- Projektthema im Szenario eingrenzen
+:::
+::::
+
+::: {.callout-note appearance="simple" icon="false"}
+**Leitfrage:** Was muss über Messdaten bekannt sein, bevor ein Lernverfahren sinnvoll darauf angewendet werden kann?
+:::
+
+## Ablauf dieses Termins (4 SWS = 180 min) {.fs28}
+
+::::: {.steps .cols3}
+::: {.step}
+::: {.step-h}
+1. Vorlesung (90 min)
+:::
+- Warum datengetrieben?
+- Begriffe und Prozesskette
+- Daten, Metadaten, Qualität
+- Szenario AntriebsMonitor
+:::
+::: {.step}
+::: {.step-h}
+2. Betreute Kleingruppe (75 min)
+:::
+- Python-Umgebung einrichten
+- Datensatz wählen und sichten
+- Metadaten und Qualität erfassen
+- Gruppen bilden
+:::
+::: {.step}
+::: {.step-h}
+3. Seminar (15 min)
+:::
+- Seminarformat und Themenliste
+- Vergabe der Kurzvorträge
+- Hinweise zur Literaturrecherche
+:::
+:::::
+
+::: {.callout-note appearance="simple" icon="false"}
+**Nachweis und Meilenstein:** Gruppen sind gebildet, Datensatz und Seminarthema sind gewählt; ein Steckbrief des Datensatzes liegt vor.
+:::
+
+# Vorlesung: Warum datengetriebene Entwicklung?
+
+## Das Modul auf einen Blick {.fs28}
+
+::::: {.steps .cols3}
+::: {.step}
+::: {.step-h}
+1. Daten erfassen
+:::
+Messung, Abtastung, Zeitbasis (Termin 1)
+:::
+::: {.step}
+::: {.step-h}
+2. Daten speichern
+:::
+SQL, NoSQL, Zeitreihen (Termine 2 und 3)
+:::
+::: {.step}
+::: {.step-h}
+3. Daten integrieren
+:::
+Qualität, Prozessmodelle (Termin 4)
+:::
+::: {.step}
+::: {.step-h}
+4. Daten skalieren
+:::
+Warehouse, Lake, Datenräume (Termin 5)
+:::
+::: {.step}
+::: {.step-h}
+5. Daten lernen
+:::
+Analyse, Klassifikation, Clustering, Foundation Models (Termine 6 bis 9)
+:::
+::: {.step}
+::: {.step-h}
+6. Deployment
+:::
+Edge, Betrieb, Recht (Termine 10 und 11)
+:::
+:::::
+
+::: {.callout-note appearance="simple" icon="false"}
+**Leitidee:** Von der Messung bis zum Modell auf dem Gerät: Jede Stufe liefert die Voraussetzung der nächsten.
+:::
+
+## Kompetenzlandkarte: 11 Termine {.fs26 .tbl}
+
+| Termin | Thema | Ergebnis |
+|---|---|---|
+| 1 | KI, Daten, Metadaten | Steckbrief des Datensatzes |
+| 2 bis 3 | Relationale und NoSQL-/Zeitreihen-DBMS | Versuche 1 und 2 |
+| 4 | Integration, Qualität, Prozessmodelle | Versuch 3, Projektskizze |
+| 5 | Warehouse, Lake, Datenräume, Ledger | Pipeline, Seminar Technologien |
+| 6 bis 8 | Analyse, Klassifikation, Clustering | Versuch 4, Seminar Anwendungen |
+| 9 | Foundation Models für Zeitreihen | Experiment, Seminar Methoden |
+| 10 | Deployment auf Edge-Hardware | Versuch 5 |
+| 11 | Recht, Grenzen, Abschluss | Präsentation, Berichtscheck |
+
+## Abbildung: Zeitaufteilung über das Semester {.hasfig}
+
+![Abbildung: Zeitaufteilung über das Semester](/vorlesung/bilder/f01_zeit.png){fig-align="center" fig-alt="Abbildung: Zeitaufteilung über das Semester"}
+
+::: {.callout-note appearance="simple" icon="false"}
+**Lesart:** Jeder Termin hat 180 min: Die Vorlesung bleibt bei 90 min, die übrigen 90 min verschieben sich von den Versuchen (Kleingruppe) im Semesterverlauf zum Seminar.
+:::
+
+## Drei Beispielszenarien {.fs28}
+
+:::: {.columns .cards}
+::: {.column width="33%"}
+::: {.card-h}
+Antrieb
+:::
+- Motorstrom und Vibration
+- Lagerschaden früh erkennen
+- Edge-Modell am Motor
+:::
+::: {.column width="33%"}
+::: {.card-h}
+Batterie
+:::
+- Spannung, Strom, Temperatur
+- Alterung und Restkapazität schätzen
+- Flotte statt Einzelzelle
+:::
+::: {.column width="33%"}
+::: {.card-h}
+Netz und Energie
+:::
+- Last- und Erzeugungsdaten
+- Prognose und Anomalien
+- Datenräume zwischen Betreibern
+:::
+::::
+
+::: {.callout-note appearance="simple" icon="false"}
+**Gemeinsam:** Zeitreihen mit Labels, unterschiedliche Abtastraten, knappe Ausfalldaten, Anforderungen an Echtzeit und Nachvollziehbarkeit.
+:::
+
+## Warum scheitern KI-Projekte oft an den Daten? {.fs28}
+
+- **Zu wenige oder unrepräsentative Daten:** Fehlerfälle sind selten, Betriebspunkte fehlen
+- **Falsche oder fehlende Labels:** Zustand und Signal zeitlich nicht sauber verknüpft
+- **Unklare Messbedingungen:** Sensorposition, Kalibrierung, Firmware sind nicht dokumentiert
+- **Leckage in der Evaluation:** zu gute Ergebnisse im Labor, schlechte im Feld
+- **Fehlende Betriebsfähigkeit:** Modell passt nicht auf die Zielhardware, Drift wird nicht bemerkt
+
+::: {.callout-warning appearance="simple" icon="false"}
+**Folge:** Die Struktur des Moduls folgt diesen Risiken: erst Daten, dann Modelle, dann Betrieb.
+:::
+
+## KI-Werkzeuge im Modul: erlaubt, aber nachweispflichtig {.fs28}
+
+- **Erlaubt:** Programmierassistenten, Chatmodelle und Agenten für Code, Texte und Recherche, soweit die Prüfungsordnung nichts anderes vorgibt
+- **Verantwortung:** Sie verantworten jede Zeile und jede Aussage in Ihrem Bericht, unabhängig davon, wer sie erzeugt hat
+- **Nachweis:** Eine Transparenzerklärung nennt Werkzeug, Version, Zweck und Art der Prüfung (Vorlage in Termin 11)
+- **Daten:** Keine nicht öffentlichen oder personenbezogenen Messdaten in externe Dienste hochladen; lokale Modelle sind möglich
+- **Prüfpflicht:** Erzeugter Code gilt erst nach Tests und Review als Ergebnis (Termin 11: Test-first mit KI)
+
+::: {.callout-note appearance="simple" icon="false"}
+**Leitidee:** Das Modul trainiert genau die Fähigkeit, die beim Einsatz von KI-Werkzeugen den Unterschied macht: Ergebnisse überprüfbar machen und bewerten.
+:::
+
+## Warum Datenkompetenz in der Elektrotechnik? {.fs28}
+
+- **Datenquellen:** Antriebe, Leistungselektronik, Batteriesysteme, Netze, Wearables, Industrie-4.0-Anlagen
+- **Datenmengen:** Ein 3-Achs-Vibrationssensor mit 20 kHz und 2 Byte je Wert erzeugt 120 kB/s, also rund 10 GB pro Tag und Sensor
+- **Polystrukturiert:** Zeitreihen, Ereignislogs, Konfigurationen, Stammdaten, Bilder und Texte
+- **Konsequenz:** Ohne Datenbanken und Datenmanagement sind diese Daten nicht mehr beherrschbar; ohne belastbare Daten gibt es keine verlässliche KI
+- **Leitidee des Moduls:** erst die Datenbasis (Enabler), dann die KI-Entwicklung bis zum Edge-Deployment
+
+::: {.callout-tip appearance="simple" icon="false"}
+**Merke:** Der größte Teil des Aufwands in KI-Projekten liegt in Beschaffung, Integration und Qualitätssicherung der Daten, nicht im Training.
+:::
+
+::: notes
+Rechnung zur Datenmenge: 20.000 Werte/s x 3 Achsen x 2 Byte = 120.000 Byte/s; mal 86.400 s ergibt etwa 10,4 GB pro Tag.
+:::
+
+## Begriffe: KI, ML, Deep Learning, Data Science {.fs26 .tbl}
+
+| Begriff | Kurzdefinition | Beispiel in der Elektrotechnik |
+|---|---|---|
+| Künstliche Intelligenz | Verfahren, die Aufgaben lösen, für die sonst menschliche Intelligenz nötig wäre | automatische Fehlerdiagnose an Antrieben |
+| Maschinelles Lernen | Zusammenhänge werden aus Daten gelernt statt als Regeln programmiert | Klassifikation von Lagerzuständen |
+| Deep Learning | ML mit tiefen neuronalen Netzen, die Merkmale selbst lernen | 1D-CNN auf Rohsignalen der Vibration |
+| Data Science | Methodik von der Datenbeschaffung bis zur Erkenntnis | Auswertung einer Messkampagne |
+| Foundation Model | großes, vortrainiertes Modell für viele Aufgaben | Zeitreihenmodelle wie Chronos-2 oder Moirai 2.0 |
+
+::: notes
+Foundation Models für Zeitreihen werden in Termin 9 vertieft.
+:::
+
+## Regelbasiert oder datengetrieben? {.fs28}
+
+:::: {.columns .cards}
+::: {.column width="50%"}
+::: {.card-h}
+Regelbasiert
+:::
+- Expertenwissen als Schwellwerte, Kennlinien, Gleichungen
+- transparent und nachvollziehbar
+- geringer Datenbedarf
+- skaliert schlecht bei Varianten und hochdimensionalen Signalen
+:::
+::: {.column width="50%"}
+::: {.card-h}
+Datengetrieben
+:::
+- Modell wird aus Daten gelernt
+- findet Muster, die Experten nicht formulieren können
+- benötigt viele, gut beschriebene Daten
+- Risiken: Datenleckage, Drift, schwere Erklärbarkeit
+:::
+::::
+
+::: {.callout-note appearance="simple" icon="false"}
+**Praxis:** Hybride Ansätze (physikalisch informierte Modelle, Digitale Zwillinge, synthetische Daten) verbinden beide Seiten und sind aktuelles Thema der PHM-Forschung.
+:::
+
+## Prozesskette: von der Messung zum Edge-Modell {.fs28}
+
+::::: {.steps .cols3}
+::: {.step}
+::: {.step-h}
+1. 1. Erfassen
+:::
+Sensorik, Abtastung, Zeitstempel
+:::
+::: {.step}
+::: {.step-h}
+2. 2. Speichern
+:::
+DBMS, Zeitreihen-DB, Data Lake
+:::
+::: {.step}
+::: {.step-h}
+3. 3. Integrieren, aufbereiten
+:::
+ETL, Bereinigung, Qualität
+:::
+::: {.step}
+::: {.step-h}
+4. 4. Analysieren, lernen
+:::
+Merkmale, Modelle, Validierung
+:::
+::: {.step}
+::: {.step-h}
+5. 5. Bewerten, freigeben
+:::
+Metriken, Dokumentation, Recht
+:::
+::: {.step}
+::: {.step-h}
+6. 6. Deployen, überwachen
+:::
+Edge-Hardware, Drift, Updates
+:::
+:::::
+
+::: {.callout-note appearance="simple" icon="false"}
+**Roter Faden:** Termine 2 bis 5: Schritte 2 und 3. Termine 6 bis 9: Schritt 4. Termin 10: Schritt 6. Termin 11: Schritt 5 und Abschluss.
+:::
+
+## Daten und Metadaten {.fs26 .tbl}
+
+| Ebene | Inhalt | Beispiel AntriebsMonitor |
+|---|---|---|
+| Rohdaten | Messwerte mit Zeitstempel | Vibration, Motorstrom, Temperatur |
+| Stammdaten | Beschreibung der Objekte | Motor, Lager, Sensor, Prüfstand |
+| Technische Metadaten | Wie wurde gemessen? | Abtastrate, Einheit, Sensortyp, Kalibrierung |
+| Fachliche Metadaten | Unter welchen Bedingungen? | Drehzahl, Last, Fehlerzustand (Label) |
+| Herkunft (Lineage) | Woher, in welcher Version, wie verarbeitet? | Quelle, Skriptversion, Filter, Resampling |
+
+::: {.callout-tip appearance="simple" icon="false"}
+**Merke:** Ohne Metadaten sind Messwerte nicht interpretierbar: eine Zahl ohne Einheit, Abtastrate und Betriebspunkt ist kein Befund.
+:::
+
+## Strukturgrad von Daten {.fs28}
+
+:::: {.columns .cards}
+::: {.column width="33%"}
+::: {.card-h}
+Strukturiert
+:::
+- Tabellen, Stammdaten
+- ein Messwert pro Zeile
+- relationale DBMS (Termin 2)
+:::
+::: {.column width="33%"}
+::: {.card-h}
+Semistrukturiert
+:::
+- JSON, XML, MQTT-Nachrichten
+- Logs, Konfigurationsdateien
+- Dokument-DBMS (Termin 3)
+:::
+::: {.column width="33%"}
+::: {.card-h}
+Unstrukturiert
+:::
+- Bilder, Wärmebilder, Audio
+- Freitext, Wartungsberichte
+- Objektspeicher, Data Lake
+:::
+::::
+
+::: {.callout-note appearance="simple" icon="false"}
+**Polystrukturiert:** Reale Projekte mischen alle drei Klassen. Die Architektur muss sie gemeinsam adressierbar machen (Termine 4 und 5).
+:::
+
+## Dimensionen der Datenqualität {.fs26 .tbl}
+
+| Dimension | Leitfrage | Typischer Befund bei Messdaten |
+|---|---|---|
+| Vollständigkeit | Fehlen Werte oder Zeitabschnitte? | Lücken durch Sensorausfall, Pufferüberlauf |
+| Korrektheit | Stimmen die Werte mit der Realität überein? | Offset, Drift, Sättigung (Clipping) |
+| Konsistenz | Passen Quellen zusammen? | unterschiedliche Zeitbasen und Einheiten |
+| Aktualität | Wie alt sind die Daten? | Daten aus altem Betriebszustand |
+| Eindeutigkeit | Gibt es Duplikate? | doppelte Sätze nach Neuübertragung |
+| Plausibilität | Liegen Werte im physikalisch möglichen Bereich? | negative Drehzahl, Temperatur über Sensorgrenze |
+
+## FAIR-Prinzipien und Datasheets für Datensätze {.fs28}
+
+- **FAIR†:** Daten sollen auffindbar, zugänglich, interoperabel und wiederverwendbar sein
+- **Datasheets for Datasets†:** strukturierte Dokumentation von Motivation, Zusammensetzung, Erhebung, Aufbereitung, Nutzung und Pflege
+- **Data-centric AI†:** Datenqualität und -pflege werden systematisch verbessert, nicht nur das Modell
+- **Im Modul:** Jede Gruppe liefert zu ihrem Datensatz ein Datasheet als Teil des Projektberichts
+- **Aktueller Bezug:** Der PHM-Data-Challenge-Review von Su und Lee nennt fehlende Werte, Klassenungleichgewicht und Domain Shift als zentrale Datenprobleme
+
+::: {.callout-note appearance="simple" icon="false"}
+**Literatur:** Sculley et al. (NeurIPS 2015)†: Hidden Technical Debt in Machine Learning Systems. Gebru et al. (CACM 2021)†: Datasheets for Datasets.
+:::
+
+## Szenario AntriebsMonitor: Datensätze {.fs26 .tbl}
+
+| Datensatz | Inhalt | Hinweis |
+|---|---|---|
+| NASA Prognostics Data Repository | Run-to-failure-Daten u. a. zu Lagern und Batterien | über die PHM Society gespiegelt |
+| Paderborner Lagerdatensatz† | Motorstrom und Vibration bei Lagerschäden | Lessmeier et al., PHME 2016† |
+| Hydraulik-Aktuator-Datensatz | Zustandsüberwachung für maschinelles Lernen | Adams et al., IJPHM 2026 |
+| PHM-Data-Challenges 2025 und 2026 | Triebwerks- bzw. Leistungselektronikdaten | aktuelle Wettbewerbsdaten der PHM Society |
+| Eigenmessung | Beschleunigungssensor an Mikrocontroller oder Raspberry Pi | Messaufbau im Labor |
+
+::: {.callout-tip appearance="simple" icon="false"}
+**Aufgabe:** Jede Gruppe wählt einen Datensatz und bleibt für alle fünf Versuche dabei, damit die Pipeline über das Semester wächst.
+:::
+
+# Vertiefung: Messdaten verstehen
+
+## Datenmengen und Datenraten rechnen {.fs26 .tbl}
+
+| Quelle | Rechnung | Datenrate | Pro Tag |
+|---|---|---|---|
+| Vibration, 3 Achsen | 3 x 20.000 Hz x 2 Byte | 120 kB/s | rund 10,4 GB |
+| Motorstrom, 3 Phasen | 3 x 10.000 Hz x 2 Byte | 60 kB/s | rund 5,2 GB |
+| Temperatur | 1 Hz x 4 Byte | 4 B/s | rund 0,35 MB |
+| Kamera, 1 MPixel, 8 Bit, 30 Bilder/s | 1 MB x 30 | 30 MB/s | rund 2,6 TB |
+
+::: {.callout-tip appearance="simple" icon="false"}
+**Merke:** Die Kamera dominiert alles: Datenmengen vor der Architekturentscheidung rechnen, nicht schätzen.
+:::
+
+## Abbildung: Datenraten im Vergleich {.hasfig}
+
+![Abbildung: Datenraten im Vergleich](/vorlesung/bilder/f01_rates.png){fig-align="center" fig-alt="Abbildung: Datenraten im Vergleich"}
+
+::: {.callout-note appearance="simple" icon="false"}
+**Lesart:** Logarithmische Skala: Die Kamera erzeugt rund 250-mal mehr Daten als der Vibrationssensor und rund 7,5 Millionen Mal mehr als die Temperaturmessung.
+:::
+
+## Abtastung und Nyquist-Kriterium {.fs28}
+
+- **Abtasttheorem:** Ein Signal mit höchster Frequenz f_max lässt sich ohne Informationsverlust abtasten, wenn f_s größer als 2 · f_max ist
+- **Praxis:** Faktor 2,5 bis 5 wählen, da reale Filter nicht ideal sind
+- **Beispiel Lagerdiagnose:** Relevante Frequenzen bis 5 kHz verlangen mindestens 10 kHz, besser 20 bis 25 kHz
+- **Zu hoch abgetastet:** mehr Daten, mehr Rauschen, höhere Kosten ohne Informationsgewinn
+- **Zu niedrig abgetastet:** Aliasing, die Information ist unwiederbringlich verfälscht
+
+::: {.callout-important appearance="simple" icon="false"}
+**Regel:** Die Abtastrate gehört zu den wichtigsten Metadaten: Sie begrenzt, welche Merkmale überhaupt berechnet werden können.
+:::
+
+## Aliasing und Anti-Alias-Filter {.fs28}
+
+- **Alias-Frequenz:** Ein Anteil mit Frequenz f erscheint bei |f − k · f_s| für das passende ganze k
+- **Beispiel:** 7 kHz bei f_s = 10 kHz erscheint bei 3 kHz und ist vom echten 3-kHz-Signal nicht zu unterscheiden
+- **Gegenmittel:** analoger Tiefpass vor dem Wandler (Anti-Alias-Filter) mit Grenzfrequenz unter f_s / 2
+- **Digital:** Beim Herunterabtasten erst tiefpassfiltern, dann Werte weglassen (decimate)
+- **Erkennung:** Spektrallinien, die sich mit der Abtastrate verschieben
+
+::: {.callout-note appearance="simple" icon="false"}
+**Praxis:** Aliasing im Datensatz kann kein späteres Verfahren korrigieren. Im Steckbrief den Filter und die Abtastrate prüfen.
+:::
+
+## Abbildung: Aliasing im Zeitbereich {.hasfig}
+
+![Abbildung: Aliasing im Zeitbereich](/vorlesung/bilder/f01_alias.png){fig-align="center" fig-alt="Abbildung: Aliasing im Zeitbereich"}
+
+::: {.callout-note appearance="simple" icon="false"}
+**Lesart:** Ein 7-kHz-Signal, mit 10 kHz abgetastet, liefert dieselben Abtastwerte wie ein 3-kHz-Signal (synthetisches Beispiel). Aus den Werten ist der Unterschied nicht mehr rekonstruierbar.
+:::
+
+## Auflösung von Analog-Digital-Wandlern {.fs28}
+
+- **Quantisierungsstufe:** LSB = Messbereich / 2\^N; bei 16 Bit und ±10 V sind das 20 V / 65.536 ≈ 0,305 mV
+- **Idealer Signal-Rausch-Abstand:** etwa 6,02 · N + 1,76 dB; 16 Bit ergeben rund 98 dB
+- **Effektive Bits:** reale Wandler erreichen weniger, Rauschen und Linearitätsfehler zählen
+- **Aussteuerung:** zu kleine Signale nutzen wenige Stufen, zu große werden abgeschnitten (Clipping)
+- **Folgen für KI:** Werte aus 12-Bit-Sensoren lassen sich nicht sinnvoll mit 6 Nachkommastellen interpretieren
+
+::: {.callout-tip appearance="simple" icon="false"}
+**Merke:** Die Datenbank speichert Zahlen mit beliebiger Genauigkeit, aber nur die Quantisierung des Wandlers trägt Information.
+:::
+
+## Abbildung: Quantisierung und Auflösung {.hasfig}
+
+![Abbildung: Quantisierung und Auflösung](/vorlesung/bilder/f01_adc.png){fig-align="center" fig-alt="Abbildung: Quantisierung und Auflösung"}
+
+::: {.callout-note appearance="simple" icon="false"}
+**Lesart:** Links: Eine 3-Bit-Quantisierung (8 Stufen) verfälscht eine Sinusschwingung sichtbar. Rechts: Jedes zusätzliche Bit erhöht den idealen Signal-Rausch-Abstand um etwa 6 dB.
+:::
+
+## Messunsicherheit: Rauschen, Offset, Drift {.fs26 .tbl}
+
+| Fehlerart | Ursache | Wirkung auf Merkmale | Gegenmaßnahme |
+|---|---|---|---|
+| Zufälliges Rauschen | Elektronik, Umgebung | verbreitert Verteilungen | Mittelung, Filter |
+| Offset | Sensor-Nullpunkt | verschiebt Mittelwert | Kalibrierung, Hochpass |
+| Verstärkungsfehler | Sensitivität | skaliert RMS | Referenzmessung |
+| Drift | Temperatur, Alterung | langsame Verschiebung | regelmäßig kalibrieren |
+| Sättigung | falscher Bereich | abgeschnittene Spitzen | Bereich anpassen |
+
+## Zeitstempel und Zeitbasen {.fs28}
+
+- **Uhrentypen:** Rechneruhr (NTP, Millisekunden), Präzisionszeit (PTP, Mikrosekunden), Zähler im Messgerät (relative Zeit)
+- **Zeitformat:** ISO 8601 mit Zeitzone (UTC) speichern, Anzeige später umrechnen
+- **Drift:** Uhren laufen auseinander; bei mehreren Geräten gemeinsame Zeitquelle oder Synchronisationsmarken
+- **Abtastzeit:** Zeitstempel pro Messwert oder Start plus Abtastrate (kompakter, aber Ausfälle sichtbar machen)
+- **Latenz:** Zeitpunkt der Messung ist nicht der Zeitpunkt der Ankunft im System
+
+::: {.callout-note appearance="simple" icon="false"}
+**Fehlerquelle:** Verwechslung von Messzeit und Eingangszeit verschiebt Ereignisse und zerstört die Zuordnung zu Labels.
+:::
+
+## Skalenniveaus und Datentypen {.fs26 .tbl}
+
+| Niveau | Eigenschaft | Beispiel | Erlaubte Auswertung |
+|---|---|---|---|
+| Nominal | Kategorien ohne Ordnung | Zustand: gesund, Lagerschaden | Häufigkeit, Modus |
+| Ordinal | Ordnung, ungleiche Abstände | Schweregrad 1 bis 5 | Median, Rangkorrelation |
+| Intervall | gleiche Abstände, kein echter Nullpunkt | Temperatur in °C | Mittelwert, Differenzen |
+| Verhältnis | echter Nullpunkt | Strom in A, Drehzahl | Verhältnisse, geometrisches Mittel |
+
+## Standards für Datenaustausch und Metadaten {.fs26 .tbl}
+
+| Standard | Zweck | Rolle im Szenario |
+|---|---|---|
+| OPC UA | Maschinenkommunikation mit Informationsmodell | Antriebsdaten aus der Steuerung |
+| MQTT | leichtgewichtiges Publish/Subscribe-Protokoll | Sensorwerte zum Broker |
+| Asset Administration Shell (AAS) | digitale Beschreibung eines Geräts | Metadaten des Antriebs |
+| ISO 8601 | Datum und Zeit | Zeitstempel in UTC |
+| SI-Einheiten, UCUM† | eindeutige Einheiten | Einheit je Messgröße |
+
+## Datenerfassungsarchitektur: vom Sensor zur Datenbank {.fs28}
+
+::::: {.steps .cols3}
+::: {.step}
+::: {.step-h}
+1. Sensor
+:::
+Wandlung der Messgröße in ein elektrisches Signal
+:::
+::: {.step}
+::: {.step-h}
+2. Wandler / MCU
+:::
+Abtastung, Filter, Zeitstempel
+:::
+::: {.step}
+::: {.step-h}
+3. Gateway
+:::
+Bündelung, Vorverarbeitung, Puffer
+:::
+::: {.step}
+::: {.step-h}
+4. Broker
+:::
+Nachrichtenverteilung (z. B. MQTT)
+:::
+::: {.step}
+::: {.step-h}
+5. Speicher
+:::
+DBMS, Dateien, Zeitreihen-DB
+:::
+::: {.step}
+::: {.step-h}
+6. Analyse
+:::
+Merkmale, Modelle, Dashboards
+:::
+:::::
+
+::: {.callout-note appearance="simple" icon="false"}
+**Frage:** An welcher Stelle entstehen Latenz, Datenverlust und Verfälschung? Jede Stufe braucht Überwachung.
+:::
+
+## Label-Beschaffung: Quellen und Kosten {.fs26 .tbl}
+
+| Quelle | Vorteil | Risiko | Kosten |
+|---|---|---|---|
+| Prüfstandsversuch mit eingebrachtem Defekt | sicheres Label | Übertragbarkeit auf Feld | hoch |
+| Wartungsprotokolle | echte Fälle | Zeitbezug ungenau | mittel |
+| Run-to-failure-Daten | vollständiger Verlauf | wenige Läufe | sehr hoch |
+| Expertenlabeling | flexibel | subjektiv | mittel bis hoch |
+| Simulation | viele Fälle | Realitätslücke | niedrig |
+
+## Lizenzen offener Datensätze {.fs26 .tbl}
+
+| Lizenz | Erlaubt | Pflichten |
+|---|---|---|
+| CC0 | beliebige Nutzung | keine |
+| CC BY | Nutzung, Veränderung, auch kommerziell | Namensnennung |
+| CC BY-SA | wie CC BY | Namensnennung, gleiche Lizenz für Ableitungen |
+| CC BY-NC | nur nicht-kommerziell | Namensnennung |
+
+::: {.callout-note appearance="simple" icon="false"}
+**Vor der Nutzung:** Lizenz, Quelle und Zitierweise im Steckbrief festhalten; Lizenzen von Modellgewichten separat prüfen.
+:::
+
+## Reproduzierbarkeit: Code, Umgebung, Daten {.fs28}
+
+- **Code:** Versionskontrolle (Git), Commit zu jedem Ergebnis
+- **Umgebung:** requirements.txt oder Containerbeschreibung, feste Versionen
+- **Zufall:** Startwerte setzen und dokumentieren
+- **Daten:** unveränderliche Rohdaten, Prüfsummen, Datenversionierung (z. B. DVC†) oder Tabellen-Time-Travel
+- **Protokoll:** Parameter und Metriken je Lauf speichern
+
+::: {.callout-note appearance="simple" icon="false"}
+**Test:** Kann eine andere Person aus dem Repository dieselben Zahlen erzeugen?
+:::
+
+## Datasheet: Beispielstruktur {.fs26 .tbl}
+
+| Abschnitt | Leitfrage | Beispielantwort AntriebsMonitor |
+|---|---|---|
+| Motivation | Wozu wurde der Datensatz erstellt? | Entwicklung von Lagerdiagnoseverfahren |
+| Zusammensetzung | Was enthält er? | Strom und Vibration, mehrere Betriebspunkte |
+| Erhebung | Wie wurde gemessen? | Prüfstand, 4 kHz bis 64 kHz je Messgröße (Beispiel) |
+| Aufbereitung | Welche Verarbeitung fand statt? | Filter, Segmentierung |
+| Nutzung | Wofür geeignet, wofür nicht? | nicht für Aussagen über andere Motortypen |
+| Pflege | Wer pflegt und aktualisiert? | Verantwortlicher, Version |
+
+## Typische Anfängerfehler in Datenprojekten {.fs28}
+
+- Ergebnisse ohne Baseline bewerten und „gut“ nennen
+- Zufälliger Split bei stark korrelierten Fenstern
+- Einheiten, Abtastraten und Zeitzonen im Code „im Kopf“ behalten
+- Rohdaten überschreiben statt neue Versionen anlegen
+- Qualität erst prüfen, wenn das Modell schlecht ist
+- Datasheet und Lizenz am Ende nachträglich erfinden
+
+::: {.callout-note appearance="simple" icon="false"}
+**Faustregel:** Jede Annahme wird aufgeschrieben und, wo möglich, in Code geprüft.
+:::
+
+## Vorschau: Training, Validierung, Test {.fs26 .tbl}
+
+| Teil | Zweck | Regel |
+|---|---|---|
+| Training | Parameter lernen | Modell sieht diese Daten |
+| Validierung | Hyperparameter und Auswahl | nicht für die Endnote verwenden |
+| Test | unabhängige Schlussbewertung | einmalig, nach allen Entscheidungen |
+
+::: {.callout-note appearance="simple" icon="false"}
+**Ausblick:** In Termin 7 wird gezeigt, warum bei Zeitreihen nach Messreihe oder Maschine getrennt werden muss.
+:::
+
+## Kontrollfragen Termin 1 {.fs28}
+
+- Berechnen Sie die Datenrate eines Sensors mit 12 kHz, 3 Kanälen und 16 Bit.
+- Warum liefert eine Abtastrate unter 2 · f_max verfälschte Daten? Geben Sie ein Beispiel.
+- Welche Metadaten brauchen Sie, um ein Signal nach 6 Monaten noch zu interpretieren?
+- Nennen Sie drei Dimensionen der Datenqualität und je eine Prüfung.
+- Was gehört in ein Datasheet, und warum?
+
+::: {.callout-note appearance="simple" icon="false"}
+**Selbsttest:** Antworten schriftlich notieren und im Seminar vergleichen.
+:::
+
+# Betreute Kleingruppe: Datensichtung
+
+## Setup: Python-Umgebung und erster Blick {.fs24 .codeslide}
+
+:::: {.columns}
+::: {.column width="62%"}
+```python
+python -m venv .venv
+source .venv/bin/activate          # Windows: .venv\Scripts\activate
+pip install pandas numpy scipy matplotlib scikit-learn jupyter
+
+# erster Blick auf die Daten
+import pandas as pd
+df = pd.read_csv("messung_001.csv", parse_dates=["t"])
+df.info()                          # Typen, Fehlwerte
+print(df.describe())               # Wertebereiche
+print(df["t"].diff().describe())   # Abtastintervall, Lücken
+```
+:::
+::: {.column width="38%"}
+- Ein gemeinsames Repository je Gruppe
+- Notebook oder Skript, versioniert
+- Datensatz nicht ins Repository, nur Download-Skript
+:::
+::::
+
+::: {.callout-note appearance="simple" icon="false"}
+**Hinweis:** Die Umgebung wird im Repository dokumentiert (requirements.txt), damit Ergebnisse reproduzierbar sind.
+:::
+
+## Aliasing im Experiment (numpy) {.fs24 .codeslide}
+
+:::: {.columns}
+::: {.column width="62%"}
+```python
+import numpy as np
+
+fs = 10_000                              # Abtastrate in Hz
+t  = np.arange(0, 1, 1 / fs)
+x  = np.sin(2 * np.pi * 7000 * t)        # 7 kHz liegt über fs/2
+f  = np.fft.rfftfreq(len(x), 1 / fs)
+X  = np.abs(np.fft.rfft(x))
+print(f[X.argmax()])                     # 3000.0: Alias-Frequenz
+```
+:::
+::: {.column width="38%"}
+- Erwartung: Spitze bei 3 kHz statt 7 kHz
+- Variation: fs verdoppeln, Ergebnis erklären
+- Tiefpass vor dem Abtasten simulieren (scipy.signal)
+:::
+::::
+
+::: {.callout-tip appearance="simple" icon="false"}
+**Aufgabe:** Ergebnis in zwei Sätzen erklären und in den Steckbrief als Hinweis zur Abtastrate übernehmen.
+:::
+
+## Repository-Struktur für das Semesterprojekt {.fs24 .codeslide}
+
+:::: {.columns}
+::: {.column width="62%"}
+```text
+projekt/
+  README.md              # Ziel, Datensatz, Ausführung
+  requirements.txt
+  daten/                 # nur Download-Skripte, keine Rohdaten
+    herunterladen.py
+  notebooks/
+    01_sichtung.ipynb
+  src/
+    qualitaet.py         # Prüffunktionen
+    merkmale.py
+  docs/
+    steckbrief.md
+    datasheet.md
+  ergebnisse/            # Tabellen, Abbildungen
+```
+:::
+::: {.column width="38%"}
+- Gleiche Struktur für alle Versuche
+- Jede Abbildung erzeugt ein Skript
+- README beschreibt die Ausführung in drei Schritten
+:::
+::::
+
+::: {.callout-note appearance="simple" icon="false"}
+**Hinweis:** Das Repository ist Prüfungsunterlage: Reproduzierbarkeit wird mitbewertet.
+:::
+
+## Qualitätschecks als Funktion {.fs24 .codeslide}
+
+::: {.panel-tabset}
+### Python
+
+```python
+import pandas as pd
+
+def qualitaet(df, kanal, fs, bereich):
+    x = df[kanal]
+    dt = df["t"].diff().dropna()
+    return {"fehlquote":   x.isna().mean(),
+            "duplikate":   df["t"].duplicated().mean(),
+            "luecken":     (dt > 1.5 / fs * pd.Timedelta("1s")).sum(),
+            "sattigung":   ((x <= bereich[0]) | (x >= bereich[1])).mean()}
+```
+
+### Java
+
+```java
+    static Kennzahlen pruefe(double[] zeit, double[] x, double fs, double lo, double hi) {
+        int n = x.length, fehl = 0, dup = 0, luecken = 0, sat = 0;
+        for (int i = 0; i < n; i++) {
+            if (Double.isNaN(x[i])) { fehl++; continue; }
+            if (x[i] <= lo || x[i] >= hi) sat++;
+        }
+        for (int i = 1; i < n; i++) {
+            double dt = zeit[i] - zeit[i - 1];
+            if (dt == 0) dup++;
+            if (dt > 1.5 / fs) luecken++;
+        }
+        return new Kennzahlen((double) fehl / n, (double) dup / n, luecken, (double) sat / n);
+    }
+```
+
+:::
+- Kennzahlen je Kanal in einer Tabelle sammeln
+- Schwellen vorab festlegen und begründen
+- Befund ins Datasheet übernehmen
+
+[⬇ qualitaet.py](../code/python/qualitaet.py){download="qualitaet.py"} · [⬇ Qualitaet.java](../code/java/Qualitaet.java){download="Qualitaet.java"} · [⬇ antrieb_messung.csv](../uebung/daten/antrieb_messung.csv){download="antrieb_messung.csv"}
+
+::: {.callout-note appearance="simple" icon="false"}
+**Hinweis:** Prüfen, ob der Zeitstempel monoton wächst, bevor Lücken gezählt werden.
+:::
+
+## Aufgaben der Datensichtung {.fs26 .tbl}
+
+| Aufgabe | Ergebnis |
+|---|---|
+| Datensatz wählen und Messaufbau beschreiben | Steckbrief (eine Seite) mit Quelle, Lizenz, Messaufbau |
+| Metadaten bestimmen: Einheit, Abtastrate, Sensorposition, Betriebspunkte | Metadatentabelle |
+| Datenqualität prüfen: Fehlstellen, Zeitstempel, Wertebereiche | Qualitätsbefund mit drei Kennzahlen |
+| Zielgröße festlegen: Zustand, Restlebensdauer oder Anomalie? | Problemformulierung in drei Sätzen |
+| Gruppe bilden (3 bis 4 Personen), Rollen klären | Gruppenliste |
+
+::: {.callout-note appearance="simple" icon="false"}
+**Abgabe:** Steckbrief und Befund als Markdown im Repository; Besprechung im nächsten Termin.
+:::
+
+## Steckbrief-Vorlage (eine Seite) {.fs26 .tbl}
+
+| Feld | Inhalt |
+|---|---|
+| Quelle, Lizenz, Zitierung | URL, Version, Lizenz, Autoren |
+| Messaufbau | Maschine, Sensoren, Position, Betriebspunkte |
+| Signale | Kanäle, Einheiten, Abtastraten, Dauer |
+| Labels | Klassen, Herkunft, Häufigkeit je Klasse |
+| Qualität | Fehlquote, Sättigung, Lücken, Auffälligkeiten |
+| Problemformulierung | Zielgröße, Metrik, Split-Idee |
+
+# Seminar: Format und Themenvergabe
+
+## Seminarplan und Themenvorschläge {.fs24 .tbl}
+
+| Termin | Block | Themenvorschläge |
+|---|---|---|
+| 5 | Technologien (Teil 1) | Datenräume und Verwaltungsschale (Manufacturing-X, Factory-X); Lakehouse-Architekturen |
+| 6 | Technologien (Teil 2) | Zeitreihen- und Graphdaten (Survey Ammar, Hofer, Rahm 2026) |
+| 8 | Anwendungen | PHM-Data-Challenge-Lösungen; Fehlerdiagnose an Zahnrädern; Edge-AI-Sensorik in der Praxis |
+| 9 | Methoden | Zeitreihen-Foundation-Models (Chronos-2, TimesFM, Moirai 2.0); Anomalieerkennung; Datenleckage und Benchmarks |
+| 11 | Abschluss | Projektpräsentationen mit Fachdiskussion |
+
+::: {.callout-note appearance="simple" icon="false"}
+**Format:** Kurzvortrag 12 bis 15 Minuten plus Diskussion; mindestens ein Fachartikel aus den letzten drei Jahren und eine Primärquelle.
+:::
+
+## Bewertungsraster Kurzvortrag {.fs26 .tbl}
+
+| Kriterium | Anforderung | Gewicht |
+|---|---|---|
+| Fachliche Richtigkeit | Aussagen belegt, Quellen korrekt | 30 % |
+| Struktur | Problem, Idee, Evidenz, Grenzen, Folgerung | 20 % |
+| Verständlichkeit | Beispiele, Visualisierung, Zeitdisziplin | 20 % |
+| Kritische Einordnung | Grenzen, Alternativen, Bezug zum Projekt | 20 % |
+| Diskussion | beantwortet Fragen, stellt Rückfragen | 10 % |
+
+## Gliederung eines 12-Minuten-Vortrags {.fs28}
+
+- **Minute 0 bis 2:** Problem und Motivation (ein Satz Kernaussage)
+- **Minute 2 bis 6:** Idee und Funktionsweise mit einer Abbildung
+- **Minute 6 bis 9:** Evidenz: Daten, Ergebnisse, Vergleich
+- **Minute 9 bis 11:** Grenzen und Kritik
+- **Minute 11 bis 12:** Folgerung für das eigene Projekt, eine Diskussionsfrage
+
+::: {.callout-note appearance="simple" icon="false"}
+**Hinweis:** Maximal acht Folien; eine Folie pro Minute ist die Obergrenze.
+:::
+
+## Strategie für die Literaturrecherche {.fs28}
+
+- **Startpunkte:** Survey-Artikel (arXiv, ACM Computing Surveys†) und Tagungsbände (VLDB, SIGMOD, PHM Society, MLSys)
+- **Vorwärts- und Rückwärtssuche:** Zitate des Papiers lesen, spätere Arbeiten über „zitiert von“ finden
+- **Qualitätsprüfung:** Peer-Review, Replikationscode, Datenverfügbarkeit, unabhängige Vergleiche
+- **Verwalten:** Literaturverwaltung (z. B. Zotero†), Notizen mit Kernaussage und Kritik
+- **Aktualität:** bei KI-Themen Arbeiten der letzten drei Jahre bevorzugen
+
+::: {.callout-tip appearance="simple" icon="false"}
+**Aufgabe:** Je Gruppe drei Quellen zum Szenario sammeln: ein Survey, ein Methodenpaper, ein Datensatzpaper.
+:::
+
+## Zusammenfassung {.fs28}
+
+- Datenmanagement ist der Enabler für KI-Entwicklung in der Elektrotechnik
+- Die Prozesskette reicht von der Erfassung bis zum Deployment und Monitoring
+- Metadaten und Datenqualität entscheiden über die Aussagekraft jedes Modells
+- Das Szenario AntriebsMonitor begleitet alle fünf Versuche
+
+::: {.callout-note appearance="simple" icon="false"}
+**Bis zum nächsten Termin:** Steckbrief und Qualitätsbefund fertigstellen; SQL-Grundlagen wiederholen (Selbsttest im Lernraum), Termin 2 vorbereiten.
+:::
+
+## Literatur und Forschung {.fs26}
+
+- Elmasri, Navathe: Grundlagen von Datenbanksystemen (2011)
+- Han, Kamber: Data Mining: Concepts and Techniques
+- Kotu, Vijay: Predictive Analytics and Data Mining (2014)
+- Su, Lee: ML Approaches for Diagnostics and Prognostics Using Open Source Data from PHM Data Challenges, arXiv:2312.16810
+- Ansari et al.: Chronos-2: From Univariate to Universal Forecasting, arXiv:2510.15821 (2025)
+- Liu et al.: Moirai 2.0: When Less Is More for Time Series Forecasting, arXiv:2511.11698 (2025)
+- Sculley et al. (2015)†; Gebru et al. (2021)†; Wilkinson et al. (2016)†
+
+::: {.callout-note appearance="simple" icon="false"}
+**Hinweis:** † = bibliografische Angabe vor dem Einsatz prüfen (Stand der Recherche: Dezember 2026).
+:::
+

@@ -1,0 +1,15 @@
+---
+title: "Übungen"
+---
+
+- [Übung 1: Datensichtung und Steckbrief](ub01.qmd) · [Word](downloads/Uebung01_Aufgabenblatt.docx){download="Uebung01_Aufgabenblatt.docx"}
+- [Übung 2: SQL für Messdaten](ub02.qmd) · [Word](downloads/Uebung02_Aufgabenblatt.docx){download="Uebung02_Aufgabenblatt.docx"}
+- [Übung 3: Zeitreihen speichern](ub03.qmd) · [Word](downloads/Uebung03_Aufgabenblatt.docx){download="Uebung03_Aufgabenblatt.docx"}
+- [Übung 4: Integration und Datenqualität](ub04.qmd) · [Word](downloads/Uebung04_Aufgabenblatt.docx){download="Uebung04_Aufgabenblatt.docx"}
+- [Übung 5: Pipeline und Speicherformate](ub05.qmd) · [Word](downloads/Uebung05_Aufgabenblatt.docx){download="Uebung05_Aufgabenblatt.docx"}
+- [Übung 6: Merkmale und Spektrum](ub06.qmd) · [Word](downloads/Uebung06_Aufgabenblatt.docx){download="Uebung06_Aufgabenblatt.docx"}
+- [Übung 7: Klassifikation ehrlich bewerten](ub07.qmd) · [Word](downloads/Uebung07_Aufgabenblatt.docx){download="Uebung07_Aufgabenblatt.docx"}
+- [Übung 8: Unüberwachtes Lernen und Anomalien](ub08.qmd) · [Word](downloads/Uebung08_Aufgabenblatt.docx){download="Uebung08_Aufgabenblatt.docx"}
+- [Übung 9: Prognose und Agenten](ub09.qmd) · [Word](downloads/Uebung09_Aufgabenblatt.docx){download="Uebung09_Aufgabenblatt.docx"}
+- [Übung 10: Edge: Quantisierung und Drift](ub10.qmd) · [Word](downloads/Uebung10_Aufgabenblatt.docx){download="Uebung10_Aufgabenblatt.docx"}
+- [Übung 11: KI-gestützt arbeiten, prüfen, einordnen](ub11.qmd) · [Word](downloads/Uebung11_Aufgabenblatt.docx){download="Uebung11_Aufgabenblatt.docx"}

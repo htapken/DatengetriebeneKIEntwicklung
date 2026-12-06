@@ -1,0 +1,12 @@
+---
+title: "Termin 10 · Deployment von KI-Modellen auf Edge-Hardware"
+subtitle: "Lernskript: alle Folien als eine Seite zum Nachlesen, Durchsuchen und Drucken"
+format:
+  html:
+    toc: true
+    toc-depth: 2
+---
+
+[▶ Folien](../vorlesung/vl10.html) · [⬇ PDF](../vorlesung/downloads/vl10.pdf) · [⬇ PPTX](../vorlesung/downloads/vl10.pptx)
+
+{{< include ../vorlesung/_vl10-inhalt.qmd >}}

@@ -1,0 +1,47 @@
+---
+title: "Übung 7: Klassifikation ehrlich bewerten"
+subtitle: "Termin 7 · Modul 11M2000"
+---
+
+**Lernziele:** Baseline; Zufalls- und Gruppensplit; Konfusionsmatrix; Schwellwert nach Kosten.
+
+**Daten:** [antrieb_messung.csv](daten/antrieb_messung.csv) · [lager_merkmale.csv](daten/lager_merkmale.csv) · [lager_signal.csv](daten/lager_signal.csv) · [erzeuge_daten.py](daten/erzeuge_daten.py)
+
+## Aufgabe 1: Baseline
+
+Wie gut ist die Mehrheitsklasse? Alles darunter ist wertlos.
+
+::: {.callout-tip collapse="true"}
+## Hinweis
+`value_counts(normalize=True)`
+:::
+
+## Aufgabe 2: Splits
+
+Trainiere einen Random Forest nur mit Crest und Kurtosis, einmal mit Zufallssplit und einmal mit Split nach Messreihe. Prüfe, dass keine Messreihe in beiden Teilen liegt. Warum ist der Gruppensplit die ehrliche Variante?
+
+::: {.callout-tip collapse="true"}
+## Hinweis
+`GroupShuffleSplit`; Java: `gruppen_split.py` als Vorlage
+:::
+
+## Aufgabe 3: Konfusionsmatrix
+
+Gib die Konfusionsmatrix für den Gruppensplit aus und lies Fehlerarten ab.
+
+::: {.callout-tip collapse="true"}
+## Hinweis
+`confusion_matrix`
+:::
+
+## Aufgabe 4: Kosten
+
+Ein Fehlalarm kostet 1, ein verpasster Schaden 20. Bestimme den kostenoptimalen Schwellwert für die Schadenswahrscheinlichkeit.
+
+::: {.callout-tip collapse="true"}
+## Hinweis
+Schwellwerte 0,05 bis 0,95 durchlaufen
+:::
+
+
+[Aufgabenblatt als Word-Datei](downloads/Uebung07_Aufgabenblatt.docx){download="Uebung07_Aufgabenblatt.docx"}

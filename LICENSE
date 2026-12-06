@@ -1,0 +1,30 @@
+Datengetriebene (KI-)Entwicklung (11M2000) – Lehrmaterialien
+Copyright (c) 2026 Prof. Dr. Heiko Tapken, Hochschule Osnabrück
+
+Die Lehrmaterialien dieses Repositorys (Vorlesungsfolien, Lernskripte,
+Übungsblätter, Beispieldaten und SQL-Skripte, deutsch und englisch) stehen unter
+der Lizenz
+
+    Creative Commons Namensnennung 4.0 International (CC BY 4.0)
+    https://creativecommons.org/licenses/by/4.0/deed.de
+    Volltext: https://creativecommons.org/licenses/by/4.0/legalcode.de
+
+Sie dürfen das Material in jedem Format vervielfältigen und weiterverbreiten
+sowie remixen, verändern und darauf aufbauen, auch kommerziell, sofern Sie
+angemessene Urheber- und Rechteangaben machen, einen Link zur Lizenz beifügen
+und Änderungen kenntlich machen.
+
+Empfohlene Namensnennung:
+    "Datenbanken (11B0077)" von Prof. Dr. Heiko Tapken, Hochschule Osnabrück,
+    CC BY 4.0, https://github.com/htapken/Datenbanken
+
+Ausgenommen von der Lizenz (eigene Rechte der jeweiligen Inhaber):
+  - Name, Logo und Corporate Design der Hochschule Osnabrück (assets/hs-logo.png,
+    Folienvorlage),
+  - Fotos und Grafiken Dritter in den Folien, soweit nicht anders vermerkt,
+  - Software, Schriftarten und Werkzeuge, die verwendet oder verlinkt werden
+    (Quarto, reveal.js usw.) unter ihren jeweiligen Lizenzen.
+
+English: The teaching materials in this repository are licensed under
+Creative Commons Attribution 4.0 International (CC BY 4.0),
+https://creativecommons.org/licenses/by/4.0/ – with the exceptions listed above.

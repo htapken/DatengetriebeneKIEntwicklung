@@ -1,0 +1,31 @@
+---
+title: "Aktualitätsprüfung der KI-Inhalte"
+format:
+  html:
+    include-before-body: assets/header-root.html
+---
+
+Stand der Prüfung: Dezember 2026. Die Folien wurden gegen den aktuellen Stand von Modellen, Werkzeugen und Regelwerken geprüft. Mit † markierte Angaben in den Folien sind Quellenhinweise, die vor der Lehrveranstaltung nochmals an der Originalquelle zu bestätigen sind; die Entwicklung ist schnell.
+
+## Angepasste Inhalte
+
+| Termin | Thema | Anpassung |
+|---|---|---|
+| 1 | KI im Modul | Neue Folie „KI-Werkzeuge im Modul: erlaubt, aber nachweispflichtig“ (Nachweis, Prüfung, Verantwortung) |
+| 3 | Zeitreihen-DBMS | Aktuelles TimescaleDB-Image (PostgreSQL 18) im Docker-Beispiel; Hinweis auf die Umbenennung des Herstellers in TigerData |
+| 5 | MQTT-Beispiel | paho-mqtt 2.x: `mqtt.Client(mqtt.CallbackAPIVersion.VERSION2)` |
+| 9 | Zeitreihen-Foundation-Models | Aktualisierte Modellübersicht: TimesFM 3.0, Toto 2.0, Chronos-2 (multivariat, Kovariaten); Größen und multivariate Fähigkeiten korrigiert |
+| 9 | Neuer Block Agenten | Workflow vs. Agent, Agentenschleife, Bausteine, Protokolle (MCP, A2A), Sicherheit (OWASP-Liste für agentische Anwendungen), Evaluation |
+| 10 | Edge-Deployment | LiteRT bzw. TFLite Micro und ExecuTorch 1.0 ergänzt; Hinweis zur Quantisierung |
+| 11 | Recht | AI Act mit Art. 50 (Transparenz) und Anwendungsterminen; Hinweis auf das Digital-Omnibus-Vorhaben der EU-Kommission; Maschinenverordnung gilt ab 20. Januar 2027 |
+| 11 | Neuer Block AI-assisted Programming | Spektrum der Unterstützung, Evidenzlage, Test-first, Projektregeln in AGENTS.md, Review-Checkliste, Transparenzerklärung |
+
+## Ohne Erhöhung der Terminzahl
+
+Beide neuen Blöcke liegen in den Terminen 9 und 11. Damit die Vorlesung bei 90 Minuten bleibt, stehen einige vertiefende Folien dieser beiden Termine nur im [Lernskript](skript/vl09.html) (siehe Kopfzeile der jeweiligen Seite).
+
+## Methodik und Grenzen
+
+- Zahlen zu Modellgrößen, Versionsständen und Gesetzesterminen sind Momentaufnahmen und ändern sich; vor jedem Semester prüfen.
+- Rechtliche Folien sind keine Rechtsberatung.
+- Die Prüfung ersetzt keine fachliche Durchsicht der Quellen durch die Lehrperson (†).

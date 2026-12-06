@@ -1,0 +1,908 @@
+<!-- Automatisch aus tools/conv erzeugt; Inhalt hier pflegen: Folien und Lernskript binden diese Datei ein -->
+
+## Agenda {.fs26}
+
+- Rückblick: Das Modul als Ende-zu-Ende-Architektur
+- Fallstudien: Antrieb, Batterie, Netz, Flotte, Edge-Sensorik
+- Grenzen, Sicherheit, Robustheit, Erklärbarkeit
+- Rechtlicher Rahmen: AI Act (Risikoklassen, Pflichten, Zeitplan), Data Act, DSGVO, Lizenzen
+- Dokumentation, MLOps-Reife, Nachhaltigkeit, LLMs im Datenmanagement
+- Projektbericht, Erläuterung, Abschlusspräsentation
+
+## Lernziele {.fs22}
+
+:::: {.columns .cards}
+::: {.column width="33%"}
+::: {.card-h}
+Wissen
+:::
+- Zeitplan und Struktur des EU AI Act
+- Elemente von Modell- und Datendokumentation
+- Anforderungen an Projektbericht und Erläuterung
+:::
+::: {.column width="33%"}
+::: {.card-h}
+Verstehen
+:::
+- Warum Domain Shift und seltene Ereignisse Grenzen setzen
+- Wie Regulierung Entwicklungsprozesse prägt
+- Chancen und Risiken von LLMs im Datenmanagement
+:::
+::: {.column width="33%"}
+::: {.card-h}
+Anwenden
+:::
+- Ergebnisse fachlich präsentieren
+- Projekt rechtlich einordnen
+- Fachdiskussion führen
+:::
+::::
+
+::: {.callout-note appearance="simple" icon="false"}
+**Leitfrage:** Was darf, was kann und was sollte ein datengetriebenes System in einem sicherheitsrelevanten technischen Produkt leisten?
+:::
+
+## Ablauf dieses Termins (4 SWS = 180 min) {.fs28}
+
+::::: {.steps .cols3}
+::: {.step}
+::: {.step-h}
+1. Vorlesung (90 min)
+:::
+- Anwendungsfälle
+- Grenzen von KI
+- AI Act, Data Act, DSGVO
+- Dokumentation, NL2SQL
+:::
+::: {.step}
+::: {.step-h}
+2. Betreute Kleingruppe (15 min)
+:::
+- Berichts-Check
+- Offene Fragen
+- Probelauf als Selbststudium
+:::
+::: {.step}
+::: {.step-h}
+3. Seminar (75 min)
+:::
+- Abschlusspräsentationen (je Gruppe 12 Minuten)
+- Fachdiskussion (je 5 Minuten)
+- Feedback und Ausblick
+:::
+:::::
+
+::: {.callout-note appearance="simple" icon="false"}
+**Nachweis und Meilenstein:** Abschlusspräsentationen gehalten; Projektbericht (10 bis 20 Seiten) wird nach dem Termin abgegeben, Erläuterung (ca. 20 Minuten) im Prüfungszeitraum.
+:::
+
+# Vorlesung: Anwendungen, Recht, Verantwortung
+
+## Das Modul im Rückblick {.fs28}
+
+::::: {.steps .cols3}
+::: {.step}
+::: {.step-h}
+1. Erfassen
+:::
+Abtastung, Metadaten, Qualität (Termin 1)
+:::
+::: {.step}
+::: {.step-h}
+2. Speichern
+:::
+SQL, NoSQL, Zeitreihen (2, 3)
+:::
+::: {.step}
+::: {.step-h}
+3. Integrieren
+:::
+Zeit, Qualität, Prozessmodelle (4)
+:::
+::: {.step}
+::: {.step-h}
+4. Skalieren
+:::
+Warehouse, Lake, Datenräume (5)
+:::
+::: {.step}
+::: {.step-h}
+5. Lernen
+:::
+Analyse, Klassifikation, Clustering, Foundation Models (6 bis 9)
+:::
+::: {.step}
+::: {.step-h}
+6. Betreiben
+:::
+Edge, Recht, Verantwortung (10, 11)
+:::
+:::::
+
+::: {.callout-note appearance="simple" icon="false"}
+**Leitidee:** Jede Stufe hat Qualitätskriterien; Fehler früh in der Kette werden spät und teuer sichtbar.
+:::
+
+## Ende-zu-Ende-Architektur AntriebsMonitor {.fs26}
+
+::::: {.layers}
+::: {.layer}
+::: {.layer-h}
+Edge
+:::
+::: {.layer-b}
+Sensor, MCU: Abtastung, Merkmale, kleines Modell, Alarm
+:::
+:::
+::: {.layer}
+::: {.layer-h}
+Transport
+:::
+::: {.layer-b}
+Gateway, MQTT-Broker, signierte Updates
+:::
+:::
+::: {.layer}
+::: {.layer-h}
+Speicher
+:::
+::: {.layer-b}
+Bronze/Silber/Gold als Parquet, Metadaten im DBMS, Zeitreihen-DBMS für Kennzahlen
+:::
+:::
+::: {.layer}
+::: {.layer-h}
+Analyse und Training
+:::
+::: {.layer-b}
+Merkmale, Klassifikation, Anomalieerkennung, Foundation-Model-Prognose
+:::
+:::
+::: {.layer}
+::: {.layer-h}
+Betrieb
+:::
+::: {.layer-b}
+Monitoring, Drift, Datasheet, Model Card, Governance
+:::
+:::
+:::::
+
+::: {.callout-note appearance="simple" icon="false"}
+**Frage:** An welcher Stelle würde ein Fehler am längsten unbemerkt bleiben? Dort gehört eine Prüfung hin.
+:::
+
+## Anwendungsfälle nach Studiengang {.fs26 .tbl}
+
+| Domäne | Datenquellen | Typische Aufgaben |
+|---|---|---|
+| Fahrzeugtechnik | Batterie, Ladevorgänge, Fahrzeugflotten | Zustandsschätzung der Batterie, Ladeprognose, Flottenanalyse |
+| Mechatronic Systems Engineering | Antriebe, Roboter, Fertigungsanlagen | Zustandsüberwachung, Anomalieerkennung, Restlebensdauer |
+| Elektrotechnik | Leistungselektronik, Netze, Wearables | Lastprognose, Fehlerdiagnose, Edge-Auswertung |
+| Fabrik und Lieferkette | Datenräume (Manufacturing-X, Catena-X) | unternehmensübergreifende Modelle, KI-Dienste über den Datenraum |
+
+::: {.callout-note appearance="simple" icon="false"}
+**Transfer:** Das Modul 11M2000 ist für Fahrzeugtechnik, Mechatronic Systems Engineering und Elektrotechnik (Master) verwendbar.
+:::
+
+# Vertiefung 1: Fallstudien
+
+## Fallstudie 1: Zustandsüberwachung eines Antriebs {.fs26 .tbl}
+
+| Aspekt | Inhalt |
+|---|---|
+| Problem | Lagerschäden an Asynchronmotoren früh erkennen |
+| Daten | Motorstrom, Vibration, Temperatur; Prüfstands- und Felddaten |
+| Methoden | Spektral- und Hüllkurvenmerkmale, Gradient Boosting, Isolation Forest für unbekannte Fehler |
+| Evaluation | Split nach Maschine, macro-F1, Fehlalarme pro Monat |
+| Edge | INT8-Modell auf MCU, Merkmale auf dem Gerät |
+| Risiken | Domain Shift zwischen Prüfstand und Feld, seltene Fehlerklassen |
+
+## Fallstudie 2: Alterung einer Batterie {.fs26 .tbl}
+
+| Aspekt | Inhalt |
+|---|---|
+| Problem | Restkapazität (State of Health) aus Betriebsdaten schätzen |
+| Daten | Spannung, Strom, Temperatur, Zyklenzahl; Zelle-zu-Zelle-Streuung |
+| Methoden | Merkmale aus Ladekurven (z. B. Kapazitätsänderung über Spannung), Regression, Unsicherheit |
+| Evaluation | Split nach Zelle oder Fahrzeug; Fehler in Prozentpunkten Kapazität |
+| Edge | Berechnung im Batteriemanagementsystem, Flottenmodell in der Cloud |
+| Risiken | Alterungspfade unterschiedlicher Nutzung, wenige Run-to-failure-Daten |
+
+## Fallstudie 3: Last- und Erzeugungsprognose {.fs26 .tbl}
+
+| Aspekt | Inhalt |
+|---|---|
+| Problem | Last einer Anlage 24 Stunden im Voraus prognostizieren |
+| Daten | Viertelstundenwerte, Kalender, Wetterprognose als Kovariate |
+| Methoden | Saison-Naive, Boosting mit Lag- und Kalendermerkmalen, Zeitreihen-Foundation-Model Zero-Shot |
+| Evaluation | Rolling Origin, MASE und Quantilfehler, Coverage |
+| Betrieb | Datenraum zwischen Betreibern, Datenschutz bei Verbrauchsdaten |
+| Risiken | Strukturbrüche (neue Anlagen), Ausreißertage |
+
+::: {.content-visible unless-format="revealjs"}
+## Fallstudie 4: Flotten- und Ladedaten {.fs20 .tbl}
+
+| Aspekt | Inhalt |
+|---|---|
+| Problem | Ladeinfrastruktur auslasten, Ausfälle erkennen |
+| Daten | Positionen, Ladevorgänge, Zeitstempel: raum-zeitliche Daten |
+| Methoden | PostGIS-Abfragen, Clustering von Ladeorten, Prognose der Auslastung |
+| Evaluation | Split nach Fahrzeug oder Standort, Zeit-Split für Prognose |
+| Recht | Personenbezug bei Positionsdaten: DSGVO, Anonymisierung, Zweckbindung |
+| Risiken | Re-Identifizierung durch Bewegungsmuster |
+:::
+
+::: {.content-visible unless-format="revealjs"}
+## Fallstudie 5: Edge-Sensorik am Motor {.fs20 .tbl}
+
+| Aspekt | Inhalt |
+|---|---|
+| Problem | Sensor mit Auswertung am Gerät, nur Ereignisse übertragen |
+| Daten | Beschleunigung mit 4 bis 20 kHz am Gehäuse |
+| Methoden | Merkmale plus kleiner Klassifikator, Quantisierung, Duty Cycling |
+| Evaluation | Golden Dataset, Energie je Inferenz, Latenz |
+| Aktueller Bezug | PHM Europe 2026: Edge-AI-Smart-Sensors für Schiffe |
+| Risiken | Training-Serving-Skew, Update-Sicherheit |
+:::
+
+::: {.content-visible unless-format="revealjs"}
+## Fehlerkultur: Post-Mortem für KI-Systeme {.fs26}
+
+- **Ziel:** aus Ausfällen lernen, nicht Schuldige suchen (blameless)
+- **Ablauf:** Zeitleiste, Auswirkungen, Ursachenanalyse (Daten, Modell, Betrieb), Maßnahmen mit Verantwortlichen
+- **Typische Ursachen:** Datenfehler, Drift, Training-Serving-Skew, falsche Schwelle, fehlendes Monitoring
+- **Maßnahmen:** zusätzliche Tests, Alarme, Dokumentation, Schulung
+- **Archiv:** Lessons Learned im Datasheet oder in der Model Card ergänzen
+
+::: {.callout-tip appearance="simple" icon="false"}
+**Merke:** Ein dokumentierter Fehler ist ein Gewinn für das Projekt, ein verschwiegener ein Risiko für den Betrieb.
+:::
+:::
+
+# Vertiefung 2: Grenzen, Sicherheit, Recht
+
+## Grenzen datengetriebener Systeme {.fs28}
+
+- **Domain Shift:** neue Maschinen, Sensoren oder Betriebspunkte verändern Verteilungen
+- **Seltene Ereignisse:** Defekte sind selten; kleine Klassen, hohe Varianz der Schätzung
+- **Kausalität:** Korrelation in Daten ist kein Wirkungsnachweis
+- **Extrapolation:** Modelle sind außerhalb des Trainingsbereichs unzuverlässig
+- **Erklärbarkeit und Sicherheit:** Entscheidungen müssen nachvollziehbar und robust sein
+- **Ressourcen:** Rechen- und Energiebedarf von Training und Betrieb
+
+::: {.callout-tip appearance="simple" icon="false"}
+**Merke:** Der Review von Su und Lee nennt fehlende Werte, Klassenungleichgewicht, Domain Shift und mangelnde Interpretierbarkeit als offene Punkte.
+:::
+
+## Funktionale Sicherheit und KI† {.fs28}
+
+- **Normen:** IEC 61508 (allgemein), ISO 26262 (Straßenfahrzeuge), ISO 21448 (SOTIF) behandeln Sicherheit von Systemen
+- **Herausforderung:** Maschinelles Lernen ist schwer vollständig zu verifizieren, Verhalten außerhalb der Trainingsverteilung unklar
+- **Architektur-Antwort:** Überwachung durch klassische Logik, Plausibilitätsprüfung, Rückfallebene (Safe State)
+- **Rolle des Modells:** Oft Diagnosefunktion, nicht sicherheitskritische Steuerung
+- **Nachweis:** Anforderungen, Testabdeckung, Betriebserfahrung dokumentieren
+
+::: {.callout-tip appearance="simple" icon="false"}
+**Merke:** Je sicherheitskritischer die Entscheidung, desto stärker muss das Modell durch deterministische Prüfungen eingerahmt werden.
+:::
+
+## Adversariale Robustheit und IT-Sicherheit {.fs28}
+
+- **Eingabemanipulation:** gezielt veränderte Signale lösen falsche Klassifikation aus
+- **Datenvergiftung:** manipulierte Trainingsdaten verändern das Modell (Lieferkette der Daten)
+- **Modelldiebstahl und Extraktion:** Abfragen rekonstruieren das Modell
+- **Gegenmaßnahmen:** Eingabeprüfung, Plausibilität, Zugriffsbeschränkung, signierte Daten und Modelle, Monitoring
+- **Bezug:** Cyber Resilience Act† und AI Act verlangen Cybersicherheit für Hochrisiko-Systeme
+
+::: {.callout-tip appearance="simple" icon="false"}
+**Merke:** Daten und Modelle sind schutzwürdige Werte der Lieferkette: Provenienz (Lineage) ist ein Sicherheitsmerkmal.
+:::
+
+## Erklärbarkeit: Anforderungen je Anwendung {.fs26 .tbl}
+
+| Anwendung | Anforderung | Methode |
+|---|---|---|
+| Zustandsüberwachung | Diagnose nachvollziehbar für Instandhaltung | Merkmals-Wichtigkeit, Spektren, Beispielfälle |
+| Sicherheitsfunktion | Entscheidung prüfbar, begrenzte Komplexität | regelbasierte Überwachung, Bäume |
+| Prognose für Planung | Unsicherheit sichtbar | Quantile, Szenarien |
+| Kundenbezogene Entscheidung | Transparenz gegenüber Betroffenen | Begründung, menschliche Aufsicht |
+
+## Risikoklassen des EU AI Act {.fs26 .tbl}
+
+| Klasse | Bedeutung | Beispiele (Auswahl) |
+|---|---|---|
+| Unannehmbares Risiko | verboten | bestimmte Formen von Social Scoring und manipulativer KI |
+| Hohes Risiko | strenge Anforderungen, Konformitätsbewertung | Sicherheitsbauteile von Produkten, kritische Infrastruktur, Beschäftigung |
+| Begrenztes Risiko | Transparenzpflichten | Chatbots, synthetische Inhalte kennzeichnen |
+| Minimales Risiko | keine zusätzlichen Pflichten | viele industrielle Analysefunktionen ohne Sicherheitsbezug |
+
+::: {.callout-note appearance="simple" icon="false"}
+**Einordnung:** Zustandsüberwachung zur Instandhaltungsplanung ist meist keine Hochrisiko-Anwendung; ein KI-Sicherheitsbauteil in einer Maschine dagegen schon. Einzelfall prüfen.
+:::
+
+## Abbildung: Risikopyramide des AI Act {.hasfig}
+
+![Abbildung: Risikopyramide des AI Act](/vorlesung/bilder/f11_pyramid.png){fig-align="center" fig-alt="Abbildung: Risikopyramide des AI Act"}
+
+::: {.callout-note appearance="simple" icon="false"}
+**Lesart:** Je höher die Stufe, desto strenger die Anforderungen: Die meisten industriellen Analysefunktionen fallen in die untere Stufe, Sicherheitsbauteile in Produkten in die Stufe „Hohes Risiko“.
+:::
+
+## EU AI Act: Zeitplan (Stand Dezember 2026) {.fs20 .tbl}
+
+| Datum | Regelung | Status |
+|---|---|---|
+| 1. August 2024 | AI Act tritt in Kraft | gilt |
+| 2. Februar 2025 | Verbotene Praktiken | gilt |
+| 2. August 2025 | Pflichten für KI-Modelle mit allgemeinem Verwendungszweck (GPAI) | gilt |
+| 27. Juli 2026 | Digital Omnibus (Verordnung (EU) 2026/1744) tritt in Kraft | gilt |
+| 2. August 2026 | Transparenzpflichten nach Art. 50; Kennzeichnung synthetischer Inhalte für ältere Systeme bis 2. Dezember 2026 | gilt |
+| 2. Dezember 2026 | zusätzliche Verbote (z. B. nicht einvernehmliche intime Bilder) | gilt |
+| 2. Dezember 2027 | Hochrisiko-KI, eigenständige Systeme (Anhang III) | verschoben |
+| 2. August 2028 | Hochrisiko-KI, eingebettet in regulierte Produkte (Anhang I, z. B. Maschinen) | verschoben |
+
+::: {.callout-note appearance="simple" icon="false"}
+**Bezug:** Für Antriebs- und Anlagenprojekte ist besonders der Anhang-I-Termin (Maschinen) relevant. Originaltext und Behördenhinweise vor Verwendung prüfen.
+:::
+
+## Abbildung: Zeitstrahl AI Act {.hasfig}
+
+![Abbildung: Zeitstrahl AI Act](/vorlesung/bilder/f11_timeline.png){fig-align="center" fig-alt="Abbildung: Zeitstrahl AI Act"}
+
+::: {.callout-note appearance="simple" icon="false"}
+**Lesart:** Termine laut Recherche (Kanzleiveröffentlichungen); Originaltext der Verordnung prüfen.
+:::
+
+## Pflichten bei Hochrisiko-KI (Überblick) {.fs26 .tbl}
+
+| Anforderung | Inhalt | Bezug im Modul |
+|---|---|---|
+| Risikomanagement (Art. 9†) | Risiken identifizieren, bewerten, mindern, laufend | Risikotabelle im Bericht |
+| Daten-Governance (Art. 10†) | Qualität, Repräsentativität, Bias-Prüfung | Datasheet, Qualitätsbericht |
+| Technische Dokumentation (Art. 11†) | Nachweis der Konformität | Model Card, Architektur |
+| Aufzeichnung (Art. 12†) | Protokollierung im Betrieb | Logging, Lineage |
+| Transparenz, menschliche Aufsicht (Art. 13 und 14†) | Nutzerinformation, Eingriffsmöglichkeit | Erklärbarkeit, Schwellen |
+| Genauigkeit, Robustheit, Cybersicherheit (Art. 15†) | Leistung und Widerstandsfähigkeit | Evaluation, Robustheitstests |
+
+## Produktbezug: KI in Maschinen und Fahrzeugen {.fs28}
+
+- **Anhang I:** KI als Sicherheitsbauteil in regulierten Produkten (z. B. Maschinen) fällt unter Hochrisiko-Pflichten, mit späterem Anwendungstermin (2. August 2028 nach dem inzwischen verabschiedeten Digital Omnibus; Anhang III: 2. Dezember 2027)
+- **Maschinenverordnung (EU) 2023/1230†:** Sicherheitsanforderungen auch für lernende Systeme, Anwendung ab 20. Januar 2027†; der Omnibus ordnet sie bei den KI-Pflichten neu ein†
+- **Fahrzeuge:** eigene Typgenehmigungsvorschriften
+- **Konsequenz:** Konformität erfordert Prozess- und Produktnachweise, nicht nur Modellmetriken
+- **Praxis:** Normenreihe und Leitfäden der Behörden beobachten
+
+::: {.callout-note appearance="simple" icon="false"}
+**Hinweis:** Rechtliche Einordnung ersetzt keine Rechtsberatung: Vorlesungsinhalt gibt den Orientierungsrahmen, im Projekt Fachabteilung einbinden.
+:::
+
+::: {.content-visible unless-format="revealjs"}
+## Weitere Regelwerke {.fs18 .tbl}
+
+| Regelwerk | Relevanz für datengetriebene Entwicklung |
+|---|---|
+| Data Act† | Zugangs- und Nutzungsrechte an Daten vernetzter Produkte; Pflichten zum Datenteilen |
+| DSGVO | Personenbezug bei Wearables, Fahrzeug- und Nutzungsdaten; Zweckbindung, Löschung |
+| Maschinenverordnung† | Sicherheit von Maschinen und Software, auch mit KI-Komponenten |
+| Cyber Resilience Act† | Cybersicherheit vernetzter Produkte über den Lebenszyklus |
+| Normen (z. B. ISO/IEC 42001†) | Managementsystem für KI |
+
+::: {.callout-note appearance="simple" icon="false"}
+**Hinweis:** Ein Digital-Omnibus-Paket ändert auch Teile von DSGVO und Data Act: aktuelle Fassung beim Einsatz prüfen.
+:::
+:::
+
+## DSGVO-Grundsätze für Messdaten mit Personenbezug {.fs28}
+
+- **Rechtmäßigkeit, Fairness, Transparenz:** Rechtsgrundlage und Information der Betroffenen
+- **Zweckbindung:** Nutzung nur für den festgelegten Zweck
+- **Datenminimierung und Speicherbegrenzung:** nur nötige Daten, nur so lange wie nötig
+- **Richtigkeit, Integrität, Vertraulichkeit:** korrekte Daten, sichere Verarbeitung
+- **Beispiele:** Wearables (Gesundheitsdaten), Fahrzeug- und Positionsdaten; Anonymisierung oder Pseudonymisierung prüfen
+
+::: {.callout-tip appearance="simple" icon="false"}
+**Merke:** Bewegungsdaten sind selten anonym: Wenige Punkte reichen oft zur Re-Identifizierung.
+:::
+
+::: {.content-visible unless-format="revealjs"}
+## Datenlizenzen, Urheberrecht und Modellgewichte {.fs26}
+
+- **Daten:** Lizenz des Datensatzes (z. B. Namensnennung, nicht-kommerziell) und Datenbankrecht prüfen
+- **Modelle:** Lizenz der Gewichte kann kommerzielle Nutzung ausschließen
+- **Code:** Open-Source-Lizenzen beachten (z. B. Copyleft)
+- **Daten teilen:** Datenräume erlauben Nutzungsbedingungen, die mit den Daten verbunden sind
+- **Dokumentation:** Lizenzübersicht im Projektbericht
+
+::: {.callout-tip appearance="simple" icon="false"}
+**Merke:** Eine Lizenzlücke kann ein ganzes Produkt blockieren: früh klären.
+:::
+:::
+
+::: {.content-visible unless-format="revealjs"}
+## Nachhaltigkeit: Energie und Rechenaufwand {.fs26}
+
+- **Training:** teils sehr energieintensiv; Foundation Models werden einmal trainiert und vielfach genutzt
+- **Inferenz:** bei großen Flotten dominiert die Summe der Inferenzen
+- **Edge:** kleine Modelle am Sensor sparen Datenübertragung und Energie
+- **Messen:** Energie je Inferenz und je Training berichten (Green AI†)
+- **Gestalten:** Einfachere Modelle, wenn sie genügen; Datenaufbewahrung begrenzen
+
+::: {.callout-tip appearance="simple" icon="false"}
+**Merke:** Das kleinste Modell, das das Ziel erreicht, ist auch das nachhaltigste.
+:::
+:::
+
+# Vertiefung 3: Betrieb, Dokumentation, Ausblick
+
+## Dokumentation und Governance {.fs28}
+
+:::: {.columns .cards}
+::: {.column width="33%"}
+::: {.card-h}
+Datasheet (Daten)
+:::
+- Motivation und Zweck
+- Erhebung, Aufbereitung
+- Qualität, Lücken
+- Nutzung, Pflege
+:::
+::: {.column width="33%"}
+::: {.card-h}
+Model Card (Modell)†
+:::
+- Verwendungszweck, Grenzen
+- Trainings- und Testdaten
+- Metriken je Teilgruppe
+- Risiken, Überwachung
+:::
+::: {.column width="33%"}
+::: {.card-h}
+Betriebsdoku
+:::
+- Version, Lieferkette
+- Drift-Monitoring
+- Update- und Rollback-Plan
+- Verantwortlichkeiten
+:::
+::::
+
+::: {.callout-note appearance="simple" icon="false"}
+**Im Projektbericht:** Jede Gruppe liefert Datasheet und Model Card als Anhang; sie dienen als Prüfgrundlage in der Erläuterung.
+:::
+
+## Model Card: Beispielgliederung† {.fs26 .tbl}
+
+| Abschnitt | Inhalt |
+|---|---|
+| Modelldetails | Version, Architektur, Datum, Verantwortliche, Lizenz |
+| Verwendungszweck | vorgesehene und ausgeschlossene Einsätze |
+| Daten | Trainings- und Testdaten, Split-Strategie, Datasheet-Verweis |
+| Leistung | Metriken je Maschine und Betriebspunkt, Streuung |
+| Grenzen und Risiken | Domain Shift, Fehlerarten, Robustheit |
+| Betrieb | Überwachung, Drift-Schwellen, Update- und Rollback-Konzept |
+
+::: {.content-visible unless-format="revealjs"}
+## MLOps-Reifegrad (nach üblichen Stufenmodellen†) {.fs20 .tbl}
+
+| Stufe | Merkmal | Beispiel |
+|---|---|---|
+| 0: manuell | Skripte und Notebooks, Übergabe per Hand | Prototyp |
+| 1: Pipeline-Automatisierung | Training, Test, Export automatisiert, Modell-Register | wiederholbares Neutraining |
+| 2: CI/CD für Pipelines | Tests auf Daten, Code und Modell; automatische Auslieferung | Produktbetrieb mit Monitoring |
+
+::: {.callout-note appearance="simple" icon="false"}
+**Einordnung:** Im Semesterprojekt erreichen Sie Stufe 1: wiederholbare Pipeline, versionierte Daten und Modelle, dokumentierte Evaluation.
+:::
+:::
+
+## LLMs im Datenmanagement {.fs28}
+
+- **NL2SQL:** natürlichsprachige Fragen werden in SQL übersetzt; NL2SQLBench (VLDB 2026) vergleicht Lösungen modular
+- **Schemakontext:** SchemaRAG (SIGMOD 2026) ergänzt Abrufverfahren mit Schemawissen; PRISM (SIGMOD 2026) wägt Kosten gegen Genauigkeit ab
+- **Betrieb:** LLM-gestützte DBA-Assistenten und Konfigurationsabstimmung sind aktuelle Forschungsthemen
+- **Einordnung:** Die VLDB-2026-Keynote von Reynold Xin sieht ein drittes goldenes Zeitalter des Datenbank-Engineerings in der agentischen Ära
+- **Risiken:** falsche Abfragen, Datenschutz, Zugriffsrechte, Nachvollziehbarkeit
+
+::: {.callout-note appearance="simple" icon="false"}
+**Diskussion:** Wann würden Sie einem NL2SQL-System Schreibzugriff geben? Welche Kontrollen sind nötig?
+:::
+
+# Vertiefung: KI-gestützt entwickeln (AI-assisted Programming)
+
+## Spektrum der KI-Unterstützung beim Programmieren {.fs26 .tbl}
+
+| Stufe | Arbeitsweise | Kontrolle | Typische Aufgabe |
+|---|---|---|---|
+| Vervollständigung | Vorschläge während des Tippens im Editor | Zeile für Zeile | Schablonen, Tests, Dokumentation |
+| Chat im Editor | Fragen, Erklären, Funktion entwerfen | Mensch übernimmt Ausschnitte | API verstehen, Fehler erklären |
+| Agent im Editor oder Terminal | liest Projekt, ändert Dateien, führt Tests aus | Review der Änderungen (Diff) | Refactoring, Funktion mit Tests |
+| Autonomer Hintergrund-Agent | bearbeitet Ticket und legt Pull Request an | Review am Ende | kleine, klar umrissene Aufgaben |
+
+::: {.callout-note appearance="simple" icon="false"}
+**Hinweis:** Je höher die Stufe, desto wichtiger werden Tests, kleine Aufgaben und ein gründliches Review.
+:::
+
+## Was die Evidenz zeigt (Stand Dezember 2026) {.fs22 .tbl}
+
+| Quelle | Befund | Einschränkung |
+|---|---|---|
+| METR, Juli 2025 | erfahrene Open-Source-Entwickler brauchten mit KI 19 % länger (Konfidenzintervall +2 % bis +39 %), erwarteten aber eine Beschleunigung† | Anfang 2025, eigene große Repositories, 16 Personen† |
+| METR, Feb. 2026 (Update) | Rohdaten: −18 % (bisherige Teilnehmer) und −4 % (neue); Zeitersparnis plausibel | METR selbst: nur sehr schwache Evidenz; Auswahleffekte, viele wollten ohne KI nicht arbeiten |
+| DORA-Bericht 2025 | 90 % nutzen KI, über 80 % sehen Produktivitätsgewinn; Durchsatz steigt, Stabilität bleibt Herausforderung; KI wirkt als Verstärker | Befragung, Selbstauskunft |
+| Veracode 2025 | 45 % der KI-generierten Lösungen mit Sicherheitslücke; Java über 70 % | 80 Aufgaben mit bekanntem Risiko, über 100 Modelle |
+
+::: {.callout-note appearance="simple" icon="false"}
+**Lesart:** Wahrnehmung ist nicht Messung: Gefühlte Beschleunigung und gemessene Zeit können auseinanderliegen. Qualität und Sicherheit gesondert prüfen.
+:::
+
+## Arbeitsweise: Test-first mit KI {.fs28}
+
+::::: {.steps .cols3}
+::: {.step}
+::: {.step-h}
+1. Spezifizieren
+:::
+Aufgabe, Eingaben, Randfälle, Fehlerverhalten in wenigen Sätzen
+:::
+::: {.step}
+::: {.step-h}
+2. Tests schreiben
+:::
+Erwartungen als ausführbare Tests (von Hand oder gemeinsam)
+:::
+::: {.step}
+::: {.step-h}
+3. Erzeugen
+:::
+Assistent liefert Funktion oder Änderung, klein und begrenzt
+:::
+::: {.step}
+::: {.step-h}
+4. Ausführen
+:::
+Tests, Typprüfung, statische Analyse laufen lassen
+:::
+::: {.step}
+::: {.step-h}
+5. Prüfen
+:::
+Diff lesen, Annahmen und Randfälle hinterfragen, Sicherheit prüfen
+:::
+::: {.step}
+::: {.step-h}
+6. Festhalten
+:::
+Entscheidung und Werkzeug dokumentieren, Tests behalten
+:::
+:::::
+
+::: {.callout-tip appearance="simple" icon="false"}
+**Merke:** Tests sind die Spezifikation, die der Assistent nicht umdeuten kann. Ohne Tests prüfen Sie nur Ihr Gefühl.
+:::
+
+## Kontext liefern: Projektregeln in AGENTS.md {.fs24 .codeslide}
+
+:::: {.columns}
+::: {.column width="62%"}
+```text
+# AGENTS.md (Auszug, Semesterprojekt AntriebsMonitor)
+## Build und Tests
+- Python: python -m pytest -q   (Python 3.12+, numpy, pandas, scikit-learn)
+- Java:   java -ea code/java/Luecken.java   (Java 21+)
+## Konventionen
+- Zeitstempel in Sekunden (float) oder ISO 8601 in UTC; Abtastrate immer als Parameter fs
+- Kein Zufall ohne Seed; Datensplit immer nach Messreihe, nie nach Fenster
+- Datenbankzugriff nur mit Parametern (keine String-Verkettung), Zugangsdaten aus Umgebungsvariablen
+## Grenzen
+- Keine neuen Abhängigkeiten ohne Rückfrage; keine Änderungen unter uebung/daten/
+```
+:::
+::: {.column width="38%"}
+- Wenige, prüfbare Regeln statt langer Prosa
+- Befehle für Build und Test gehören an den Anfang
+- Grenzen nennen: was nie geändert werden darf
+:::
+::::
+
+::: {.callout-note appearance="simple" icon="false"}
+**Hinweis:** AGENTS.md ist ein offenes Format (Agentic AI Foundation); manche Werkzeuge lesen zusätzlich eigene Dateien. Die Datei gehört ins Repository und wird wie Code gepflegt.
+:::
+
+## Beispiel: Funktion mit Tests als Leitplanke {.fs24 .codeslide}
+
+::: {.panel-tabset}
+### Python
+
+```python
+def zaehle_luecken(zeit_s, fs: float) -> int:
+    zeit = np.asarray(zeit_s, dtype=float)
+    if zeit.size < 2:
+        return 0
+    if np.any(np.diff(zeit) <= 0):
+        raise ValueError("Zeitstempel müssen streng monoton wachsen (Duplikate vorher entfernen)")
+    return int(np.sum(np.diff(zeit) > 1.5 / fs))
+
+# test_luecken.py (Auszug)
+def test_rundungsrauschen_ist_keine_luecke():
+    t = np.arange(0, 1, 0.001) + np.random.default_rng(0).uniform(-1e-5, 1e-5, 1000)
+    assert zaehle_luecken(np.sort(t), 1000) == 0
+```
+
+### Java
+
+```java
+    static int zaehleLuecken(double[] zeit, double fs) {
+        if (zeit.length < 2) return 0;
+        int n = 0;
+        for (int i = 1; i < zeit.length; i++) {
+            double dt = zeit[i] - zeit[i - 1];
+            if (dt <= 0) throw new IllegalArgumentException("Zeitstempel müssen streng monoton wachsen");
+            if (dt > 1.5 / fs) n++;                       // Schwelle 1,5 Perioden, nicht 1: sonst Rundungsrauschen
+        }
+        return n;
+    }
+```
+
+:::
+- Naive Fassung hatte drei Fehler: Schwelle 1/fs, Duplikate unbemerkt, leere Reihe
+- Die Tests decken jeden Fehler auf, bevor der Code ins Projekt geht
+- Prüfen Sie immer die Randfälle: leer, ein Wert, Duplikat, NaN
+
+[⬇ luecken.py](../code/python/luecken.py){download="luecken.py"} · [⬇ test_luecken.py](../code/python/test_luecken.py){download="test_luecken.py"} · [⬇ Luecken.java](../code/java/Luecken.java){download="Luecken.java"}
+
+::: {.callout-tip appearance="simple" icon="false"}
+**Merke:** Der Assistent liefert plausiblen Code. Ob er richtig ist, entscheiden Ihre Tests.
+:::
+
+## Review-Checkliste für erzeugten Code {.fs24 .tbl}
+
+| Bereich | Fragen | Typischer Befund |
+|---|---|---|
+| Korrektheit | Randfälle, Einheiten, Indizes, Zeitbezug geprüft? | Off-by-one, falsche Schwelle, Leckage im Split |
+| Sicherheit | Eingaben bereinigt? Parameter statt Textverkettung? Geheimnisse im Code? | SQL-Injection, Log-Injection, feste Passwörter |
+| Abhängigkeiten | Existiert das Paket? Version, Lizenz, Herkunft? | erfundene oder verwechselte Paketnamen |
+| Lizenz und Herkunft | Stammt der Code erkennbar aus einer Quelle mit Lizenzauflage? | wörtliche Übernahmen ohne Hinweis |
+| Wartbarkeit | Verständlich? Tests vorhanden? Passt zu den Projektkonventionen? | unnötig komplex, doppelte Hilfsfunktionen |
+| Datenschutz | Gingen Daten oder Code an externe Dienste? | Messdaten in Chatverlauf |
+
+::: {.callout-important appearance="simple" icon="false"}
+**Regel:** Ohne Review kein Merge: Auch Code vom Assistenten wandert nur über einen Pull Request mit Tests in das Projekt.
+:::
+
+## Gute und schlechte Praxis {.fs28}
+
+:::: {.columns .cards}
+::: {.column width="33%"}
+::: {.card-h}
+Wirksam
+:::
+- kleine, klar umrissene Aufgaben
+- Beispiele und Randfälle mitgeben
+- Tests zuerst
+- Ergebnis erklären lassen und nachvollziehen
+:::
+::: {.column width="33%"}
+::: {.card-h}
+Riskant
+:::
+- ganze Programme in einem Schritt
+- Code übernehmen, den niemand versteht
+- Tests vom Assistenten umschreiben lassen
+- Messdaten in externe Chats kopieren
+:::
+::: {.column width="33%"}
+::: {.card-h}
+Im Bericht
+:::
+- Transparenzerklärung beifügen
+- eigene Leistung abgrenzen
+- Prüfungen nennen
+- Quellen für Fakten prüfen, nicht für Fließtext
+:::
+::::
+
+::: {.callout-tip appearance="simple" icon="false"}
+**Merke:** Fachwissen wird wichtiger, nicht unwichtiger: Wer Aufgaben präzise stellen und Ergebnisse beurteilen kann, nutzt Assistenten am besten.
+:::
+
+## Transparenzerklärung für Projektbericht und Code (Vorlage) {.fs26 .tbl}
+
+| Feld | Inhalt (Beispiel) |
+|---|---|
+| Werkzeug und Version | Name des Assistenten oder Modells, Zeitraum der Nutzung |
+| Zweck | Code-Entwurf Hampel-Filter; Gliederungsvorschlag; Korrekturlesen |
+| Umfang | ca. 40 Zeilen übernommen und angepasst; Abschnitt 3 nicht verwendet |
+| Prüfung | Unit-Tests, Review im Team, Ergebnisse nachgerechnet |
+| Daten | Nur öffentliche Datensätze und synthetische Daten übergeben |
+| Verantwortung | Die Gruppe verantwortet alle Inhalte |
+
+::: {.callout-note appearance="simple" icon="false"}
+**Hinweis:** Formale Regeln (Prüfungsordnung, Hochschulrichtlinie, Prüferinnen und Prüfer) gehen vor: im Zweifel vorher klären.
+:::
+
+## Kontrollfragen: KI-gestütztes Programmieren {.fs28}
+
+- Warum sagt eine Studie mit erfahrenen Entwicklern etwas anderes als eine Umfrage unter Entwicklern?
+- Welche Rolle spielen Tests bei Test-first mit KI, und wer schreibt sie?
+- Nennen Sie drei Punkte aus der Review-Checkliste und je ein konkretes Beispiel aus einem Datenprojekt.
+- Was gehört in die Transparenzerklärung Ihres Projektberichts?
+
+## Forschungsausblick {.fs28}
+
+- **Foundation Models:** Zeitreihen-Modelle mit Kovariaten und besserer Domänenübertragung (Chronos-2, Moirai 2.0 und Nachfolger)
+- **Edge-KI:** bessere Kompression, Frameworks wie ExecuTorch, generative Kompression (MLSys 2026)
+- **Datenräume:** KI-Dienste über föderierte Datenräume (Manufacturing-X, AI-as-a-Service)
+- **Datenmanagement:** LLM-gestützte Systeme, multimodale und Vektor-Datenbanken (VLDB, SIGMOD, CIDR 2026)
+- **Wissenschaftlich:** Benchmarks ohne Leckage, Evaluation unter Domain Shift, Erklärbarkeit
+
+::: {.callout-note appearance="simple" icon="false"}
+**Hinweis:** Weiterlesen: Tagungsbände VLDB, SIGMOD, MLSys sowie PHM Society (Data Challenges, IJPHM).
+:::
+
+## Projektbericht und Erläuterung {.fs26 .tbl}
+
+| Baustein | Anforderung | Hinweis |
+|---|---|---|
+| Projektbericht (benotet) | 10 bis 20 Seiten, schriftlich | Gruppenarbeit, individuelle Beiträge kenntlich |
+| Erläuterung | ca. 20 Minuten | Fachgespräch zu Methoden und Ergebnissen |
+| Versuche (unbenotet) | ca. 5 Versuche | Versuch 1 bis 5 bestanden |
+| Inhalt | Daten, Architektur, Methoden, Evaluation, Edge, Diskussion | Datasheet und Model Card im Anhang |
+| Gütekriterien | Reproduzierbarkeit, leckagefreie Evaluation, kritische Einordnung | Code im Repository |
+
+::: {.callout-note appearance="simple" icon="false"}
+**Hinweis:** Die Auswahl der Prüfungsform liegt bei der Lehrperson im Rahmen der Studienordnung; hier: Projektbericht plus Erläuterung.
+:::
+
+## Abbildung: Semesterverlauf {.hasfig}
+
+![Abbildung: Semesterverlauf](/vorlesung/bilder/f11_gantt.png){fig-align="center" fig-alt="Abbildung: Semesterverlauf"}
+
+::: {.callout-note appearance="simple" icon="false"}
+**Lesart:** Vorschlag für Versuche, Seminarblöcke und Projektbericht über die 11 Termine; die Abgabe erfolgt nach Termin 11.
+:::
+
+## Bewertungsraster Projektbericht {.fs26 .tbl}
+
+| Kriterium | Anforderung | Gewicht |
+|---|---|---|
+| Problem und Daten | klare Fragestellung, Datasheet, Qualitätsbefund | 20 % |
+| Methodik | Baselines, leckagefreie Evaluation, Begründung der Wahl | 30 % |
+| Ergebnisse und Einordnung | Metriken mit Streuung, Fehleranalyse, Grenzen | 20 % |
+| Edge und Betrieb | Budget, Messung, Entscheidung, Drift und Updates | 15 % |
+| Form und Reproduzierbarkeit | Gliederung, Quellen, Repository | 15 % |
+
+## Gliederung des Projektberichts (10 bis 20 Seiten) {.fs28}
+
+- **1 Einleitung (1 Seite):** Problem, Ziel, Beitrag, Aufbau
+- **2 Daten (2 bis 3 Seiten):** Datasheet, Qualitätsbericht, Split-Strategie
+- **3 Architektur (2 Seiten):** Pipeline, Speicherwahl mit Begründung
+- **4 Methoden und Ergebnisse (5 bis 8 Seiten):** Baselines, Modelle, Evaluation, Fehleranalyse
+- **5 Edge-Deployment (2 bis 3 Seiten):** Budget, Quantisierung, Messung, Entscheidung
+- **6 Diskussion, Recht, Grenzen (1 bis 2 Seiten) und Anhang (Model Card)**
+
+::: {.callout-note appearance="simple" icon="false"}
+**Hinweis:** Die Seitenangaben sind Richtwerte innerhalb des Rahmens 10 bis 20 Seiten laut Prüfungsordnung des Moduls.
+:::
+
+## Erläuterung (ca. 20 Minuten): Vorbereitung {.fs28}
+
+- **Format:** Fachgespräch zu Methodik und Ergebnissen, individuelle Beiträge erkennbar
+- **Typische Fragen:** Warum dieser Split? Welche Leckage-Risiken bestehen? Wie wurde die Schwelle gewählt?
+- **Vorbereitung:** eigene Kapitel erklären können, Annahmen und Grenzen benennen, Alternativen kennen
+- **Nachweise:** Notebook, Repository, Messprotokolle bereithalten
+- **Haltung:** ehrlich über Schwächen, begründet in der Entscheidung
+
+::: {.callout-tip appearance="simple" icon="false"}
+**Merke:** Prüfer bewerten Verständnis: Ein benanntes Risiko ist besser als ein verschwiegenes.
+:::
+
+## Präsentationstipps für die Abschlussrunde {.fs28}
+
+- **Kernaussage zuerst:** ein Satz, was Sie herausgefunden haben
+- **Abbildungen statt Textwände:** eine Aussage je Folie
+- **Ergebnisse mit Streuung:** keine Einzelzahlen ohne Unsicherheit
+- **Grenzen offen zeigen:** was würden Sie als Nächstes tun?
+- **Zeit:** 12 Minuten, 8 Folien, Probelauf mit Stoppuhr
+
+::: {.callout-tip appearance="simple" icon="false"}
+**Merke:** Eine kurze, ehrliche Präsentation überzeugt mehr als eine vollgepackte.
+:::
+
+## Gesamt-Kontrollfragen zum Modul (Auswahl) {.fs28}
+
+- Warum ist die Datenbasis der Enabler für KI-Entwicklung? Nennen Sie je Termin ein Beispiel.
+- Wie würden Sie das Gruppenprojekt vom Prüfstand bis zum Edge-Gerät architektonisch aufbauen?
+- Welche Leckage-Quellen kennen Sie, und wie vermeiden Sie sie?
+- Wann ist ein Foundation Model eine gute Wahl, wann nicht?
+- Wie dokumentieren Sie Daten und Modell für ein Audit nach dem AI Act?
+
+::: {.callout-note appearance="simple" icon="false"}
+**Hinweis:** Die Fragen dienen der Vorbereitung auf die Erläuterung des Projektberichts.
+:::
+
+# Betreute Kleingruppe: Berichts-Check
+
+## Berichts-Check {.fs26 .tbl}
+
+| Prüfpunkt | Frage |
+|---|---|
+| Fragestellung | Ist das Ziel klar, die Zielgröße definiert? |
+| Daten | Sind Quelle, Lizenz, Qualität und Split-Strategie dokumentiert? |
+| Methoden | Gibt es Baselines, begründete Wahl und Wiederholbarkeit? |
+| Ergebnisse | Sind Metriken passend, Unsicherheit angegeben, Grenzen benannt? |
+| Edge | Sind Budget, Messung und Entscheidung nachvollziehbar? |
+| Form | Gliederung, Abbildungen, Quellenangaben, Umfang 10 bis 20 Seiten? |
+
+::: {.callout-note appearance="simple" icon="false"}
+**Abgabe:** Der Bericht wird nach dem Termin abgegeben; Frist laut Prüfungsplan.
+:::
+
+## Feedbackbogen Probelauf {.fs26 .tbl}
+
+| Kriterium | Beobachtung | Verbesserung |
+|---|---|---|
+| Kernaussage |  |  |
+| Struktur und Zeit |  |  |
+| Abbildungen und Lesbarkeit |  |  |
+| Umgang mit Fragen |  |  |
+| Grenzen und Risiken benannt |  |  |
+
+## Offene Fragen und Abgabechecklist {.fs26 .tbl}
+
+| Punkt | Prüfung |
+|---|---|
+| Bericht | Umfang 10 bis 20 Seiten, Quellen, Abbildungen nummeriert |
+| Anhang | Datasheet und Model Card enthalten |
+| Repository | README, requirements, Ausführung in drei Schritten |
+| Ergebnisse | Tabellen aus Skripten erzeugt |
+| Versuche | Versuche 1 bis 5 dokumentiert und bestanden |
+
+# Seminar: Abschlusspräsentationen
+
+## Abschlusspräsentationen: Ablauf und Kriterien {.fs28}
+
+- Je Gruppe 12 Minuten Vortrag plus 5 Minuten Fachdiskussion
+- Inhalt: Fragestellung, Daten, Ergebnisse, Edge-Entscheidung, Grenzen
+- Kriterien: fachliche Richtigkeit, Verständlichkeit, Umgang mit Fragen, Zeitdisziplin
+- Diskussionsrunde: Fragen anderer Gruppen und der Lehrperson
+- Abschluss: Rückmeldung und Ausblick (Weiterentwicklung, Datenräume, Foundation Models)
+
+::: {.callout-note appearance="simple" icon="false"}
+**Ziel:** Kommunikation und Kooperation: Ergebnisse gegenüber Fachpublikum aus Datenbank, Entwicklung und Datenwissenschaft vertreten.
+:::
+
+## Bewertungsraster Kurzvortrag {.fs26 .tbl}
+
+| Kriterium | Anforderung | Gewicht |
+|---|---|---|
+| Fachliche Richtigkeit | Aussagen belegt, Quellen korrekt | 30 % |
+| Struktur | Problem, Idee, Evidenz, Grenzen, Folgerung | 20 % |
+| Verständlichkeit | Beispiele, Visualisierung, Zeitdisziplin | 20 % |
+| Kritische Einordnung | Grenzen, Alternativen, Bezug zum Projekt | 20 % |
+| Diskussion | beantwortet Fragen, stellt Rückfragen | 10 % |
+
+## Zusammenfassung {.fs28}
+
+- Datengetriebene Entwicklung verbindet Datenmanagement, Lernverfahren und Deployment
+- Grenzen und Recht (AI Act, Data Act, DSGVO) bestimmen, was im Produkt zulässig ist
+- Dokumentation (Datasheet, Model Card) macht Ergebnisse prüfbar
+- Projektbericht und Erläuterung schließen das Modul ab
+
+::: {.callout-note appearance="simple" icon="false"}
+**Bis zum nächsten Termin:** Projektbericht fertigstellen und fristgerecht abgeben; Erläuterung im Prüfungszeitraum vorbereiten.
+:::
+
+## Literatur und Forschung {.fs26}
+
+- Regulation (EU) 2024/1689 (AI Act) und Digital Omnibus, Verordnung (EU) 2026/1744
+- Mitchell et al.: Model Cards for Model Reporting (FAT* 2019)†
+- Gebru et al.: Datasheets for Datasets (CACM 2021)†
+- NL2SQLBench (VLDB 2026); SchemaRAG (SIGMOD 2026); PRISM (SIGMOD 2026)
+- Keynote VLDB 2026: The Three Golden Ages of Database Engineering (R. Xin)
+- Su, Lee: PHM-Data-Challenge-Review (arXiv:2312.16810)
+
+::: {.callout-note appearance="simple" icon="false"}
+**Hinweis:** † = bibliografische Angabe vor dem Einsatz prüfen (Stand der Recherche: Dezember 2026).
+:::
+

@@ -1,0 +1,15 @@
+format:
+  revealjs:
+    theme: [default, ../assets/hs-theme.scss, ../assets/hs-kurs.scss]
+    slide-number: c
+    width: 1280
+    height: 720
+    footer: "Prof. Dr. Heiko Tapken"
+    center: false
+    margin: 0
+    menu: false
+    code-line-numbers: false
+    chalkboard: false
+    transition: none
+    highlight-style: github
+# PPTX-Export: Die Foliensätze liegen zusätzlich als PowerPoint-Dateien in vorlesung/downloads/.

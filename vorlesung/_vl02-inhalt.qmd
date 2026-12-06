@@ -1,0 +1,1048 @@
+<!-- Automatisch aus tools/conv erzeugt; Inhalt hier pflegen: Folien und Lernskript binden diese Datei ein -->
+
+## Agenda {.fs26}
+
+- Überblick: SQL-Sprachteile und Aufbau eines DBMS
+- Relationenmodell, Schema AntriebsMonitor, CRUD
+- Abfragen: Joins, Aggregation, CTE, Fensterfunktionen
+- Entwurf: Normalisierung, Schlüssel, Denormalisierung
+- Interna: Indizes, Optimierer, EXPLAIN, Partitionierung
+- Betrieb: Transaktionen, MVCC, Import, Sicherheit, Backup
+
+## Lernziele {.fs22}
+
+:::: {.columns .cards}
+::: {.column width="33%"}
+::: {.card-h}
+Wissen
+:::
+- Relationenmodell, Schlüssel, Fremdschlüssel
+- SQL-Sprachteile DDL, DML, DQL
+- ACID-Eigenschaften
+:::
+::: {.column width="33%"}
+::: {.card-h}
+Verstehen
+:::
+- Wie Indizes und Ausführungspläne wirken
+- Warum Messdaten das relationale Modell fordern
+- Wann Fremdschlüssel Löschungen verhindern
+:::
+::: {.column width="33%"}
+::: {.card-h}
+Anwenden
+:::
+- Schema für Messkampagnen entwerfen
+- Messdaten abfragen und aggregieren
+- Abfragen mit EXPLAIN bewerten
+:::
+::::
+
+::: {.callout-note appearance="simple" icon="false"}
+**Leitfrage:** Wie speichere und frage ich Messkampagnen so ab, dass Stammdaten, Messwerte und Zustandslabels konsistent zusammenpassen?
+:::
+
+## Ablauf dieses Termins (4 SWS = 180 min) {.fs28}
+
+::::: {.steps .cols3}
+::: {.step}
+::: {.step-h}
+1. Vorlesung (90 min)
+:::
+- Relationenmodell und Schema
+- CRUD, Joins, Aggregation
+- Fensterfunktionen
+- Indizes, ACID, Grenzen
+:::
+::: {.step}
+::: {.step-h}
+2. Betreute Kleingruppe (70 min)
+:::
+- Versuch 1: Schema entwerfen
+- Messdaten importieren
+- Abfragen formulieren
+- EXPLAIN vor und nach Index
+:::
+::: {.step}
+::: {.step-h}
+3. Seminar (20 min)
+:::
+- Wie liest man ein Forschungspapier?
+- Datenbankkonferenzen im Überblick
+- Beispiele zu Zeitreihen 2025/2026
+:::
+:::::
+
+::: {.callout-note appearance="simple" icon="false"}
+**Nachweis und Meilenstein:** Versuch 1 (Relationale Modellierung und SQL) ist bearbeitet: SQL-Skript und Kurzprotokoll mit Laufzeitvergleich.
+:::
+
+# Vorlesung: Relationale Datenbanken
+
+## SQL im Überblick: Sprachteile {.fs26 .tbl}
+
+| Teil | Aufgabe | Befehle (Beispiele) |
+|---|---|---|
+| DDL (Definition) | Strukturen anlegen und ändern | CREATE, ALTER, DROP |
+| DML (Manipulation) | Daten ändern | INSERT, UPDATE, DELETE, COPY |
+| DQL (Abfrage) | Daten lesen | SELECT |
+| DCL (Kontrolle) | Rechte steuern | GRANT, REVOKE |
+| TCL (Transaktion) | Änderungen bündeln | BEGIN, COMMIT, ROLLBACK |
+
+## Aufbau eines relationalen DBMS {.fs28}
+
+::::: {.steps .cols3}
+::: {.step}
+::: {.step-h}
+1. Anwendung
+:::
+sendet SQL über Treiber
+:::
+::: {.step}
+::: {.step-h}
+2. Parser
+:::
+prüft Syntax, erzeugt Baum
+:::
+::: {.step}
+::: {.step-h}
+3. Optimierer
+:::
+wählt Plan (Joinreihenfolge, Indizes)
+:::
+::: {.step}
+::: {.step-h}
+4. Ausführung
+:::
+führt Plan Schritt für Schritt aus
+:::
+::: {.step}
+::: {.step-h}
+5. Pufferverwaltung
+:::
+hält Seiten im Hauptspeicher
+:::
+::: {.step}
+::: {.step-h}
+6. Speicher und Log
+:::
+Dateien, Write-Ahead-Log
+:::
+:::::
+
+::: {.callout-tip appearance="simple" icon="false"}
+**Merke:** Der Optimierer entscheidet, wie die Abfrage läuft: Statistiken und Indizes beeinflussen Laufzeiten stärker als der SQL-Stil.
+:::
+
+## Einsatzfelder relationaler DBMS im Szenario {.fs28}
+
+:::: {.columns .cards}
+::: {.column width="33%"}
+::: {.card-h}
+Stammdaten
+:::
+- Antriebe, Sensoren, Prüfstände
+- Konfigurationen und Versionen
+:::
+::: {.column width="33%"}
+::: {.card-h}
+Messkampagnen
+:::
+- Betriebspunkte, Labels
+- Verweise auf große Dateien
+:::
+::: {.column width="33%"}
+::: {.card-h}
+Auswertung
+:::
+- Kennzahlen je Zustand
+- Berichte und Merkmalstabellen
+:::
+::::
+
+::: {.callout-note appearance="simple" icon="false"}
+**Grundsatz:** Relationale Systeme halten Struktur und Konsistenz; sehr große Signalmengen liegen oft in Dateien oder Spezialsystemen.
+:::
+
+## Das Relationenmodell {.fs26 .tbl}
+
+| Begriff | Bedeutung | Beispiel AntriebsMonitor |
+|---|---|---|
+| Relation | Tabelle mit festem Schema | sensor, messreihe, messwert |
+| Tupel | eine Zeile einer Relation | ein Sensor mit Einheit und Abtastrate |
+| Attribut | Spalte mit Datentyp und Wertebereich | abtastrate_hz > 0 |
+| Primärschlüssel | identifiziert ein Tupel eindeutig | (messreihe_id, ts) für einen Messwert |
+| Fremdschlüssel | Verweis auf einen Primärschlüssel | messreihe.sensor_id verweist auf sensor |
+| Integritätsbedingung | Regel, die jeder Zustand erfüllen muss | CHECK, NOT NULL, UNIQUE |
+
+::: {.callout-note appearance="simple" icon="false"}
+**Herkunft:** Das Relationenmodell geht auf Codd (1970)† zurück; die Algebra bildet die Grundlage der Anfrageoptimierung.
+:::
+
+## Schema AntriebsMonitor (1/2): Stammdaten {.fs24 .codeslide}
+
+:::: {.columns}
+::: {.column width="62%"}
+```sql
+CREATE TABLE antrieb (
+  antrieb_id      SERIAL PRIMARY KEY,
+  typ             TEXT NOT NULL,
+  nennleistung_kw NUMERIC(6,2) CHECK (nennleistung_kw > 0)
+);
+
+CREATE TABLE sensor (
+  sensor_id     SERIAL PRIMARY KEY,
+  antrieb_id    INT  NOT NULL REFERENCES antrieb,
+  messgroesse   TEXT NOT NULL,      -- z. B. vibration_x, strom_l1
+  einheit       TEXT NOT NULL,      -- z. B. m/s^2, A
+  abtastrate_hz NUMERIC NOT NULL CHECK (abtastrate_hz > 0)
+);
+```
+:::
+::: {.column width="38%"}
+- Metadaten (Einheit, Abtastrate) gehören ins Schema, nicht in Dateinamen
+- Beschränkungen fangen Fehler beim Import ab
+:::
+::::
+
+::: {.callout-note appearance="simple" icon="false"}
+**Entwurf:** Jede Beziehung ist 1:n: ein Antrieb hat viele Sensoren, ein Sensor viele Messreihen.
+:::
+
+## Schema AntriebsMonitor (2/2): Messdaten {.fs24 .codeslide}
+
+:::: {.columns}
+::: {.column width="62%"}
+```sql
+CREATE TABLE messreihe (
+  messreihe_id SERIAL PRIMARY KEY,
+  sensor_id    INT NOT NULL REFERENCES sensor,
+  start_ts     TIMESTAMPTZ NOT NULL,
+  drehzahl_rpm INT,
+  last_nm      NUMERIC,
+  zustand      TEXT            -- Label, z. B. gesund, lagerschaden
+);
+
+CREATE TABLE messwert (
+  messreihe_id INT NOT NULL REFERENCES messreihe,
+  ts           TIMESTAMPTZ NOT NULL,
+  wert         DOUBLE PRECISION NOT NULL,
+  PRIMARY KEY (messreihe_id, ts)
+);
+```
+:::
+::: {.column width="38%"}
+- Betriebspunkt und Label hängen an der Messreihe
+- Der zusammengesetzte Schlüssel verhindert doppelte Zeitpunkte
+:::
+::::
+
+::: {.callout-note appearance="simple" icon="false"}
+**Frage:** Was passiert bei zwei Sensoren mit identischem Zeitstempel in derselben Messreihe?
+:::
+
+## Abbildung: Schema AntriebsMonitor {.hasfig}
+
+![Abbildung: Schema AntriebsMonitor](/vorlesung/bilder/f02_schema.png){fig-align="center" fig-alt="Abbildung: Schema AntriebsMonitor"}
+
+::: {.callout-note appearance="simple" icon="false"}
+**Lesart:** Stammdaten (antrieb, sensor) und Messdaten (messreihe, messwert) sind über Fremdschlüssel verbunden; jede Beziehung ist 1:n.
+:::
+
+## CRUD-Operationen in SQL {.fs24 .codeslide}
+
+:::: {.columns}
+::: {.column width="62%"}
+```sql
+-- Create
+INSERT INTO antrieb (typ, nennleistung_kw)
+VALUES ('ASM 4-polig', 5.5);
+
+-- Read
+SELECT sensor_id, messgroesse, abtastrate_hz
+FROM sensor WHERE antrieb_id = 1 ORDER BY sensor_id;
+
+-- Update
+UPDATE messreihe SET zustand = 'lagerschaden_aussenring'
+WHERE messreihe_id = 42;
+
+-- Delete
+DELETE FROM messreihe
+WHERE zustand IS NULL AND start_ts < now() - interval '1 year';
+```
+:::
+::: {.column width="38%"}
+- Bei Löschungen: ON DELETE CASCADE oder RESTRICT bewusst wählen
+- Labels nur versioniert ändern (Nachvollziehbarkeit)
+:::
+::::
+
+::: {.callout-note appearance="simple" icon="false"}
+**Hinweis:** Der DELETE oben scheitert, solange Messwerte auf die Messreihe verweisen. Warum?
+:::
+
+# Vertiefung: SQL im Detail
+
+## Datentypen für Messdaten {.fs26 .tbl}
+
+| Typ | Eigenschaft | Einsatz |
+|---|---|---|
+| INTEGER, BIGINT | ganze Zahlen exakt | Zähler, Schlüssel |
+| NUMERIC(p, s) | exakte Dezimalzahl, langsamer | Geldbeträge, Stammdaten |
+| REAL, DOUBLE PRECISION | Gleitkomma (4 bzw. 8 Byte) | Messwerte |
+| TIMESTAMPTZ | Zeitpunkt mit Zeitzone (intern UTC) | Messzeit |
+| INTERVAL | Zeitspanne | Dauer, Fenster |
+| JSONB, ARRAY | semistrukturiert, Felder | Metadaten, Segmente |
+| BYTEA | Binärdaten | Rohsegmente |
+
+## NULL und dreiwertige Logik {.fs24 .codeslide}
+
+:::: {.columns}
+::: {.column width="62%"}
+```sql
+SELECT NULL = NULL;                -- NULL (unbekannt), nicht TRUE
+SELECT NULL IS NULL;               -- TRUE
+SELECT COUNT(*), COUNT(wert)       -- COUNT(spalte) ignoriert NULL
+  FROM messwert;
+SELECT AVG(wert) FROM messwert;    -- NULL-Werte zählen nicht mit
+-- Falle: findet Zeilen mit zustand = NULL nicht
+SELECT * FROM messreihe WHERE zustand <> 'gesund';
+```
+:::
+::: {.column width="38%"}
+- Vergleiche mit NULL liefern NULL
+- IS NULL und COALESCE einsetzen
+- Fehlwerte bewusst modellieren statt mit Null-Werten tarnen
+:::
+::::
+
+::: {.callout-note appearance="simple" icon="false"}
+**Fallstrick:** Ein Messwert 0 ist nicht dasselbe wie „nicht gemessen“: NULL verwenden, nicht 0 oder −999.
+:::
+
+## Joins im Überblick {.fs26 .tbl}
+
+| Join | Ergebnis | Anwendung |
+|---|---|---|
+| INNER JOIN | nur passende Paare | Messwerte mit Messreihe |
+| LEFT JOIN | alle links, rechts oder NULL | Messreihen auch ohne Label |
+| RIGHT / FULL JOIN | alle rechts bzw. alle beide | Abgleich zweier Quellen |
+| CROSS JOIN | alle Kombinationen | Gitter aus Betriebspunkten |
+| Semi-Join (EXISTS) | links, wenn rechts existiert | Messreihen mit Label |
+| Anti-Join (NOT EXISTS) | links, wenn rechts fehlt | Messreihen ohne Label |
+
+## Abbildung: Join-Arten als Mengenbilder {.hasfig}
+
+![Abbildung: Join-Arten als Mengenbilder](/vorlesung/bilder/f02_joins.png){fig-align="center" fig-alt="Abbildung: Join-Arten als Mengenbilder"}
+
+::: {.callout-note appearance="simple" icon="false"}
+**Lesart:** Blau markiert die Zeilen im Ergebnis: INNER nur Paare, LEFT alle linken Zeilen, FULL alle Zeilen beider Seiten.
+:::
+
+## Semi- und Anti-Join mit EXISTS {.fs24 .codeslide}
+
+:::: {.columns}
+::: {.column width="62%"}
+```sql
+-- Messreihen ohne Label (Qualitätsbefund)
+SELECT m.messreihe_id, m.start_ts
+FROM messreihe m
+WHERE NOT EXISTS (
+  SELECT 1 FROM label l WHERE l.messreihe_id = m.messreihe_id);
+
+-- Antriebe mit mindestens einer Lagerschaden-Messreihe
+SELECT a.*
+FROM antrieb a
+WHERE EXISTS (
+  SELECT 1 FROM sensor s JOIN messreihe m USING (sensor_id)
+  WHERE s.antrieb_id = a.antrieb_id AND m.zustand LIKE 'lager%');
+```
+:::
+::: {.column width="38%"}
+- EXISTS stoppt beim ersten Treffer
+- NOT IN mit NULL ist riskant: NOT EXISTS bevorzugen
+:::
+::::
+
+::: {.callout-note appearance="simple" icon="false"}
+**Praxis:** Anti-Joins sind das Standardwerkzeug für Vollständigkeitsprüfungen.
+:::
+
+## Unterabfragen und CTE (WITH) {.fs24 .codeslide}
+
+:::: {.columns}
+::: {.column width="62%"}
+```sql
+WITH kenn AS (
+  SELECT messreihe_id, AVG(wert) AS mittel, STDDEV_SAMP(wert) AS s
+  FROM messwert GROUP BY messreihe_id)
+SELECT w.messreihe_id, w.ts, w.wert
+FROM messwert w JOIN kenn k USING (messreihe_id)
+WHERE ABS(w.wert - k.mittel) > 3 * k.s;      -- Ausreißer über 3 Sigma
+```
+:::
+::: {.column width="38%"}
+- CTE macht Zwischenschritte lesbar
+- Mehrere CTEs verketten sich
+- Rekursive CTE für Hierarchien (Anlagenbaum)
+:::
+::::
+
+::: {.callout-note appearance="simple" icon="false"}
+**Hinweis:** Je nach Version werden CTE materialisiert oder in die Abfrage eingebettet: Plan prüfen.
+:::
+
+## Gruppieren: HAVING und FILTER {.fs24 .codeslide}
+
+:::: {.columns}
+::: {.column width="62%"}
+```sql
+SELECT messreihe_id,
+       COUNT(*)                                  AS n,
+       COUNT(*) FILTER (WHERE ABS(wert) > 5)     AS n_spitzen,
+       AVG(wert)                                 AS mittel
+FROM messwert
+GROUP BY messreihe_id
+HAVING COUNT(*) > 1000
+ORDER BY n_spitzen DESC;
+```
+:::
+::: {.column width="38%"}
+- WHERE filtert vor, HAVING nach der Gruppierung
+- FILTER zählt bedingt, ohne Unterabfrage
+- Reihenfolge der Auswertung: FROM, WHERE, GROUP BY, HAVING, SELECT, ORDER BY
+:::
+::::
+
+::: {.callout-tip appearance="simple" icon="false"}
+**Merke:** Spaltenaliase aus SELECT sind in WHERE und HAVING noch nicht verfügbar.
+:::
+
+## Aggregation und Join über Messdaten {.fs24 .codeslide}
+
+:::: {.columns}
+::: {.column width="62%"}
+```sql
+SELECT m.zustand,
+       COUNT(*)                   AS n,
+       AVG(w.wert)                AS mittel,
+       SQRT(AVG(w.wert * w.wert)) AS effektivwert,
+       STDDEV_SAMP(w.wert)        AS std
+FROM messwert w
+JOIN messreihe m USING (messreihe_id)
+JOIN sensor s    USING (sensor_id)
+WHERE s.messgroesse = 'vibration_x'
+GROUP BY m.zustand
+ORDER BY effektivwert DESC;
+```
+:::
+::: {.column width="38%"}
+- Effektivwert (RMS) ist ein klassisches Merkmal der Vibrationsanalyse
+- GROUP BY je Zustand liefert erste Trennschärfe-Hinweise
+:::
+::::
+
+::: {.callout-note appearance="simple" icon="false"}
+**Ausblick:** Solche Kennzahlen werden in Termin 6 als Merkmale (Features) für Lernverfahren genutzt.
+:::
+
+## Fensterfunktionen für Zeitreihen {.fs24 .codeslide}
+
+:::: {.columns}
+::: {.column width="62%"}
+```sql
+SELECT ts, wert,
+       AVG(wert) OVER (ORDER BY ts
+            ROWS BETWEEN 99 PRECEDING AND CURRENT ROW) AS ma100,
+       wert - LAG(wert) OVER (ORDER BY ts)             AS delta
+FROM messwert
+WHERE messreihe_id = 42
+ORDER BY ts;
+```
+:::
+::: {.column width="38%"}
+- Gleitender Mittelwert glättet Rauschen
+- LAG und LEAD vergleichen mit Nachbarwerten
+- PARTITION BY rechnet je Messreihe getrennt
+:::
+::::
+
+::: {.callout-tip appearance="simple" icon="false"}
+**Merke:** Fensterfunktionen ersetzen viele Schleifen in Python und laufen dort, wo die Daten liegen.
+:::
+
+## Abbildung: Gleitender Mittelwert {.hasfig}
+
+![Abbildung: Gleitender Mittelwert](/vorlesung/bilder/f02_window.png){fig-align="center" fig-alt="Abbildung: Gleitender Mittelwert"}
+
+::: {.callout-note appearance="simple" icon="false"}
+**Lesart:** Synthetisches Signal (Sinus plus Rauschen): Das längere Fenster glättet stärker, reagiert aber verzögert.
+:::
+
+## Fensterfunktionen: Rang, Rahmen, Verschiebung {.fs26 .tbl}
+
+| Funktion | Wirkung | Beispiel |
+|---|---|---|
+| ROW_NUMBER, RANK | Rang innerhalb der Partition | Rang der RMS-Werte je Antrieb |
+| NTILE(n) | Zerlegung in n gleich große Gruppen | Quartile des RMS |
+| LAG, LEAD | Wert der Vorgänger- oder Nachfolgerzeile | Differenz zum letzten Wert |
+| ROWS BETWEEN a AND b | Rahmen nach Zeilenzahl | gleitender Mittelwert über 100 Zeilen |
+| RANGE BETWEEN | Rahmen nach Wertebereich (z. B. Zeit) | Mittel der letzten 5 Sekunden |
+| PARTITION BY | getrennte Berechnung je Gruppe | je Messreihe |
+
+## Perzentile und Statistik in SQL {.fs24 .codeslide}
+
+:::: {.columns}
+::: {.column width="62%"}
+```sql
+SELECT zustand,
+       percentile_cont(0.5)  WITHIN GROUP (ORDER BY rms) AS median,
+       percentile_cont(0.95) WITHIN GROUP (ORDER BY rms) AS p95,
+       corr(rms, kurtosis)                               AS korrelation,
+       regr_slope(rms, drehzahl_rpm)                     AS steigung
+FROM merkmale
+GROUP BY zustand;
+```
+:::
+::: {.column width="38%"}
+- Median ist robuster als Mittelwert
+- Korrelationen vor dem Export schon in der Datenbank prüfen
+- Hinweis: Aggregate laufen sortierend, bei großen Tabellen Laufzeit beachten
+:::
+::::
+
+::: {.callout-note appearance="simple" icon="false"}
+**Hinweis:** Statistikfunktionen sind Standard in PostgreSQL; Funktionsumfang anderer Systeme unterscheidet sich.
+:::
+
+## Normalisierung: 1NF bis 3NF {.fs26 .tbl}
+
+| Normalform | Regel | Verletzung (Beispiel) | Lösung |
+|---|---|---|---|
+| 1NF | atomare Werte | Spalte „Sensoren“ mit Liste | eigene Tabelle sensor |
+| 2NF | keine Teilabhängigkeit vom Schlüssel | Sensortyp in der Messwerttabelle | Typ in sensor |
+| 3NF | keine Abhängigkeit zwischen Nichtschlüssel-Attributen | Antriebstyp und Leistung in der Messreihe | Auslagern in antrieb |
+
+::: {.callout-note appearance="simple" icon="false"}
+**Nutzen:** Normalisierung vermeidet Änderungs-, Einfüge- und Löschanomalien durch redundante Daten.
+:::
+
+## Denormalisierung für die Analytik {.fs28}
+
+- **Warum:** Merkmalstabellen für Lernverfahren brauchen eine Zeile je Fenster mit vielen Spalten
+- **Wie:** Sichten (VIEW) oder materialisierte Sichten, Ableitung aus dem normalisierten Modell
+- **Preis:** Redundanz, Aktualisierungsaufwand, Risiko inkonsistenter Kopien
+- **Regel:** Kern normalisiert halten, analytische Tabellen reproduzierbar daraus erzeugen
+- **Ausblick:** In Termin 5 folgt das dimensionale Sternschema als systematische Denormalisierung
+
+::: {.callout-tip appearance="simple" icon="false"}
+**Merke:** Redundanz ist erlaubt, wenn sie kontrolliert und ableitbar ist.
+:::
+
+## Surrogatschlüssel oder natürlicher Schlüssel? {.fs28}
+
+:::: {.columns .cards}
+::: {.column width="50%"}
+::: {.card-h}
+Natürlich
+:::
+- Fachlicher Wert (z. B. Seriennummer)
+- lesbar, kein Zusatzfeld
+- kann sich ändern oder doppelt vorkommen
+- oft zusammengesetzt und lang
+:::
+::: {.column width="50%"}
+::: {.card-h}
+Surrogat
+:::
+- künstliche Nummer (SERIAL, UUID)
+- stabil, kompakt, schnell zu joinen
+- braucht UNIQUE-Bedingung auf dem natürlichen Schlüssel
+- unabhängig von Fachänderungen
+:::
+::::
+
+::: {.callout-note appearance="simple" icon="false"}
+**Empfehlung:** Surrogatschlüssel als Primärschlüssel und den natürlichen Schlüssel zusätzlich eindeutig halten.
+:::
+
+## Indexarten in PostgreSQL {.fs26 .tbl}
+
+| Index | Struktur | Geeignet für |
+|---|---|---|
+| B-Baum | balancierter Suchbaum | Gleichheit, Bereiche, Sortierung (Standard) |
+| Hash | Hashtabelle | reine Gleichheit |
+| GiST / SP-GiST | verallgemeinerte Suchbäume | räumliche und Ähnlichkeitssuche |
+| GIN | invertierter Index | JSONB, Arrays, Volltext |
+| BRIN | Min/Max je Blockbereich | sehr große, zeitlich sortierte Tabellen |
+
+::: {.callout-note appearance="simple" icon="false"}
+**Tipp:** BRIN ist winzig und passt zu zeitlich geordneten Messdaten: ein Bruchteil der Größe eines B-Baums.
+:::
+
+## Indizes und Ausführungspläne {.fs24 .codeslide}
+
+:::: {.columns}
+::: {.column width="62%"}
+```sql
+CREATE INDEX idx_messreihe_zustand
+  ON messreihe (zustand, start_ts);
+
+EXPLAIN (ANALYZE, BUFFERS)
+SELECT * FROM messreihe
+WHERE zustand = 'gesund'
+  AND start_ts > '2026-01-01';
+```
+:::
+::: {.column width="38%"}
+- B-Baum-Index beschleunigt Gleichheits- und Bereichsanfragen
+- Plan lesen: Seq Scan oder Index Scan, Zeilenschätzung, Laufzeit
+- ANALYZE aktualisiert Statistiken
+- Zeitliche Partitionierung für große Tabellen
+:::
+::::
+
+::: {.callout-note appearance="simple" icon="false"}
+**Praxis:** Index bringt nichts, wenn fast alle Zeilen gelesen werden. Der Optimierer entscheidet anhand der Statistik.
+:::
+
+## Abbildung: Wirkung eines Index (Messung) {.hasfig}
+
+![Abbildung: Wirkung eines Index (Messung)](/vorlesung/bilder/f02_index.png){fig-align="center" fig-alt="Abbildung: Wirkung eines Index (Messung)"}
+
+::: {.callout-note appearance="simple" icon="false"}
+**Lesart:** Eigene Messung mit SQLite 3.45 im Sandbox-Container, gemittelt über 20 Abfragen je Größe: Der Index beschleunigt den Zugriff um etwa Faktor 40 bis 60. Absolute Zeiten sind systemabhängig.
+:::
+
+## Optimierer: Kostenmodell und Statistiken {.fs28}
+
+- **Kostenmodell:** schätzt Seitenzugriffe und CPU-Aufwand für jeden Planalternativen
+- **Statistiken:** Zeilenzahl, Werteverteilung, Korrelation; ANALYZE aktualisiert sie
+- **Joinreihenfolge und -verfahren:** Nested Loop, Hash Join, Merge Join je nach Größe und Sortierung
+- **Typische Ursache schlechter Pläne:** veraltete Statistiken, korrelierte Spalten, Funktionen auf indizierten Spalten
+- **Gegenmittel:** ANALYZE, erweiterte Statistiken, Abfrage umformulieren, passenden Index
+
+::: {.callout-tip appearance="simple" icon="false"}
+**Merke:** Eine Funktion auf der Spalte (z. B. date_trunc(ts)) verhindert die Nutzung eines normalen Index auf ts.
+:::
+
+## EXPLAIN ANALYZE lesen (schematisch) {.fs24 .codeslide}
+
+:::: {.columns}
+::: {.column width="62%"}
+```text
+Index Scan using idx_messreihe_zustand on messreihe
+   (cost=0.29..8.31 rows=1 width=64)
+   (actual time=0.021..0.022 rows=1 loops=1)
+   Index Cond: ((zustand = 'gesund') AND (start_ts > '2026-01-01'))
+ Planning Time: 0.095 ms
+ Execution Time: 0.041 ms
+```
+:::
+::: {.column width="38%"}
+- cost: Start..Gesamt in Einheiten des Modells
+- rows geschätzt gegen rows tatsächlich vergleichen
+- Große Abweichung deutet auf schlechte Statistik
+- actual time ist Realzeit
+:::
+::::
+
+::: {.callout-note appearance="simple" icon="false"}
+**Hinweis:** Die Ausgabe ist ein vereinfachtes Beispiel; Format und Zahlen unterscheiden sich je Version und Daten.
+:::
+
+## Partitionierung nach Zeit {.fs24 .codeslide}
+
+:::: {.columns}
+::: {.column width="62%"}
+```sql
+CREATE TABLE messwert (
+  messreihe_id INT NOT NULL,
+  ts           TIMESTAMPTZ NOT NULL,
+  wert         DOUBLE PRECISION
+) PARTITION BY RANGE (ts);
+
+CREATE TABLE messwert_2026_01 PARTITION OF messwert
+  FOR VALUES FROM ('2026-01-01') TO ('2026-02-01');
+CREATE TABLE messwert_2026_02 PARTITION OF messwert
+  FOR VALUES FROM ('2026-02-01') TO ('2026-03-01');
+```
+:::
+::: {.column width="38%"}
+- Partition Pruning: Abfragen lesen nur passende Partitionen
+- Alte Partitionen schnell löschen oder archivieren
+- Indizes je Partition
+:::
+::::
+
+::: {.callout-note appearance="simple" icon="false"}
+**Praxis:** Partitionen automatisiert anlegen (Skript oder Erweiterung), sonst scheitert der Import am fehlenden Bereich.
+:::
+
+## Transaktionen und ACID {.fs26 .tbl}
+
+| Eigenschaft | Bedeutung | Beispiel Messdaten |
+|---|---|---|
+| Atomicity | ganz oder gar nicht | Import einer Messreihe schlägt in der Mitte fehl: nichts bleibt zurück |
+| Consistency | Integritätsbedingungen bleiben erfüllt | kein Messwert ohne zugehörige Messreihe |
+| Isolation | parallele Transaktionen stören sich nicht | Auswertung liest, während Import läuft |
+| Durability | bestätigte Änderungen überleben Ausfälle | Stromausfall nach COMMIT |
+
+::: {.callout-note appearance="simple" icon="false"}
+**Abgrenzung:** NoSQL-Systeme lockern oft einzelne Eigenschaften zugunsten von Skalierung (Termin 3).
+:::
+
+## Transaktionsisolation und Anomalien {.fs26 .tbl}
+
+| Isolationsstufe | Dirty Read | Non-repeatable Read | Phantom |
+|---|---|---|---|
+| Read Uncommitted | möglich | möglich | möglich |
+| Read Committed | nein | möglich | möglich |
+| Repeatable Read | nein | nein | möglich (Standard) |
+| Serializable | nein | nein | nein |
+
+::: {.callout-note appearance="simple" icon="false"}
+**PostgreSQL:** Standardstufe ist Read Committed; Read Uncommitted verhält sich wie Read Committed, Repeatable Read verhindert dort auch Phantome.
+:::
+
+## MVCC, Sperren und Deadlocks {.fs28}
+
+- **MVCC:** jede Transaktion sieht einen konsistenten Schnappschuss; Leser blockieren Schreiber nicht
+- **Alte Versionen:** VACUUM räumt auf; ohne Pflege wächst die Tabelle
+- **Zeilensperren:** UPDATE und DELETE sperren betroffene Zeilen bis zum Ende der Transaktion
+- **Deadlock:** zwei Transaktionen warten gegenseitig; das DBMS bricht eine ab, die Anwendung muss wiederholen
+- **Regel:** Transaktionen kurz halten, Sperren in einheitlicher Reihenfolge anfordern
+
+::: {.callout-note appearance="simple" icon="false"}
+**Hinweis:** Lange Analyse-Transaktionen verhindern das Aufräumen: Auswertungen besser auf Replikaten ausführen.
+:::
+
+## Grenzen bei hochfrequenten Messdaten {.fs28}
+
+:::: {.columns .cards}
+::: {.column width="50%"}
+::: {.card-h}
+Problem
+:::
+- 3 Achsen mit 20 kHz ergeben 60.000 Zeilen pro Sekunde
+- Zeilenverwaltung kostet in PostgreSQL größenordnungsmäßig 24 Byte bei 8 Byte Nutzwert
+- Indexpflege bremst den Import
+- Abfragen über Milliarden Zeilen
+:::
+::: {.column width="50%"}
+::: {.card-h}
+Gegenmaßnahmen
+:::
+- Segmente als Array oder Datei speichern (z. B. 1-s-Fenster)
+- Batch-Import mit COPY statt Einzel-INSERT
+- Zeitpartitionierung und Kompression
+- spezialisierte Zeitreihen-DBMS (Termin 3)
+:::
+::::
+
+::: {.callout-note appearance="simple" icon="false"}
+**Forschungsbezug:** In-Database Time Series Clustering (SIGMOD 2025) zeigt, wie Analytik in das DBMS wandert, statt Daten zu exportieren.
+:::
+
+## Massenimport: COPY statt Einzel-INSERT {.fs24 .codeslide}
+
+:::: {.columns}
+::: {.column width="62%"}
+```python
+import psycopg
+
+with psycopg.connect("dbname=antrieb") as conn, conn.cursor() as cur:
+    with cur.copy(
+        "COPY messwert (messreihe_id, ts, wert) FROM STDIN") as cp:
+        for zeile in zeilen:               # (id, zeitstempel, wert)
+            cp.write_row(zeile)
+-- SQL-Variante serverseitig:
+-- COPY messwert FROM '/daten/vib_001.csv' WITH (FORMAT csv, HEADER true);
+```
+:::
+::: {.column width="38%"}
+- COPY ist oft eine Größenordnung schneller als Einzel-INSERTs
+- Indizes nach dem Import anlegen
+- Import in einer Transaktion: ganz oder gar nicht
+:::
+::::
+
+::: {.callout-note appearance="simple" icon="false"}
+**Messung:** Zeitvergleich COPY gegen INSERT ist Teil von Versuch 1 (Schritt Import).
+:::
+
+## Zugriff aus Python und Java: parametrisierte Abfragen {.fs24 .codeslide}
+
+::: {.panel-tabset}
+### Python
+
+```python
+import pandas as pd
+
+with conn.cursor() as cur:
+    cur.execute(
+        "SELECT ts, wert FROM messwert "
+        "WHERE messreihe_id = %s AND ts >= %s ORDER BY ts",
+        (42, "2026-01-01"))
+    df = pd.DataFrame(cur.fetchall(), columns=["ts", "wert"])
+```
+
+### Java
+
+```java
+import java.sql.*;
+
+/** Zeitaggregation per JDBC (Termin 2). Benötigt den PostgreSQL-JDBC-Treiber im Klassenpfad:
+ *    java -cp postgresql.jar code/java/JdbcZeitreihe.java
+ *  Zugangsdaten über Umgebungsvariablen (nie im Quelltext): PGURL, PGUSER, PGPASSWORD. */
+public class JdbcZeitreihe {
+    public static void main(String[] args) throws SQLException {
+        String url = System.getenv().getOrDefault("PGURL", "jdbc:postgresql://localhost:5432/antrieb");
+        String sql = """
+            SELECT date_trunc('minute', zeit) AS minute, avg(wert) AS mittel, max(wert) AS spitze
+              FROM messwert
+             WHERE sensor_id = ? AND zeit >= ? AND zeit < ?
+             GROUP BY 1 ORDER BY 1
+            """;
+        try (Connection c = DriverManager.getConnection(url, System.getenv("PGUSER"), System.getenv("PGPASSWORD"));
+             PreparedStatement ps = c.prepareStatement(sql)) {          // Parameter binden: kein String-Zusammenbau, keine SQL-Injection
+            ps.setInt(1, 1);
+            ps.setTimestamp(2, Timestamp.valueOf("2026-01-01 00:00:00"));
+            ps.setTimestamp(3, Timestamp.valueOf("2026-01-01 01:00:00"));
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) System.out.printf("%s  mittel=%.3f  spitze=%.3f%n", rs.getTimestamp("minute"), rs.getDouble("mittel"), rs.getDouble("spitze"));
+            }
+        }
+    }
+}
+```
+
+:::
+- Parameter getrennt übergeben
+- Nie Werte per String-Formatierung in SQL einsetzen
+- Große Ergebnisse in Blöcken lesen (Server-Cursor)
+
+[⬇ JdbcZeitreihe.java](../code/java/JdbcZeitreihe.java){download="JdbcZeitreihe.java"}
+
+::: {.callout-note appearance="simple" icon="false"}
+**Sicherheit:** SQL-Injektion entsteht durch zusammengesetzte Abfragetexte: Platzhalter verwenden.
+:::
+
+## Rechte, Rollen und Sicherheit {.fs28}
+
+- **Rollen:** Lesezugriff für Auswertung, Schreibzugriff nur für Import, Administration getrennt
+- **GRANT und REVOKE:** Rechte auf Tabellen, Spalten, Schemata
+- **Zeilen- und Spaltenschutz:** Row-Level-Security für mandantenfähige Daten
+- **Verschlüsselung:** Übertragung (TLS) und Speicherung
+- **Protokollierung:** wer hat wann was gelesen oder geändert
+
+::: {.callout-note appearance="simple" icon="false"}
+**Grundsatz:** Prinzip der minimalen Rechte: Jede Anwendung erhält nur, was sie braucht.
+:::
+
+## Backup, Write-Ahead-Log und Wiederherstellung {.fs28}
+
+- **WAL:** Änderungen werden zuerst im Log festgehalten; bei Absturz wird der Zustand daraus wiederhergestellt
+- **Logische Sicherung:** Export als SQL oder Tabellendateien (portabel, langsam bei großen Daten)
+- **Physische Sicherung:** Kopie der Dateien plus WAL (schnell, Point-in-Time-Recovery)
+- **Replikation:** Standby für Ausfallsicherheit und Leselast
+- **Test:** Wiederherstellung regelmäßig üben, nicht nur sichern
+
+::: {.callout-tip appearance="simple" icon="false"}
+**Merke:** Ein Backup, das nie wiederhergestellt wurde, ist eine Annahme, keine Sicherung.
+:::
+
+## Typische Fehler und Gegenmittel {.fs28}
+
+- Messwerte als Text speichern: Vergleiche und Sortierung fehlerhaft
+- Zeitstempel ohne Zeitzone: Sommerzeit-Sprünge
+- Fehlende Fremdschlüssel: Waisen-Messwerte
+- Index auf jeder Spalte: langsamer Import, großer Speicher
+- SELECT * in Auswertungen: unnötig viele Daten, instabile Schnittstellen
+- Keine Statistikpflege: schlechte Pläne nach großem Import
+
+::: {.callout-note appearance="simple" icon="false"}
+**Kontrolle:** Vor Abgabe: Schema, Import und Abfragen auf einer leeren Datenbank vollständig nachvollziehen.
+:::
+
+## Kontrollfragen Termin 2 {.fs28}
+
+- Wann liefert ein Vergleich mit NULL kein TRUE oder FALSE, und wie vermeiden Sie Fehler?
+- Wie finden Sie Messreihen ohne Label? Begründen Sie die Wahl des Join-Verfahrens.
+- Warum kann ein Index nicht genutzt werden, wenn Sie WHERE date_trunc('day', ts) = ... schreiben?
+- Welche Vor- und Nachteile hat Partitionierung nach Zeit?
+- Was bedeutet Repeatable Read, und welche Anomalie bleibt im SQL-Standard möglich?
+
+::: {.callout-note appearance="simple" icon="false"}
+**Selbsttest:** Antworten in zwei bis drei Sätzen; im Seminar abgleichen.
+:::
+
+# Betreute Kleingruppe: Versuch 1
+
+## Versuch 1: Relationale Modellierung und SQL {.fs26 .tbl}
+
+| Schritt | Aufgabe | Ergebnis |
+|---|---|---|
+| 1 | ER-Skizze und DDL für den eigenen Datensatz entwerfen | schema.sql |
+| 2 | Messdaten importieren (COPY oder Python-Treiber) | Importskript, Zeilenzahlen |
+| 3 | Kennzahlen je Zustand und Betriebspunkt berechnen (Mittel, RMS, Std) | Abfragen mit Ausgabe |
+| 4 | Gleitenden Mittelwert und Ausreißer (über 3 Sigma) bestimmen | Fensterfunktion-Abfragen |
+| 5 | Index anlegen und mit EXPLAIN ANALYZE vergleichen | Plan vorher/nachher, Laufzeiten |
+
+::: {.callout-note appearance="simple" icon="false"}
+**Nachweis:** Skript und Protokoll (1 bis 2 Seiten) im Repository; Laufzeiten mit Hardwareangabe.
+:::
+
+## Versuch 1: Punkteplan der Teilaufgaben {.fs26 .tbl}
+
+| Teil | Inhalt | Punkte |
+|---|---|---|
+| A | Schema (Schlüssel, Beschränkungen, Begründung) | 20 |
+| B | Import (wiederholbar, Zeitmessung COPY gegen INSERT) | 20 |
+| C | Abfragen (Kennzahlen, Fensterfunktion, Ausreißer) | 30 |
+| D | Index und EXPLAIN (vorher/nachher, Deutung) | 20 |
+| E | Protokoll (Hardware, Versionen, Reflexion) | 10 |
+
+## Index-Experiment: Protokollskelett {.fs24 .codeslide}
+
+:::: {.columns}
+::: {.column width="62%"}
+```sql
+-- 1. Ausgangslage
+EXPLAIN (ANALYZE, BUFFERS) SELECT ... ;          -- Plan notieren
+-- 2. Index anlegen
+CREATE INDEX idx_x ON messreihe (zustand, start_ts);
+ANALYZE messreihe;
+-- 3. Wiederholen
+EXPLAIN (ANALYZE, BUFFERS) SELECT ... ;          -- Plan notieren
+-- 4. Vergleich: Planart, gelesene Seiten, Laufzeit (Median aus 5 Läufen)
+```
+:::
+::: {.column width="38%"}
+- Drei Messläufe verwerfen, danach fünf auswerten
+- Cache-Effekt benennen
+- Fazit: Index nützlich ja oder nein, warum?
+:::
+::::
+
+::: {.callout-note appearance="simple" icon="false"}
+**Nachweis:** Plan und Zeiten tabellarisch im Protokoll.
+:::
+
+## Bewertungskriterien und Fallstricke {.fs28}
+
+- **Schema:** Schlüssel, Fremdschlüssel und Beschränkungen sind begründet
+- **Import:** wiederholbar, Fehlerfälle behandelt, Zeilenzahl geprüft
+- **Abfragen:** korrekt, lesbar, ohne unnötige Teilergebnisse
+- **Messung:** mehrfach ausgeführt (Cache!), Median angegeben
+- **Fallstrick Zeitzonen:** TIMESTAMPTZ verwenden und Zeitbasis dokumentieren
+- **Fallstrick Fließkomma:** Summen langer Reihen können abweichen, Genauigkeit angeben
+
+::: {.callout-note appearance="simple" icon="false"}
+**Hinweis:** Die Datenbank des Versuchs wird in Termin 3 für den Vergleich mit NoSQL-Systemen weiterverwendet.
+:::
+
+# Seminar: Forschungsliteratur lesen
+
+## Datenbankkonferenzen im Überblick {.fs26 .tbl}
+
+| Konferenz | Fokus | Beispiele mit Zeitreihenbezug |
+|---|---|---|
+| VLDB 2026 | Datenbanksysteme, Datenqualität, Skalierung | MS-Index: Top-k-Suche in multivariaten Zeitreihen; DeXOR: Kompression von Gleitkommaströmen |
+| SIGMOD 2026 | Datenmanagement, Anfrageverarbeitung | SHoTClean: Bereinigung multivariater Zeitreihen; Vektorsuche (Curator) |
+| CIDR 2026 | neue Ideen und Architekturen | KathDB: erklärbares multimodales DBMS |
+| BTW† | deutschsprachige Datenbankgemeinschaft | Praxisbeiträge und Tutorien |
+
+::: {.callout-tip appearance="simple" icon="false"}
+**Aufgabe:** Je Gruppe ein Paper aus VLDB oder SIGMOD 2025/2026 wählen und mit der Drei-Durchgänge-Methode lesen (Termin 5).
+:::
+
+## Ein Forschungspapier in drei Durchgängen lesen {.fs28}
+
+::::: {.steps .cols3}
+::: {.step}
+::: {.step-h}
+1. 1. Überblick
+:::
+- Titel, Abstract, Überschriften, Abbildungen
+- Was ist das Problem, was der Beitrag?
+:::
+::: {.step}
+::: {.step-h}
+2. 2. Verstehen
+:::
+- Methode und Experimente lesen
+- Annahmen und Datensätze notieren
+:::
+::: {.step}
+::: {.step-h}
+3. 3. Kritisch prüfen
+:::
+- Ist die Evaluation fair?
+- Gibt es Code, Daten, Replikation?
+:::
+:::::
+
+::: {.callout-note appearance="simple" icon="false"}
+**Methode:** Nach S. Keshav: How to Read a Paper†. Ergebnis: Ein-Seiten-Steckbrief (Problem, Idee, Evidenz, Grenzen).
+:::
+
+## Bewertungsraster Kurzvortrag {.fs26 .tbl}
+
+| Kriterium | Anforderung | Gewicht |
+|---|---|---|
+| Fachliche Richtigkeit | Aussagen belegt, Quellen korrekt | 30 % |
+| Struktur | Problem, Idee, Evidenz, Grenzen, Folgerung | 20 % |
+| Verständlichkeit | Beispiele, Visualisierung, Zeitdisziplin | 20 % |
+| Kritische Einordnung | Grenzen, Alternativen, Bezug zum Projekt | 20 % |
+| Diskussion | beantwortet Fragen, stellt Rückfragen | 10 % |
+
+## Gliederung eines 12-Minuten-Vortrags {.fs28}
+
+- **Minute 0 bis 2:** Problem und Motivation (ein Satz Kernaussage)
+- **Minute 2 bis 6:** Idee und Funktionsweise mit einer Abbildung
+- **Minute 6 bis 9:** Evidenz: Daten, Ergebnisse, Vergleich
+- **Minute 9 bis 11:** Grenzen und Kritik
+- **Minute 11 bis 12:** Folgerung für das eigene Projekt, eine Diskussionsfrage
+
+::: {.callout-note appearance="simple" icon="false"}
+**Hinweis:** Maximal acht Folien; eine Folie pro Minute ist die Obergrenze.
+:::
+
+## Anatomie eines Datenbank-Papers (VLDB, SIGMOD) {.fs28}
+
+- **Abstract:** Problem, Ansatz, Hauptergebnis in drei Sätzen
+- **Einleitung:** Motivation, Herausforderungen, Beiträge (Liste)
+- **Verwandte Arbeiten:** Einordnung und Abgrenzung
+- **Methode:** Algorithmus, Datenstruktur, Analyse
+- **Experimente:** Datensätze, Baselines, Metriken, Ablationsstudien
+- **Diskussion:** Grenzen und Ausblick
+
+::: {.callout-note appearance="simple" icon="false"}
+**Übung:** Ein Paper aus VLDB 2026 oder SIGMOD 2026 mit Zeitreihenbezug in dieser Struktur kurz zusammenfassen.
+:::
+
+## Zusammenfassung {.fs28}
+
+- Das relationale Modell sichert Konsistenz von Stamm-, Mess- und Labeldaten
+- SQL deckt Anlegen, Abfragen, Aggregieren und Fensteranalysen ab
+- Indizes und Ausführungspläne sind Pflichtwerkzeug für Laufzeitfragen
+- Bei hochfrequenten Signalen stoßen Zeilenmodelle an Grenzen
+
+::: {.callout-note appearance="simple" icon="false"}
+**Bis zum nächsten Termin:** Versuch 1 abschließen; je Gruppe einen Datensatz in MongoDB-Struktur skizzieren (Termin 3).
+:::
+
+## Literatur und Forschung {.fs26}
+
+- Elmasri, Navathe: Grundlagen von Datenbanksystemen (2011)
+- Kleuker: Grundkurs Datenbankentwicklung (2016)
+- Codd: A Relational Model of Data for Large Shared Data Banks (CACM 1970)†
+- In-Database Time Series Clustering (SIGMOD 2025)
+- MS-Index (VLDB 2026); DeXOR (VLDB 2026); SHoTClean (SIGMOD 2026)
+- Keshav: How to Read a Paper (ACM SIGCOMM CCR 2007)†
+
+::: {.callout-note appearance="simple" icon="false"}
+**Hinweis:** † = bibliografische Angabe vor dem Einsatz prüfen (Stand der Recherche: Dezember 2026).
+:::
+

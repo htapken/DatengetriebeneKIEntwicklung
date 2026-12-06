@@ -1,0 +1,721 @@
+<!-- Automatisch aus tools/conv erzeugt; Inhalt hier pflegen: Folien und Lernskript binden diese Datei ein -->
+
+## Agenda {.fs26}
+
+- Überblick: Lernen ohne Labels, Distanzmaße
+- Clustering: k-Means, hierarchisch, DBSCAN, Mischmodelle, Validierung
+- Zeitreihen-Clustering und Dynamic Time Warping
+- Anomalieerkennung: Statistik, Isolation Forest, Autoencoder, Matrix Profile, Evaluation
+- Änderungspunkte (CUSUM)
+- Assoziationsanalyse mit Rechenbeispiel, Literaturbeispiele
+
+## Lernziele {.fs22}
+
+:::: {.columns .cards}
+::: {.column width="33%"}
+::: {.card-h}
+Wissen
+:::
+- k-Means, hierarchisch, DBSCAN, Gaußsche Mischmodelle
+- Ansätze der Anomalieerkennung
+- Kennzahlen der Assoziationsanalyse
+:::
+::: {.column width="33%"}
+::: {.card-h}
+Verstehen
+:::
+- Wie man Cluster ohne Labels validiert
+- Warum Anomalie nicht gleich Fehler ist
+- Wann Regeln interpretierbar bleiben
+:::
+::: {.column width="33%"}
+::: {.card-h}
+Anwenden
+:::
+- Clustering auf Projektdaten
+- Anomaliedetektor nur auf gesunden Daten trainieren
+- Schwelle begründet festlegen
+:::
+::::
+
+::: {.callout-note appearance="simple" icon="false"}
+**Leitfrage:** Was lässt sich aus Daten ohne Labels lernen, und wie weiß man, ob das Gefundene mehr ist als Rechenartefakt?
+:::
+
+## Ablauf dieses Termins (4 SWS = 180 min) {.fs28}
+
+::::: {.steps .cols3}
+::: {.step}
+::: {.step-h}
+1. Vorlesung (90 min)
+:::
+- Clustering und Validierung
+- Anomalieerkennung
+- Assoziationsanalyse
+- Literaturbeispiele
+:::
+::: {.step}
+::: {.step-h}
+2. Betreute Kleingruppe (35 min)
+:::
+- Clustering auf Projektdaten
+- Isolation Forest auf gesunden Daten
+- Schwellenwert begründen
+:::
+::: {.step}
+::: {.step-h}
+3. Seminar (55 min)
+:::
+- Anwendungsbeispiele aus der Literatur (3 Gruppen)
+- Diskussion
+- Einordnung in das Szenario
+:::
+:::::
+
+::: {.callout-note appearance="simple" icon="false"}
+**Nachweis und Meilenstein:** Seminar Block „Anwendungen“ gehalten; Clustering- und Anomalie-Ergebnisse im Projekt dokumentiert.
+:::
+
+# Vorlesung: Lernen ohne Labels
+
+## Lernen ohne Labels: Überblick {.fs28}
+
+::::: {.steps .cols3}
+::: {.step}
+::: {.step-h}
+1. Clustering
+:::
+Gruppen ähnlicher Beispiele finden
+:::
+::: {.step}
+::: {.step-h}
+2. Anomalieerkennung
+:::
+Abweichung vom Normalen bewerten
+:::
+::: {.step}
+::: {.step-h}
+3. Assoziationsanalyse
+:::
+häufige Ko-Vorkommen in Ereignissen
+:::
+::: {.step}
+::: {.step-h}
+4. Dimensionsreduktion
+:::
+Struktur sichtbar machen
+:::
+::: {.step}
+::: {.step-h}
+5. Änderungspunkte
+:::
+Wechsel im Verhalten erkennen
+:::
+::: {.step}
+::: {.step-h}
+6. Repräsentationslernen
+:::
+Merkmale selbst lernen (Autoencoder, Foundation Models)
+:::
+:::::
+
+::: {.callout-note appearance="simple" icon="false"}
+**Gemeinsam:** Es gibt keine „richtige Antwort“ zum Vergleichen: Validierung braucht Stabilität, externe Hinweise und fachliche Deutung.
+:::
+
+## Distanz- und Ähnlichkeitsmaße {.fs26 .tbl}
+
+| Maß | Definition | Eignung |
+|---|---|---|
+| Euklidisch | Wurzel der Summe der Quadrate der Differenzen | Standard, empfindlich gegen Skalen |
+| Manhattan | Summe der Beträge der Differenzen | robuster bei Ausreißern |
+| Kosinus | Winkel zwischen Vektoren | Richtung statt Betrag (Einbettungen) |
+| Mahalanobis | berücksichtigt Kovarianz der Daten | korrelierte Merkmale |
+| Dynamic Time Warping | Distanz mit zeitlicher Verformung | Formähnlichkeit bei Verschiebung |
+
+## Clusterverfahren im Überblick {.fs26 .tbl}
+
+| Verfahren | Annahme | Stärke | Schwäche |
+|---|---|---|---|
+| k-Means | kompakte, ähnlich große Cluster | schnell, einfach | k vorab, kugelförmige Cluster |
+| Hierarchisch | verschachtelte Gruppen | Dendrogramm, kein k nötig | quadratischer Aufwand |
+| DBSCAN | dichte Bereiche, Rauschen | beliebige Formen, Ausreißer | Parameter ε und minPts |
+| Gaußsche Mischmodelle | Verteilung aus Gaußkomponenten | weiche Zuordnung | Initialisierung, Annahme |
+| Spektral | Graphstruktur der Ähnlichkeit | nicht-konvexe Cluster | Skalierung |
+
+::: {.callout-tip appearance="simple" icon="false"}
+**Merke:** Skalierung der Merkmale beeinflusst Abstände; ohne Standardisierung dominieren Merkmale mit großen Zahlenwerten.
+:::
+
+## Cluster validieren ohne Labels {.fs26 .tbl}
+
+| Kennzahl | Aussage | Grenze |
+|---|---|---|
+| Silhouette-Koeffizient | Trennung gegenüber Kompaktheit (−1 bis 1) | bevorzugt kugelförmige Cluster |
+| Davies-Bouldin-Index | Ähnlichkeit zwischen Clustern (klein ist gut) | wie oben |
+| Stabilität | Ergebnis bei Teilstichproben und Startwerten | Aufwand |
+| Externe Validität | Adjusted Rand Index gegenüber bekannten Zuständen | Labels nötig |
+| Fachliche Plausibilität | Passen Gruppen zu Betriebspunkten oder Zuständen? | Expertenurteil |
+
+::: {.callout-note appearance="simple" icon="false"}
+**Warnung:** Cluster gibt es immer. Ob sie bedeutsam sind, zeigen Stabilität und fachliche Deutung.
+:::
+
+## Zeitreihen-Clustering {.fs28}
+
+- **Merkmalsbasiert:** Features aus Termin 6 clustern (einfach, robust)
+- **Formbasiert:** Dynamic Time Warping (DTW)† erlaubt zeitliche Verschiebung und Dehnung, kostet aber quadratisch viel Rechenzeit
+- **Modellbasiert:** Repräsentation aus Autoencodern oder Foundation Models, danach klassisches Clustering
+- **Im DBMS:** In-Database Time Series Clustering (SIGMOD 2025) rechnet nahe an den Daten
+- **Anwendung:** Betriebsmodi erkennen, Messreihen nach Verhalten gruppieren, Daten für Labeling vorsortieren
+
+::: {.callout-note appearance="simple" icon="false"}
+**Praxis:** Cluster nach Betriebspunkt zeigen oft Drehzahl und Last, nicht den Zustand. Betriebspunkt vorher herausrechnen oder gruppieren.
+:::
+
+# Vertiefung 1: Clustering im Detail
+
+## k-Means: Algorithmus nach Lloyd {.fs28}
+
+::::: {.steps .cols3}
+::: {.step}
+::: {.step-h}
+1. 1. Initialisieren
+:::
+k Startzentren wählen (k-means++†)
+:::
+::: {.step}
+::: {.step-h}
+2. 2. Zuordnen
+:::
+jedes Beispiel zum nächsten Zentrum
+:::
+::: {.step}
+::: {.step-h}
+3. 3. Aktualisieren
+:::
+Zentrum = Mittelwert der Gruppe
+:::
+::: {.step}
+::: {.step-h}
+4. 4. Wiederholen
+:::
+bis sich Zuordnungen nicht mehr ändern
+:::
+::: {.step}
+::: {.step-h}
+5. 5. Ziel
+:::
+Summe der quadratischen Abstände (SSE) minimieren
+:::
+::: {.step}
+::: {.step-h}
+6. 6. Aufwand
+:::
+etwa n · k · d je Iteration
+:::
+:::::
+
+::: {.callout-note appearance="simple" icon="false"}
+**Grenzen:** Lokale Minima: mehrere Starts wählen. Annahme kompakter, ähnlich großer Gruppen; Ausreißer ziehen Zentren.
+:::
+
+## Abbildung: k-Means mit drei Zentren {.hasfig}
+
+![Abbildung: k-Means mit drei Zentren](/vorlesung/bilder/f08_kmeans.png){fig-align="center" fig-alt="Abbildung: k-Means mit drei Zentren"}
+
+::: {.callout-note appearance="simple" icon="false"}
+**Lesart:** Synthetische Daten, drei Gruppen: Jeder Punkt gehört zum nächsten Zentrum (weißes Kreuz); die Zentren sind die Mittelwerte ihrer Gruppen.
+:::
+
+## Wahl von k: Elbow und Silhouette {.fs28}
+
+- **Elbow:** SSE über k aufzeichnen; ein „Knick“ deutet geeignete Werte an (oft uneindeutig)
+- **Silhouette:** s(i) = (b − a) / max(a, b) mit a mittlerem Abstand zur eigenen Gruppe und b zum nächsten Cluster
+- **Werte:** nahe 1 gute Trennung, nahe 0 überlappend, negativ Fehlzuordnung
+- **Fachwissen:** erwartete Zahl der Betriebsmodi einbeziehen
+- **Stabilität:** k nur akzeptieren, wenn Ergebnisse bei Teilstichproben ähnlich bleiben
+
+::: {.callout-tip appearance="simple" icon="false"}
+**Merke:** Es gibt kein „richtiges“ k: Entscheidend ist, ob die Gruppen fachlich deutbar und stabil sind.
+:::
+
+## Abbildung: Elbow und Silhouette {.hasfig}
+
+![Abbildung: Elbow und Silhouette](/vorlesung/bilder/f08_elbowsil.png){fig-align="center" fig-alt="Abbildung: Elbow und Silhouette"}
+
+::: {.callout-note appearance="simple" icon="false"}
+**Lesart:** Vier synthetische Gruppen: Die SSE fällt bis k = 4 stark, die Silhouette ist bei k = 4 maximal (0,75).
+:::
+
+## Hierarchisches Clustering: Verknüpfungen {.fs26 .tbl}
+
+| Verknüpfung | Abstand zweier Cluster | Eigenschaft |
+|---|---|---|
+| Single | kleinster Paarabstand | Kettenbildung, Ausreißer verbinden |
+| Complete | größter Paarabstand | kompakte Cluster |
+| Average | mittlerer Paarabstand | Kompromiss |
+| Ward | minimaler Varianzzuwachs | ähnlich k-Means, häufig gute Wahl |
+
+::: {.callout-note appearance="simple" icon="false"}
+**Nutzen:** Das Dendrogramm zeigt Struktur auf mehreren Ebenen; Schnitt bei gewünschtem Abstand liefert Gruppen.
+:::
+
+## DBSCAN: Dichtebasiertes Clustering {.fs28}
+
+- **Parameter:** Radius ε und Mindestanzahl Nachbarn minPts
+- **Kernpunkt:** mindestens minPts Punkte im Radius ε; **Randpunkt:** im Radius eines Kernpunkts; **Rauschen:** sonst
+- **Stärke:** beliebige Formen, erkennt Ausreißer, keine Angabe von k
+- **Schwäche:** schwierig bei stark unterschiedlichen Dichten; hochdimensionale Daten
+- **Parameterwahl:** minPts etwa 2 · Dimensionen; ε aus dem Knick des sortierten k-Distanz-Graphen
+
+::: {.callout-tip appearance="simple" icon="false"}
+**Merke:** Der Rauschanteil ist ein Ergebnis, kein Fehler: Rauschpunkte sind Anomalie-Kandidaten.
+:::
+
+## DBSCAN mit k-Distanz-Heuristik {.fs24 .codeslide}
+
+:::: {.columns}
+::: {.column width="62%"}
+```python
+import numpy as np
+from sklearn.neighbors import NearestNeighbors
+from sklearn.cluster import DBSCAN
+
+k = 2 * Z.shape[1]                              # minPts
+d, _ = NearestNeighbors(n_neighbors=k).fit(Z).kneighbors(Z)
+kdist = np.sort(d[:, -1])                       # Knick: Kandidat für eps
+eps = kdist[int(0.95 * len(kdist))]
+labels = DBSCAN(eps=eps, min_samples=k).fit_predict(Z)   # -1 = Rauschen
+print((labels == -1).mean())                    # Rauschanteil
+```
+:::
+::: {.column width="38%"}
+- Z: standardisierte Merkmale
+- Perzentil statt Knick-Erkennung als einfache Heuristik
+- Ergebnis mit Betriebspunkten vergleichen
+:::
+::::
+
+::: {.callout-note appearance="simple" icon="false"}
+**Hinweis:** Die Heuristik liefert einen Startwert: ε sollte mit Stabilitätsprüfung und Fachwissen justiert werden.
+:::
+
+## Abbildung: k-Means gegen DBSCAN {.hasfig}
+
+![Abbildung: k-Means gegen DBSCAN](/vorlesung/bilder/f08_dbscan.png){fig-align="center" fig-alt="Abbildung: k-Means gegen DBSCAN"}
+
+::: {.callout-note appearance="simple" icon="false"}
+**Lesart:** Zwei verschränkte Halbmonde: k-Means trennt sie mit einer Geraden falsch, DBSCAN folgt der Dichte.
+:::
+
+## Gaußsche Mischmodelle und EM-Algorithmus {.fs28}
+
+- **Modell:** Daten stammen aus einer Mischung von Gaußverteilungen (Mittelwert, Kovarianz, Gewicht je Komponente)
+- **EM:** E-Schritt: Zugehörigkeitswahrscheinlichkeiten; M-Schritt: Parameter neu schätzen; Wiederholung bis Konvergenz
+- **Vorteil:** weiche Zuordnung, elliptische Cluster, Wahrscheinlichkeitsbewertung
+- **Modellwahl:** BIC oder AIC zur Wahl der Komponentenzahl
+- **Anomalien:** niedrige Wahrscheinlichkeit unter dem Modell
+
+::: {.callout-tip appearance="simple" icon="false"}
+**Merke:** Mischmodelle verallgemeinern k-Means um Form und Unsicherheit der Cluster.
+:::
+
+## Dynamic Time Warping: Rekursion {.fs28}
+
+- **Idee:** Ähnlichkeit zweier Reihen unter zeitlicher Dehnung und Stauchung
+- **Rekursion:** D(i, j) = d(a_i, b_j) + min(D(i−1, j), D(i, j−1), D(i−1, j−1))
+- **Aufwand:** n · m Operationen; Sakoe-Chiba-Band begrenzt die erlaubte Verschiebung
+- **Anwendung:** Vergleich von Anlaufkurven, Zyklen mit schwankender Dauer
+- **Grenze:** teuer bei langen Reihen; für Drehzahlen oft Ordnungsanalyse besser
+
+::: {.callout-tip appearance="simple" icon="false"}
+**Merke:** DTW vergleicht Formen, nicht Frequenzinhalte: Für periodische Vibration sind Spektralmerkmale meist geeigneter.
+:::
+
+## Abbildung: DTW-Zuordnung {.hasfig}
+
+![Abbildung: DTW-Zuordnung](/vorlesung/bilder/f08_dtw.png){fig-align="center" fig-alt="Abbildung: DTW-Zuordnung"}
+
+::: {.callout-note appearance="simple" icon="false"}
+**Lesart:** Die grauen Linien zeigen, welche Punkte der beiden Reihen DTW einander zuordnet; Dehnung und Stauchung werden ausgeglichen.
+:::
+
+## DTW mit Band (Python-Skizze) {.fs24 .codeslide}
+
+:::: {.columns}
+::: {.column width="62%"}
+```python
+import numpy as np
+
+def dtw(a, b, band=50):
+    n, m = len(a), len(b)
+    D = np.full((n + 1, m + 1), np.inf); D[0, 0] = 0.0
+    for i in range(1, n + 1):
+        for j in range(max(1, i - band), min(m, i + band) + 1):
+            c = abs(a[i - 1] - b[j - 1])
+            D[i, j] = c + min(D[i - 1, j], D[i, j - 1], D[i - 1, j - 1])
+    return D[n, m]
+```
+:::
+::: {.column width="38%"}
+- Band begrenzt die Rechenzeit
+- Für Produktion: optimierte Bibliotheken nutzen
+- Vor DTW z-Normierung der Reihen
+:::
+::::
+
+::: {.callout-note appearance="simple" icon="false"}
+**Hinweis:** Lehrzweck-Skizze: Für Reihen über einige tausend Werte sind kompilierte Implementierungen nötig.
+:::
+
+## Cluster deuten und prüfen {.fs28}
+
+- **Profil je Cluster:** Mittelwerte der Merkmale, typische Signale, Anteil je Betriebspunkt und Zustand
+- **Verwechslungsgefahr:** Gruppen zeigen oft Drehzahl oder Last, nicht den Defekt
+- **Externe Prüfung:** Adjusted Rand Index gegenüber bekannten Zuständen (falls vorhanden)
+- **Stabilität:** Bootstrap-Stichproben, andere Startwerte, andere Merkmalsauswahl
+- **Dokumentation:** Verfahren, Parameter, Merkmale, Metriken, Deutung
+
+::: {.callout-tip appearance="simple" icon="false"}
+**Merke:** Cluster ohne Betriebspunktkontrolle sind häufig nur Betriebspunkte in anderer Verkleidung.
+:::
+
+# Vertiefung 2: Anomalien, Änderungen und Assoziationen
+
+## Statistische Ausreißererkennung: z-Score und MAD {.fs28}
+
+- **z-Score:** z = (x − Mittelwert) / Standardabweichung; Schwelle oft 3
+- **Modifizierter z-Score:** 0,6745 · (x − Median) / MAD; robuster, Schwelle etwa 3,5 (Iglewicz, Hoaglin)†
+- **Mehrdimensional:** Mahalanobis-Distanz berücksichtigt Korrelationen
+- **Annahme:** Verteilung näherungsweise normal: bei schiefen Daten vorher transformieren
+- **Zeitreihen:** Abweichung vom Rest nach STL-Zerlegung bewerten
+
+::: {.callout-tip appearance="simple" icon="false"}
+**Merke:** Mittelwert und Standardabweichung werden durch Ausreißer selbst verzerrt: Median und MAD sind verlässlicher.
+:::
+
+## Isolation Forest: Pfadlänge und Score {.fs28}
+
+- **Idee:** Anomalien lassen sich mit wenigen zufälligen Schnitten isolieren; die Pfadlänge im Baum ist kurz
+- **Score:** s(x, n) = 2 hoch (−E\[h(x)\] / c(n)); c(n) normiert mit der mittleren Pfadlänge erfolgloser Suche
+- **Interpretation:** s nahe 1 anomal, deutlich unter 0,5 normal, um 0,5 unauffällig
+- **Vorteil:** schnell, wenig Annahmen, mehrdimensional
+- **Grenze:** Schwelle muss gewählt werden; Anomalien im Inneren dichter Cluster werden schlecht erkannt
+
+::: {.callout-note appearance="simple" icon="false"}
+**Hinweis:** In scikit-learn gibt score_samples den negativen Score zurück: höhere Werte bedeuten normaler.
+:::
+
+## Abbildung: Isolation-Forest-Score {.hasfig}
+
+![Abbildung: Isolation-Forest-Score](/vorlesung/bilder/f08_iforest.png){fig-align="center" fig-alt="Abbildung: Isolation-Forest-Score"}
+
+::: {.callout-note appearance="simple" icon="false"}
+**Lesart:** Synthetische Daten mit fünf Anomalien: Der Score steigt mit der Entfernung vom dichten Kern; die Anomalien liegen in den dunklen Bereichen.
+:::
+
+## Anomalieerkennung: Ansätze {.fs26 .tbl}
+
+| Ansatz | Prinzip | Stärke | Grenze |
+|---|---|---|---|
+| Statistisch (z-Score, MAD) | Abstand zu Median oder Mittelwert | einfach, erklärbar | ein Merkmal, Normalverteilung |
+| Isolation Forest† | Anomalien lassen sich mit wenigen Zufallsschnitten isolieren | schnell, mehrdimensional | Schwelle schwer zu wählen |
+| One-Class SVM | Grenze um normale Daten | kompakte Beschreibung | Skalierung, Kernwahl |
+| Autoencoder | Rekonstruktionsfehler gesunder Muster | komplexe Signale | Trainingsaufwand, Überrekonstruktion |
+| Matrix Profile† | ungewöhnlichste Teilsequenz | ohne Training, interpretierbar | Rechenaufwand bei langen Reihen |
+
+::: {.callout-note appearance="simple" icon="false"}
+**Wichtig:** Anomalie bedeutet „ungewöhnlich“, nicht „defekt“. Neue Betriebszustände sind ebenfalls anomal.
+:::
+
+## Isolation Forest auf gesunden Daten {.fs24 .codeslide}
+
+:::: {.columns}
+::: {.column width="62%"}
+```python
+import numpy as np
+from sklearn.ensemble import IsolationForest
+from sklearn.preprocessing import StandardScaler
+from sklearn.pipeline import make_pipeline
+
+gesund = X_train[y_train == "gesund"]
+modell = make_pipeline(StandardScaler(),
+                       IsolationForest(n_estimators=300, random_state=0))
+modell.fit(gesund)                            # nur normale Daten
+
+score = -modell.score_samples(X_val_gesund)   # höher = auffälliger
+schwelle = np.quantile(score, 0.99)           # 1 % Fehlalarme
+alarm = -modell.score_samples(X_test) > schwelle
+```
+:::
+::: {.column width="38%"}
+- Training nur mit gesunden Daten, Schwelle auf gesunder Validierung
+- Fehlalarmrate als Betriebsgröße wählen
+- Test auf Maschinen/Läufen, die nicht im Training waren
+:::
+::::
+
+::: {.callout-tip appearance="simple" icon="false"}
+**Merke:** Die Schwelle ist eine Betriebsentscheidung: 1 % Fehlalarme bei 10 Messungen pro Tag sind etwa ein Fehlalarm pro Zehntag.
+:::
+
+## Weitere Verfahren: LOF und One-Class SVM {.fs26 .tbl}
+
+| Verfahren | Prinzip | Stärke | Grenze |
+|---|---|---|---|
+| Local Outlier Factor (LOF)† | lokale Dichte gegenüber den Nachbarn | findet lokale Anomalien | Parameter k, Aufwand |
+| One-Class SVM | Grenze um die normale Datenwolke | kompakte Beschreibung | Kernwahl, Skalierung |
+| Gaußsches Mischmodell | niedrige Likelihood | probabilistisch | Modellannahme |
+| k-Nächste-Nachbarn-Distanz | Abstand zum k-ten Nachbarn | einfach | Aufwand bei vielen Daten |
+
+## Autoencoder für Merkmalsvektoren (Keras-Skizze) {.fs24 .codeslide}
+
+:::: {.columns}
+::: {.column width="62%"}
+```python
+import tensorflow as tf
+L = tf.keras.layers
+
+ae = tf.keras.Sequential([
+    L.Input(shape=(n_feat,)),
+    L.Dense(32, activation="relu"),
+    L.Dense(8, activation="relu"),                 # Engpass
+    L.Dense(32, activation="relu"), L.Dense(n_feat)])
+ae.compile("adam", "mse")
+stop = tf.keras.callbacks.EarlyStopping(patience=5)
+ae.fit(X_gesund, X_gesund, epochs=50, validation_split=0.1,
+       callbacks=[stop])
+fehler = ((ae.predict(X_test) - X_test) ** 2).mean(axis=1)  # Score
+```
+:::
+::: {.column width="38%"}
+- Training nur mit gesunden Daten
+- Rekonstruktionsfehler als Score
+- Schwelle aus gesunder Validierung
+:::
+::::
+
+::: {.callout-note appearance="simple" icon="false"}
+**Gefahr:** Zu große Netze rekonstruieren auch Anomalien gut („Überrekonstruktion“): Engpass klein halten.
+:::
+
+## Matrix Profile: Motive und Diskorde {.fs28}
+
+- **Idee:** Für jede Teilsequenz der Länge m den Abstand zur ähnlichsten anderen Teilsequenz berechnen
+- **Motiv:** Teilsequenz mit sehr kleinem Abstand: wiederkehrendes Muster
+- **Diskord:** Teilsequenz mit größtem Abstand: ungewöhnlichstes Segment (Anomalie)
+- **Parameter:** nur die Fensterlänge m; kein Training
+- **Aufwand:** quadratisch, beschleunigbar (z. B. STOMP†, SCRIMP†); Teilsequenzsuche bei VLDB 2026: MS-Index
+
+::: {.callout-note appearance="simple" icon="false"}
+**Praxis:** Gut für lange Zeitreihen ohne Labels, in denen kurze Auffälligkeiten gesucht werden.
+:::
+
+## Evaluation von Anomaliedetektion: Fallen {.fs28}
+
+- **Zeitliche Toleranz:** Alarm kurz vor oder nach dem Ereignis zählt als Treffer: Fenster festlegen
+- **Point-Adjust-Auswertung†:** Wird ein Punkt im Ereignis erkannt, zählt das ganze Ereignis: überschätzt die Güte stark
+- **Metriken:** Ereignis-Recall, Fehlalarme pro Tag, PR-AUC; zeitlich bewusste Varianten
+- **Label-Qualität:** Anfang und Ende von Anomalien sind oft unscharf
+- **Betrieb:** Fehlalarmrate pro Zeit ist die entscheidende Größe
+
+::: {.callout-tip appearance="simple" icon="false"}
+**Merke:** 10 Messungen pro Tag und 1 % Fehlalarm bedeuten rund einen Fehlalarm je Zehntag je Gerät: bei 1000 Geräten 100 pro Tag.
+:::
+
+## Änderungspunkte erkennen: CUSUM {.fs28}
+
+- **Ziel:** Zeitpunkt erkennen, an dem sich Mittelwert oder Verhalten ändert (Verschleißbeginn, Betriebsmodus)
+- **CUSUM:** S_t = max(0, S_(t−1) + (x_t − μ0 − k)); Alarm, wenn S_t größer als Schwelle h
+- **Parameter:** Referenzmittelwert μ0, Toleranz k (halbe zu erkennende Verschiebung), Schwelle h
+- **Alternativen:** Bayessche Änderungspunktanalyse†, PELT†
+- **Praxis:** Gesundheitsindikator (z. B. RMS-Trend) überwachen statt Rohsignal
+
+::: {.callout-tip appearance="simple" icon="false"}
+**Merke:** Ein Trendalarm kommt früher als ein Klassifikationsalarm, wenn der Verschleiß schleichend verläuft.
+:::
+
+## Abbildung: CUSUM-Änderungspunkt {.hasfig}
+
+![Abbildung: CUSUM-Änderungspunkt](/vorlesung/bilder/f08_cusum.png){fig-align="center" fig-alt="Abbildung: CUSUM-Änderungspunkt"}
+
+::: {.callout-note appearance="simple" icon="false"}
+**Lesart:** Mittelwertsprung von 0 auf 0,9 bei t = 300: CUSUM (k = 0,45, h = 6) alarmiert bei t = 309; im Rohsignal ist der Sprung kaum erkennbar.
+:::
+
+## Apriori: Rechenbeispiel Assoziationsregel {.fs26 .tbl}
+
+| Größe | Wert | Rechnung (5 Wartungsprotokolle) |
+|---|---|---|
+| Transaktionen | T1 \{E12, Temp, Lager\}, T2 \{E12, Temp\}, T3 \{E12, Lager\}, T4 \{Temp, Lager\}, T5 \{E12, Temp, Lager\} |  |
+| Support \{E12, Temp\} | 0,6 | 3 von 5 (T1, T2, T5) |
+| Support \{E12, Temp, Lager\} | 0,4 | 2 von 5 (T1, T5) |
+| Konfidenz \{E12, Temp\} ⇒ Lager | 0,667 | 0,4 / 0,6 |
+| Support Lager | 0,8 | 4 von 5 |
+| Lift | 0,833 | 0,667 / 0,8: unter 1, also nicht stärker als Zufall |
+
+::: {.callout-note appearance="simple" icon="false"}
+**Lehre:** Hohe Konfidenz allein täuscht: Lager kommt ohnehin in 80 % der Protokolle vor. Der Lift deckt das auf.
+:::
+
+## Apriori und FP-Growth: Funktionsweise {.fs28}
+
+- **Apriori:** Häufige Einzelitems finden, daraus Kandidaten größerer Mengen bilden, nur häufige behalten (Anti-Monotonie: Teilmengen häufiger Mengen sind häufig)
+- **FP-Growth:** komprimierte Baumstruktur (FP-Tree), kommt ohne Kandidatenerzeugung aus; meist schneller
+- **Parameter:** minimaler Support und minimale Konfidenz; zu niedrig erzeugt Regelflut
+- **Sortierung:** nach Lift oder Konfidenz, Plausibilität durch Fachleute
+- **Sequenzen:** Ereignisketten (z. B. Alarm A, dann B, dann Ausfall) mit sequentiellen Mustern
+
+::: {.callout-note appearance="simple" icon="false"}
+**Hinweis:** Regeln sind Hypothesen: Kausalität erfordert Experimente oder Fachwissen (vgl. Termin 6).
+:::
+
+## Assoziationsanalyse {.fs26 .tbl}
+
+| Kennzahl | Definition | Aussage |
+|---|---|---|
+| Support (A ⇒ B) | Anteil der Transaktionen mit A und B | Häufigkeit der Regel |
+| Konfidenz (A ⇒ B) | Support(A und B) geteilt durch Support(A) | Verlässlichkeit der Regel |
+| Lift (A ⇒ B) | Konfidenz geteilt durch Support(B) | über 1: stärker als Zufall |
+| Apriori, FP-Growth† | Suche häufiger Itemmengen | Skalierung auf viele Transaktionen |
+
+::: {.callout-note appearance="simple" icon="false"}
+**Beispiel:** Wartungsprotokolle: \{Fehlercode E12, Temperatur hoch\} ⇒ \{Lagerwechsel\}. Regeln sind Hypothesen, keine Kausalität.
+:::
+
+## Beispiele aus PHM Europe 2026 {.fs26 .tbl}
+
+| Beitrag | Idee | Lehre für das Projekt |
+|---|---|---|
+| Zweistufiger ML-Ansatz zur quantitativen Zahnradriss-Erkennung (Vibration) | erst Erkennung, dann Größenschätzung | Aufgaben zerlegen statt ein Modell für alles |
+| Kaltstart in der Gebäudeinstandhaltung | Expertenwissen als Kritikalitätsindex | ohne Daten startet man mit Wissen |
+| Edge-AI-Smart-Sensors für Schiffe | Auswertung direkt am Sensor | Vorgriff auf Termin 10 |
+| Digitaler Zwilling für hydrostatische Getriebe | Flottenüberwachung in Echtzeit | Daten, Modell und Betrieb zusammen denken |
+
+::: {.callout-note appearance="simple" icon="false"}
+**Quelle:** Proceedings of the European Conference of the PHM Society 2026 (Vol. 9).
+:::
+
+## Kontrollfragen Termin 8 {.fs28}
+
+- Wie wählen Sie k bei k-Means, und warum ist der Elbow allein unzuverlässig?
+- Wann ist DBSCAN dem k-Means überlegen? Welche Parameter müssen Sie bestimmen?
+- Wie funktioniert der Isolation Forest, und wie legen Sie die Alarmschwelle fest?
+- Warum überschätzt die Point-Adjust-Auswertung die Güte eines Anomaliedetektors?
+- Berechnen Sie Support, Konfidenz und Lift für ein selbstgewähltes Mini-Beispiel.
+
+::: {.callout-note appearance="simple" icon="false"}
+**Selbsttest:** Antworten im Seminar vergleichen.
+:::
+
+# Betreute Kleingruppe: Clustering und Anomalien
+
+## Aufgaben im Projekt (betreut) {.fs24 .tbl}
+
+| Schritt | Aufgabe | Ergebnis |
+|---|---|---|
+| 1 | Merkmale standardisieren, k-Means und DBSCAN anwenden | Clusterabbildung |
+| 2 | Cluster validieren (Silhouette, Stabilität) und mit Betriebspunkten vergleichen | Befund |
+| 3 | Isolation Forest auf gesunden Daten trainieren, Schwelle begründet festlegen | Alarmstatistik |
+| 4 | Anomalien fachlich einordnen (Defekt, neuer Betriebspunkt, Messfehler) | Einordnungstabelle |
+| 5 | Ergebnisse in den Projektbericht einarbeiten | Kapitelentwurf |
+
+::: {.callout-note appearance="simple" icon="false"}
+**Nachweis:** Notebook und Kapitelentwurf; Zwischenstand wird im Seminar kurz gezeigt.
+:::
+
+## Isolation Forest: Schwelle und Auswertung {.fs24 .codeslide}
+
+:::: {.columns}
+::: {.column width="62%"}
+```python
+import numpy as np
+from sklearn.metrics import precision_recall_curve, average_precision_score
+
+score = -modell.score_samples(X_test)           # höher = auffälliger
+ap = average_precision_score(y_test == "defekt", score)
+p, r, s = precision_recall_curve(y_test == "defekt", score)
+schwelle_val = np.quantile(-modell.score_samples(X_val_gesund), 0.99)
+print(ap, (score > schwelle_val).mean())        # PR-AUC, Alarmrate
+```
+:::
+::: {.column width="38%"}
+- Schwelle aus gesunder Validierung (1 % Fehlalarme)
+- PR-AUC zeigt die Trennschärfe ohne Schwelle
+- Alarmrate je Zeit in Betriebsgrößen umrechnen
+:::
+::::
+
+::: {.callout-note appearance="simple" icon="false"}
+**Nachweis:** Abbildung (PR-Kurve), Schwelle mit Begründung und Alarmstatistik.
+:::
+
+## Schwellenwert-Protokoll {.fs26 .tbl}
+
+| Frage | Antwort der Gruppe |
+|---|---|
+| Wie viele Fehlalarme pro Zeit sind zulässig? | Zahl mit Begründung |
+| Wie teuer ist ein verpasster Defekt? | Kosten oder Risiko |
+| Wie wurde die Schwelle bestimmt? | Verfahren und Daten |
+| Wie robust ist die Schwelle gegenüber Betriebspunkten? | Test je Betriebspunkt |
+| Wie wird sie im Betrieb überwacht und angepasst? | Konzept |
+
+## Aufgabenblatt: Clustering und Anomalien {.fs26 .tbl}
+
+| Teil | Aufgabe | Ergebnis |
+|---|---|---|
+| A | k-Means und DBSCAN auf standardisierten Merkmalen | Cluster- und Rauschanteile |
+| B | Stabilität prüfen (Bootstrap, andere Startwerte) | Stabilitätsbefund |
+| C | Cluster gegen Betriebspunkte und Zustände abgleichen | Kreuztabelle |
+| D | Isolation Forest und ein zweiter Detektor auf gesunden Daten | Vergleich |
+| E | Fachliche Einordnung der Anomalien | Einordnungstabelle |
+
+# Seminar: Anwendungen
+
+## Seminar Block 2: Anwendungen {.fs26 .tbl}
+
+| Gruppe | Thema | Einstieg |
+|---|---|---|
+| A | PHM-Data-Challenge-Lösungen | Challenge 2025 (Triebwerke) und Review von Su und Lee |
+| B | Fehlerdiagnose an Zahnrädern | Zweistufiger Ansatz (PHME 2026) |
+| C | Edge-AI-Sensorik in der Praxis | Smart Sensors für Schiffe (PHME 2026) |
+
+::: {.callout-tip appearance="simple" icon="false"}
+**Aufgabe:** Vortrag mit Problem, Daten, Methode, Ergebnis, Grenzen und Übertragbarkeit auf das eigene Projekt (12 + 5 Minuten).
+:::
+
+## Bewertungsraster Kurzvortrag {.fs26 .tbl}
+
+| Kriterium | Anforderung | Gewicht |
+|---|---|---|
+| Fachliche Richtigkeit | Aussagen belegt, Quellen korrekt | 30 % |
+| Struktur | Problem, Idee, Evidenz, Grenzen, Folgerung | 20 % |
+| Verständlichkeit | Beispiele, Visualisierung, Zeitdisziplin | 20 % |
+| Kritische Einordnung | Grenzen, Alternativen, Bezug zum Projekt | 20 % |
+| Diskussion | beantwortet Fragen, stellt Rückfragen | 10 % |
+
+## Zusammenfassung {.fs28}
+
+- Clustering braucht Standardisierung, Validierung und fachliche Deutung
+- Anomaliedetektoren lernen „normal“; die Schwelle ist eine Betriebsentscheidung
+- Assoziationsregeln liefern Hypothesen aus Protokollen, keine Kausalität
+- Aktuelle PHM-Arbeiten zeigen, wie Domänenwissen und ML zusammenspielen
+
+::: {.callout-note appearance="simple" icon="false"}
+**Bis zum nächsten Termin:** Projektbericht-Gliederung entwerfen; Foundation-Model-Experiment vorbereiten (Termin 9): ein kurzes Zeitreihen-Forecasting-Ziel definieren.
+:::
+
+## Literatur und Forschung {.fs26}
+
+- Han, Kamber: Data Mining: Concepts and Techniques
+- Liu, Ting, Zhou: Isolation Forest (ICDM 2008)†
+- Agrawal, Srikant: Fast Algorithms for Mining Association Rules (VLDB 1994)†
+- In-Database Time Series Clustering (SIGMOD 2025)
+- Proceedings of the European Conference of the PHM Society 2026 (Vol. 9)
+- Su, Lee: PHM-Data-Challenge-Review (arXiv:2312.16810)
+
+::: {.callout-note appearance="simple" icon="false"}
+**Hinweis:** † = bibliografische Angabe vor dem Einsatz prüfen (Stand der Recherche: Dezember 2026).
+:::
+

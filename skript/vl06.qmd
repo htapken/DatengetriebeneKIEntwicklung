@@ -1,0 +1,12 @@
+---
+title: "Termin 6 · Datenanalyse, Lernverfahren und Merkmale"
+subtitle: "Lernskript: alle Folien als eine Seite zum Nachlesen, Durchsuchen und Drucken"
+format:
+  html:
+    toc: true
+    toc-depth: 2
+---
+
+[▶ Folien](../vorlesung/vl06.html) · [⬇ PDF](../vorlesung/downloads/vl06.pdf) · [⬇ PPTX](../vorlesung/downloads/vl06.pptx)
+
+{{< include ../vorlesung/_vl06-inhalt.qmd >}}

@@ -1,0 +1,869 @@
+<!-- Automatisch aus tools/conv erzeugt; Inhalt hier pflegen: Folien und Lernskript binden diese Datei ein -->
+
+## Agenda {.fs26}
+
+- Überblick: Analyseprozess und Fragetypen
+- Hypothesennutzende und -generierende Analyse, Mehrfachtests
+- Explorative Analyse: Statistik, Verteilungen, Korrelation, Zeitreihenstruktur
+- Signale im Frequenzbereich: FFT, Fenster, Welch, STFT, Wavelets, Hüllkurve
+- Merkmale, Skalierung, Dimensionsreduktion, Merkmalsauswahl
+- Tests, Bootstrap, Visualisierung, Klassen von Lernverfahren
+
+## Lernziele {.fs22}
+
+:::: {.columns .cards}
+::: {.column width="33%"}
+::: {.card-h}
+Wissen
+:::
+- Unterschied von konfirmatorischer und explorativer Analyse
+- Lernverfahrensklassen und ihre Daten
+- Gängige Zeit- und Frequenzmerkmale
+:::
+::: {.column width="33%"}
+::: {.card-h}
+Verstehen
+:::
+- Warum mehrfaches Testen Befunde verzerrt
+- Wie Selbstüberwachung ohne Labels lernt
+- Wie sich Lagerdefekte im Spektrum zeigen
+:::
+::: {.column width="33%"}
+::: {.card-h}
+Anwenden
+:::
+- EDA an den Projektdaten durchführen
+- Features berechnen und tabellieren
+- Hypothesen formulieren und prüfen
+:::
+::::
+
+::: {.callout-note appearance="simple" icon="false"}
+**Leitfrage:** Welche Fragen darf man an Daten stellen, wie lange darf man suchen, und welche Zahlen aus dem Signal tragen die Aussage?
+:::
+
+## Ablauf dieses Termins (4 SWS = 180 min) {.fs28}
+
+::::: {.steps .cols3}
+::: {.step}
+::: {.step-h}
+1. Vorlesung (90 min)
+:::
+- Hypothesennutzend und -generierend
+- Lernverfahrensklassen
+- Merkmale im Zeit- und Frequenzbereich
+- Lagerdiagnose
+:::
+::: {.step}
+::: {.step-h}
+2. Betreute Kleingruppe (50 min)
+:::
+- EDA-Notebook
+- Feature-Extraktion
+- Feature-Tabelle für Versuch 4
+:::
+::: {.step}
+::: {.step-h}
+3. Seminar (40 min)
+:::
+- Vortrag Technologien, Teil 2 (1 Gruppe)
+- Hypothesen formulieren und prüfen
+- Peer-Review der Hypothesen
+:::
+:::::
+
+::: {.callout-note appearance="simple" icon="false"}
+**Nachweis und Meilenstein:** EDA-Notebook und Feature-Tabelle liegen vor; drei begründete Hypothesen sind formuliert; Seminar „Technologien“ Teil 2 gehalten.
+:::
+
+# Vorlesung: Von Daten zu Aussagen
+
+## Analyseprozess im Überblick {.fs28}
+
+::::: {.steps .cols3}
+::: {.step}
+::: {.step-h}
+1. 1. Frage
+:::
+Was soll entschieden werden?
+:::
+::: {.step}
+::: {.step-h}
+2. 2. Daten
+:::
+Quelle, Qualität, Umfang
+:::
+::: {.step}
+::: {.step-h}
+3. 3. Explorieren
+:::
+Verteilungen, Beziehungen, Muster
+:::
+::: {.step}
+::: {.step-h}
+4. 4. Hypothesen
+:::
+Prüfbare Aussagen vorab formulieren
+:::
+::: {.step}
+::: {.step-h}
+5. 5. Prüfen
+:::
+Tests, Modelle, unabhängige Daten
+:::
+::: {.step}
+::: {.step-h}
+6. 6. Berichten
+:::
+Ergebnis, Unsicherheit, Grenzen
+:::
+:::::
+
+::: {.callout-tip appearance="simple" icon="false"}
+**Merke:** Der Weg ist iterativ: Befunde aus der Exploration erzeugen neue Fragen, aber Prüfung braucht neue oder zurückgehaltene Daten.
+:::
+
+## Fragetypen: von deskriptiv bis präskriptiv {.fs26 .tbl}
+
+| Typ | Frage | Beispiel |
+|---|---|---|
+| Deskriptiv | Was ist passiert? | RMS je Zustand und Betriebspunkt |
+| Diagnostisch | Warum ist es passiert? | Welche Frequenzen unterscheiden Lagerschäden? |
+| Prädiktiv | Was wird passieren? | Restlebensdauer, Zustandsklasse |
+| Präskriptiv | Was soll getan werden? | Wartung planen, Betriebspunkt anpassen |
+
+## Hypothesennutzend oder hypothesengenerierend? {.fs28}
+
+:::: {.columns .cards}
+::: {.column width="50%"}
+::: {.card-h}
+Hypothesennutzend (konfirmatorisch)
+:::
+- Hypothese steht vor der Datenanalyse fest
+- Test, Konfidenzintervall, Effektgröße
+- Ziel: belastbare Aussage
+- Beispiel: Unterscheidet sich der RMS gesunder und defekter Lager?
+:::
+::: {.column width="50%"}
+::: {.card-h}
+Hypothesengenerierend (explorativ)
+:::
+- Muster werden in den Daten gesucht
+- Visualisierung, Clustering, Assoziationen
+- Ziel: neue Fragen und Ideen
+- Beispiel: Gibt es Betriebsgruppen mit ähnlichem Spektrum?
+:::
+::::
+
+::: {.callout-note appearance="simple" icon="false"}
+**Wichtig:** Explorativ gefundene Muster sind Hypothesen, keine Belege. Sie müssen an neuen Daten bestätigt werden.
+:::
+
+## Mehrfachtests und Forking Paths {.fs28}
+
+- **Problem:** Bei 20 unabhängigen Tests mit α = 5 % ist mit rund 64 % Wahrscheinlichkeit mindestens ein „signifikanter“ Zufallsbefund zu erwarten (1 − 0,95\^20)
+- **Korrektur:** Bonferroni, Holm oder Kontrolle der False Discovery Rate
+- **Forking Paths:** jede Entscheidung (Filter, Fenster, Merkmale) öffnet neue Analysewege
+- **Gegenmittel:** Analyseplan vorab, Hold-out-Daten unberührt lassen, alle Versuche protokollieren
+- **Im Modul:** Der Testdatensatz wird erst am Ende des Versuchs 4 einmalig ausgewertet
+
+::: {.callout-note appearance="simple" icon="false"}
+**Rechnung:** 0,95\^20 ≈ 0,358; also 1 − 0,358 ≈ 0,642.
+:::
+
+## Klassen von Lernverfahren {.fs26 .tbl}
+
+| Klasse | Datenlage | Ziel | Beispiel im Szenario |
+|---|---|---|---|
+| Überwacht (supervised) | Eingabe und Label | Klasse oder Wert vorhersagen | Lagerzustand klassifizieren |
+| Unüberwacht (unsupervised) | nur Eingaben | Struktur oder Auffälliges finden | Betriebsgruppen, Anomalien |
+| Teilüberwacht (semi-supervised) | wenige Labels, viele unmarkierte Daten | Labels propagieren | wenige markierte Defektfälle |
+| Selbstüberwacht (self-supervised) | Label wird aus den Daten selbst erzeugt | allgemeine Repräsentation lernen | maskierte Signalabschnitte rekonstruieren |
+
+::: {.callout-note appearance="simple" icon="false"}
+**Bezug:** Zeitreihen-Foundation-Models (Termin 9) werden überwiegend selbstüberwacht auf sehr großen Korpora vortrainiert.
+:::
+
+# Vertiefung 1: Explorative Analyse und Zeitreihenstruktur
+
+## Explorative Datenanalyse (EDA) im Notebook {.fs24 .codeslide}
+
+:::: {.columns}
+::: {.column width="62%"}
+```python
+import pandas as pd, matplotlib.pyplot as plt
+
+df = pd.read_parquet("fenster_features.parquet")
+print(df.groupby("zustand").size())            # Klassenverteilung
+print(df.groupby("zustand")["rms"].describe()) # Lage und Streuung
+
+df.boxplot(column="rms", by="zustand")         # Trennschärfe
+pd.plotting.scatter_matrix(df[["rms", "kurt", "crest"]],
+                           c=df["zustand"].astype("category").cat.codes)
+plt.show()
+```
+:::
+::: {.column width="38%"}
+- Klassenverteilung zuerst: Ungleichgewicht beeinflusst alles Weitere
+- Verteilungen je Zustand und Betriebspunkt vergleichen
+- Auffälliges notieren, nicht sofort „reparieren“
+:::
+::::
+
+::: {.callout-note appearance="simple" icon="false"}
+**Praxis:** Betriebspunkte (Drehzahl, Last) getrennt betrachten: Sie können stärker wirken als der Defekt.
+:::
+
+## Deskriptive Statistik: Lage und Streuung {.fs28}
+
+- **Lage:** Mittelwert (empfindlich gegen Ausreißer), Median (robust), getrimmter Mittelwert
+- **Streuung:** Standardabweichung, Interquartilsabstand (IQR), MAD (Median der absoluten Abweichungen)
+- **Form:** Schiefe (Asymmetrie), Kurtosis (Gewicht der Ränder, Impulshaltigkeit)
+- **Robust gegen Normal:** Bei Messdaten mit Fehlern Median und MAD bevorzugen
+- **Gruppiert berichten:** je Zustand, Betriebspunkt, Maschine
+
+::: {.callout-tip appearance="simple" icon="false"}
+**Merke:** Eine Kennzahl pro Datensatz verbirgt Struktur: immer nach Betriebspunkt und Zustand aufschlüsseln.
+:::
+
+## Verteilungen erkennen {.fs26 .tbl}
+
+| Beobachtung | Hinweis | Konsequenz |
+|---|---|---|
+| Symmetrisch, Glockenform | annähernd normal | Mittelwert und Standardabweichung sinnvoll |
+| Rechtsschief, nur positive Werte | log-normal (z. B. Energie, Spitzenwerte) | Logarithmus vor Modellierung |
+| Schwere Ränder (hohe Kurtosis) | Impulse, Fehler, Ausreißer | robuste Statistik, Stoßmerkmale |
+| Mehrere Gipfel | gemischte Betriebszustände | getrennt analysieren, Clustering |
+
+::: {.callout-note appearance="simple" icon="false"}
+**Werkzeug:** QQ-Plot: Punkte auf der Geraden bedeuten Normalverteilung, Abweichungen an den Enden zeigen schwere Ränder.
+:::
+
+## Korrelation: Maße und Fallen {.fs26 .tbl}
+
+| Maß | Misst | Hinweis |
+|---|---|---|
+| Pearson | lineare Beziehung | empfindlich gegen Ausreißer |
+| Spearman | monotone Beziehung über Ränge | robust, nichtlinear tauglich |
+| Kendall | Übereinstimmung von Rangpaaren | kleine Stichproben |
+| Scheinkorrelation | Trends in beiden Reihen | vorher Trend entfernen (Differenzen) |
+
+::: {.callout-note appearance="simple" icon="false"}
+**Warnung:** Korrelation ist kein Wirkungsnachweis; bei Zeitreihen erzeugen gemeinsame Trends hohe Korrelationen ohne Zusammenhang.
+:::
+
+## Stationarität und Trends {.fs28}
+
+- **Schwach stationär:** Mittelwert und Varianz konstant, Autokovarianz hängt nur vom Abstand ab
+- **Ursachen für Nichtstationarität:** Trend (Verschleiß), Saison (Tageszyklus), Betriebspunktwechsel
+- **Prüfen:** Gleitende Mittel und Varianz zeichnen; Tests wie der Augmented-Dickey-Fuller-Test†
+- **Beheben:** Differenzieren, Trend abziehen, nach Betriebspunkt segmentieren
+- **Folge für ML:** Verteilungsverschiebung zwischen Training und Einsatz (Drift)
+
+::: {.callout-tip appearance="simple" icon="false"}
+**Merke:** Nichtstationarität ist bei Zustandsüberwachung kein Störfall, sondern das Signal: Der Verschleiß ist der Trend.
+:::
+
+## Autokorrelation (ACF) {.fs28}
+
+- **Definition:** Korrelation einer Reihe mit sich selbst bei Verschiebung um k Schritte
+- **Periodizität:** Spitzen bei Vielfachen der Periode (z. B. Drehperiode, Tageszyklus)
+- **Rauschen:** weiß-rauschende Reihe hat Autokorrelation nahe 0 für alle k größer 0
+- **Nutzen:** Fensterlänge wählen, Saisonlänge finden, Unabhängigkeit prüfen
+- **Zufallskonfidenzband:** etwa ±1,96 / √N für unkorrelierte Daten
+
+::: {.callout-note appearance="simple" icon="false"}
+**Praxis:** Stark autokorrelierte Fenster sind nicht unabhängig: Das begründet Gruppensplits in Termin 7.
+:::
+
+## Abbildung: Autokorrelation einer periodischen Reihe {.hasfig}
+
+![Abbildung: Autokorrelation einer periodischen Reihe](/vorlesung/bilder/f06_acf.png){fig-align="center" fig-alt="Abbildung: Autokorrelation einer periodischen Reihe"}
+
+::: {.callout-note appearance="simple" icon="false"}
+**Lesart:** Synthetisches Signal mit Periode 2 s: Die Autokorrelation zeigt Spitzen bei Vielfachen der Periode, auch wenn die Periode im verrauschten Signal kaum sichtbar ist.
+:::
+
+## Zerlegung in Trend, Saison und Rest (STL) {.fs24 .codeslide}
+
+:::: {.columns}
+::: {.column width="62%"}
+```python
+from statsmodels.tsa.seasonal import STL
+
+# Minutenwerte, Tageszyklus: period = 24 * 60
+res = STL(serie, period=1440, robust=True).fit()
+trend, saison, rest = res.trend, res.seasonal, res.resid
+rest.abs().describe()          # Reststreuung: Basis für Anomalieschwellen
+```
+:::
+::: {.column width="38%"}
+- Trend: langsame Veränderung (Verschleiß, Aufheizen)
+- Saison: wiederkehrender Zyklus
+- Rest: Rauschen und Ereignisse
+:::
+::::
+
+::: {.callout-note appearance="simple" icon="false"}
+**Hinweis:** Anomalien im Rest suchen, nicht im Rohsignal: So stören Tageszyklen nicht.
+:::
+
+# Vertiefung 2: Signale im Frequenzbereich und Merkmale
+
+## Fourier-Transformation: Grundidee {.fs28}
+
+- **Diskrete Fourier-Transformation:** X\[k\] = Summe über n von x\[n\] · exp(−j · 2π · k · n / N)
+- **Frequenzauflösung:** Δf = f_s / N; bei f_s = 20 kHz und N = 20.000 Werten (1 s) ist Δf = 1 Hz
+- **Frequenzbereich:** 0 bis f_s / 2; darüber Spiegelung (Aliasing)
+- **Amplitude und Leistung:** Betrag von X\[k\] und sein Quadrat; Normierung auf N beachten
+- **Schnelle Berechnung:** FFT mit Aufwand N · log N
+
+::: {.callout-tip appearance="simple" icon="false"}
+**Merke:** Längere Fenster ergeben feinere Frequenzauflösung, aber gröbere Zeitauflösung: Zielkonflikt der Zeit-Frequenz-Analyse.
+:::
+
+## Spektrale Leckage und Fensterfunktionen {.fs28}
+
+- **Leckage:** Passt das Fenster nicht zu ganzen Perioden, verschmiert die Energie einer Linie auf Nachbarlinien
+- **Fensterfunktion:** Gewichtung der Fensterränder (Hann, Hamming, Flat-top) reduziert die Leckage
+- **Zielkonflikt:** schmale Hauptkeule gegen niedrige Nebenkeulen
+- **Hann:** guter Standard für Vibrationsanalyse; Flat-top für genaue Amplituden
+- **Rechteck:** nur bei ganzzahlig vielen Perioden im Fenster
+
+::: {.callout-note appearance="simple" icon="false"}
+**Praxis:** Ohne Fenster erscheinen starke Linien mit breiten Flanken und überdecken schwache Seitenlinien (z. B. Lagerfrequenzen).
+:::
+
+## Abbildung: Spektrale Leckage und Hann-Fenster {.hasfig}
+
+![Abbildung: Spektrale Leckage und Hann-Fenster](/vorlesung/bilder/f06_leakage.png){fig-align="center" fig-alt="Abbildung: Spektrale Leckage und Hann-Fenster"}
+
+::: {.callout-note appearance="simple" icon="false"}
+**Lesart:** Rechenexperiment: 50,5-Hz-Signal (nicht ganzzahlig viele Perioden im Fenster) plus eine 120-Hz-Linie mit 0,05 % Amplitude. Ohne Fenster verdeckt die Leckage die schwache Linie, mit Hann-Fenster ist sie sichtbar.
+:::
+
+## Spektrum mit Hann-Fenster und Welch-Methode {.fs24 .codeslide}
+
+:::: {.columns}
+::: {.column width="62%"}
+```python
+import numpy as np
+from scipy.signal import welch
+
+f, p = welch(x, fs=fs, window="hann",
+             nperseg=4096, noverlap=2048)    # 50 % Überlappung
+spitze = f[np.argmax(p)]                     # dominante Frequenz
+band = p[(f >= 1000) & (f < 5000)].sum()     # Leistung im Band
+```
+:::
+::: {.column width="38%"}
+- Mittelung über Segmente senkt die Varianz
+- nperseg bestimmt die Frequenzauflösung fs/nperseg
+- Dichte (V²/Hz) oder Spektrum: Skalierung festlegen
+:::
+::::
+
+::: {.callout-note appearance="simple" icon="false"}
+**Hinweis:** Bei 20 kHz und nperseg = 4096 ist die Auflösung etwa 4,9 Hz.
+:::
+
+## Fensterlänge und Überlappung: Zielkonflikt {.fs26 .tbl}
+
+| Wahl | Vorteil | Nachteil |
+|---|---|---|
+| Langes Fenster | feine Frequenzauflösung, stabile Statistik | wenige Fenster, zeitliche Details verschmiert |
+| Kurzes Fenster | gute Zeitauflösung, viele Beispiele | grobe Frequenzen, rauschig |
+| Hohe Überlappung | mehr Fenster, glatter Verlauf | stark korrelierte Beispiele, Leckagegefahr |
+| Keine Überlappung | unabhängigere Fenster | weniger Daten, Ereignisse an Rändern |
+
+::: {.callout-important appearance="simple" icon="false"}
+**Regel:** Mindestens mehrere Drehperioden je Fenster; Überlappung dokumentieren und beim Split berücksichtigen.
+:::
+
+## Zeit-Frequenz: STFT und Spektrogramm {.fs28}
+
+- **Kurzzeit-Fourier-Transformation (STFT):** FFT über gleitende Fenster ergibt ein Spektrogramm
+- **Anwendung:** Anlaufvorgänge, drehzahlveränderliche Betriebspunkte, Stoßereignisse
+- **Ordnungsanalyse:** bei veränderlicher Drehzahl Frequenzen auf Vielfache der Drehfrequenz beziehen
+- **Als Eingabe für CNNs:** Spektrogramme als Bilder oder Tensoren
+- **Werkzeug:** scipy.signal.spectrogram, librosa†
+
+::: {.callout-tip appearance="simple" icon="false"}
+**Merke:** Ein Spektrogramm ist selbst eine Merkmalsdarstellung: Auflösungen (Fensterlänge) sind Hyperparameter.
+:::
+
+## Abbildung: Spektrogramm eines Hochlaufs {.hasfig}
+
+![Abbildung: Spektrogramm eines Hochlaufs](/vorlesung/bilder/f06_spectrogram.png){fig-align="center" fig-alt="Abbildung: Spektrogramm eines Hochlaufs"}
+
+::: {.callout-note appearance="simple" icon="false"}
+**Lesart:** Synthetisches Signal: Hochlauf von 20 auf 140 Hz mit Oberwelle, danach konstante Drehzahl; zwei Stöße erscheinen als senkrechte Streifen über alle Frequenzen.
+:::
+
+## Wavelets für Transienten {.fs28}
+
+- **Idee:** Zerlegung in skalierte und verschobene Wellenformen (Mehrskalenanalyse)
+- **Stärke:** gute Zeitauflösung bei hohen, gute Frequenzauflösung bei niedrigen Frequenzen
+- **Anwendung:** kurze Stöße (Lagerdefekt, Schaltvorgänge), Entrauschen
+- **Merkmale:** Energie je Skala, Entropie, Wavelet-Pakete
+- **Werkzeug:** PyWavelets†; Wahl der Mutterwellenform ist ein Hyperparameter
+
+::: {.callout-note appearance="simple" icon="false"}
+**Hinweis:** Wavelets ergänzen die FFT, ersetzen sie nicht: Mit einem einfachen Spektralmerkmal-Baseline beginnen.
+:::
+
+## Hüllkurvenanalyse für Lagerdiagnose {.fs28}
+
+::::: {.steps .cols3}
+::: {.step}
+::: {.step-h}
+1. 1. Bandpass
+:::
+Band um eine Strukturresonanz auswählen
+:::
+::: {.step}
+::: {.step-h}
+2. 2. Gleichrichten
+:::
+Betrag oder Hilbert-Transformation
+:::
+::: {.step}
+::: {.step-h}
+3. 3. Hüllkurve
+:::
+Einhüllende des modulierten Signals
+:::
+::: {.step}
+::: {.step-h}
+4. 4. Mittelwert abziehen
+:::
+Gleichanteil entfernen
+:::
+::: {.step}
+::: {.step-h}
+5. 5. Spektrum
+:::
+FFT der Hüllkurve
+:::
+::: {.step}
+::: {.step-h}
+6. 6. Vergleich
+:::
+Linien bei BPFO, BPFI, BSF und Harmonischen suchen
+:::
+:::::
+
+::: {.callout-tip appearance="simple" icon="false"}
+**Merke:** Die Stöße des Defekts modulieren die Resonanz: Die Hüllkurve zeigt die Stoßfolge, nicht die Resonanz selbst.
+:::
+
+## Abbildung: Rohspektrum und Hüllkurvenspektrum {.hasfig}
+
+![Abbildung: Rohspektrum und Hüllkurvenspektrum](/vorlesung/bilder/f06_envelope.png){fig-align="center" fig-alt="Abbildung: Rohspektrum und Hüllkurvenspektrum"}
+
+::: {.callout-note appearance="simple" icon="false"}
+**Lesart:** Synthetisches Signal: Stöße mit 87 Hz auf einer 3,5-kHz-Resonanz, überlagert von 25 Hz und Rauschen. Im Rohspektrum ist die Stoßfrequenz unsichtbar, im Hüllkurvenspektrum erscheinen 87 Hz und Harmonische.
+:::
+
+## Charakteristische Lagerfrequenzen† {.fs26 .tbl}
+
+| Frequenz | Defektort | Formel (n Wälzkörper, f_r Drehfrequenz, d/D, φ) |
+|---|---|---|
+| BPFO | Außenring | (n / 2) · f_r · (1 − (d / D) · cos φ) |
+| BPFI | Innenring | (n / 2) · f_r · (1 + (d / D) · cos φ) |
+| BSF | Wälzkörper | (D / (2d)) · f_r · (1 − ((d / D) · cos φ)²) |
+| FTF | Käfig | (f_r / 2) · (1 − (d / D) · cos φ) |
+
+::: {.callout-note appearance="simple" icon="false"}
+**Hinweis:** Reale Frequenzen weichen durch Schlupf und Last ab: Suchbereiche, keine Punktwerte verwenden.
+:::
+
+## Merkmale aus Zeitreihen {.fs26 .tbl}
+
+| Bereich | Merkmal | Aussage |
+|---|---|---|
+| Zeitbereich | Mittelwert, Standardabweichung, RMS | Energie, Pegel |
+| Zeitbereich | Crest-Faktor (Spitze/RMS) | Impulshaltigkeit |
+| Zeitbereich | Kurtosis, Schiefe | Stoßanteile, Asymmetrie |
+| Frequenzbereich | Spektrale Leistung in Bändern (Welch) | Frequenzlage der Energie |
+| Frequenzbereich | Spektraler Schwerpunkt | Verschiebung zu höheren Frequenzen |
+| Zeit-Frequenz | STFT, Wavelet-Koeffizienten | zeitlich lokalisierte Ereignisse |
+
+::: {.callout-note appearance="simple" icon="false"}
+**Hinweis:** Merkmale hängen von der Abtastrate und Fensterlänge ab; beides gehört in die Metadaten des Feature-Datensatzes.
+:::
+
+## Merkmale berechnen (numpy, scipy) {.fs24 .codeslide}
+
+::: {.panel-tabset}
+### Python
+
+```python
+import numpy as np
+from scipy.stats import kurtosis, skew
+from scipy.signal import welch
+
+def features(x, fs):
+    rms = np.sqrt(np.mean(x ** 2))
+    f, p = welch(x, fs=fs, nperseg=4096)
+    return {"rms": rms,
+            "crest": np.max(np.abs(x)) / rms,
+            "kurt": kurtosis(x),
+            "skew": skew(x),
+            "f_centroid": np.sum(f * p) / np.sum(p),
+            "band_1_5k": p[(f >= 1000) & (f < 5000)].sum()}
+```
+
+### Java
+
+```java
+        double mean = Arrays.stream(x).average().orElse(0), q = 0, max = 0, m4 = 0, var = 0;
+        for (double v : x) { q += v * v; max = Math.max(max, Math.abs(v)); var += (v - mean) * (v - mean); m4 += Math.pow(v - mean, 4); }
+        double rms = Math.sqrt(q / n);
+        System.out.printf("rms=%.3f crest=%.2f kurtosis=%.3f%n", rms, max / rms, (m4 / n) / Math.pow(var / n, 2));
+
+        // Hochpass durch Abzug eines gleitenden Mittels (5 ms), danach Betrag: einfache Hüllkurve ohne Hilbert-Transformation
+        int w = 64;
+        double[] h = new double[n];
+        for (int i = 0; i < n; i++) {
+            int a = Math.max(0, i - w / 2), b = Math.min(n - 1, i + w / 2);
+            double s = 0; for (int j = a; j <= b; j++) s += x[j];
+            h[i] = Math.abs(x[i] - s / (b - a + 1));
+        }
+        double hm = Arrays.stream(h).average().orElse(0);
+        double besteA = 0, besteF = 0;
+        for (double f = 30; f <= 400; f += 1) {                // DFT nur an den interessierenden Frequenzen
+            double re = 0, im = 0;
+            for (int i = 0; i < n; i++) { double ph = 2 * Math.PI * f * i / fs; re += (h[i] - hm) * Math.cos(ph); im -= (h[i] - hm) * Math.sin(ph); }
+            double amp = Math.hypot(re, im) / n;
+            if (amp > besteA) { besteA = amp; besteF = f; }
+        }
+```
+
+:::
+- Fenster mit Überlappung (z. B. 1 s, 50 %)
+- Fenster-ID und Messreihe mitführen (für Splits)
+- Feature-Tabelle mit Metadaten speichern
+
+[⬇ merkmale.py](../code/python/merkmale.py){download="merkmale.py"} · [⬇ Merkmale.java](../code/java/Merkmale.java){download="Merkmale.java"} · [⬇ lager_signal.csv](../uebung/daten/lager_signal.csv){download="lager_signal.csv"}
+
+::: {.callout-note appearance="simple" icon="false"}
+**Achtung:** Alle Fenster einer Messreihe sind stark korreliert. Der Split muss später nach Messreihe oder Maschine erfolgen.
+:::
+
+## Lagerdiagnose: charakteristische Frequenzen {.fs28}
+
+- **Idee:** Ein Defekt am Außenring erzeugt periodische Stöße mit der Überrollfrequenz BPFO
+- **Formel (Außenring):** BPFO = (n / 2) · f_r · (1 − (d / D) · cos φ) mit Wälzkörperzahl n, Drehfrequenz f_r, Wälzkörperdurchmesser d, Teilkreisdurchmesser D, Druckwinkel φ
+- **Hüllkurvenanalyse:** Hochpassfilter, Hüllkurve (Hilbert), Spektrum der Hüllkurve zeigt BPFO und Harmonische
+- **Grenzen:** Schlupf, Lastschwankung und Rauschen verschmieren die Linien
+- **Datengetrieben ergänzen:** Hüllkurvenmerkmale als zusätzliche Features
+
+::: {.callout-note appearance="simple" icon="false"}
+**Forschung:** Zur Teilsequenzsuche in multivariaten Zeitreihen: MS-Index (VLDB 2026); Matrix Profile (Yeh et al., ICDM 2016)†.
+:::
+
+## Normierung von Merkmalen {.fs26 .tbl}
+
+| Verfahren | Formel | Geeignet für |
+|---|---|---|
+| z-Score | (x − Mittelwert) / Standardabweichung | annähernd normal, Distanz- und gradientenbasierte Verfahren |
+| Min-Max | (x − min) / (max − min) | beschränkte Wertebereiche |
+| Robust (Median, IQR) | (x − Median) / IQR | Daten mit Ausreißern |
+| Logarithmus | log(x) | schiefe, positive Daten |
+
+::: {.callout-note appearance="simple" icon="false"}
+**Leckage:** Skalierungsparameter nur aus den Trainingsdaten schätzen und auf Validierung und Test anwenden.
+:::
+
+## PCA zur Visualisierung und Diagnose {.fs24 .codeslide}
+
+:::: {.columns}
+::: {.column width="62%"}
+```python
+from sklearn.decomposition import PCA
+from sklearn.preprocessing import StandardScaler
+
+Z = StandardScaler().fit_transform(X)
+pca = PCA(n_components=2).fit(Z)
+print(pca.explained_variance_ratio_)     # Anteil erklärter Varianz
+P = pca.transform(Z)                     # Koordinaten für Streudiagramm
+```
+:::
+::: {.column width="38%"}
+- Lineare Projektion auf Richtungen größter Varianz
+- Erklärte Varianz sagt nichts über Trennbarkeit der Klassen
+- Nur für Exploration, nicht als Beleg
+:::
+::::
+
+::: {.callout-tip appearance="simple" icon="false"}
+**Merke:** Hauptkomponenten sind Mischungen von Merkmalen: Interpretation über Ladungen (pca.components_).
+:::
+
+## Abbildung: PCA synthetischer Merkmale {.hasfig}
+
+![Abbildung: PCA synthetischer Merkmale](/vorlesung/bilder/f06_pca.png){fig-align="center" fig-alt="Abbildung: PCA synthetischer Merkmale"}
+
+::: {.callout-note appearance="simple" icon="false"}
+**Lesart:** Merkmale dreier Zustände (je 200 Fenster, synthetisch) in den ersten beiden Hauptkomponenten. Gruppen überlappen teilweise: PCA zeigt Struktur, belegt aber keine Trennbarkeit.
+:::
+
+## t-SNE und UMAP: Vorsicht beim Deuten {.fs28}
+
+- **Nichtlineare Einbettung** für Visualisierung hochdimensionaler Daten
+- **Abstände zwischen Gruppen und Clustergrößen sind nicht aussagekräftig**
+- **Hyperparameter** (Perplexität, Nachbarn) verändern das Bild stark
+- **Reproduzierbarkeit:** Startwert fest, mehrere Läufe vergleichen
+- **Nutzen:** Hypothesen finden, nicht Cluster beweisen
+
+::: {.callout-important appearance="simple" icon="false"}
+**Regel:** Ein hübsches Bild ersetzt keine Validierung: Cluster aus Einbettungen mit Kennzahlen prüfen (Termin 8).
+:::
+
+## Merkmalsauswahl: Filter, Wrapper, Embedded {.fs26 .tbl}
+
+| Ansatz | Prinzip | Beispiel | Risiko |
+|---|---|---|---|
+| Filter | Bewertung unabhängig vom Modell | Korrelation, Mutual Information | übersieht Wechselwirkungen |
+| Wrapper | Teilmengen mit Modell bewerten | Rückwärts-Elimination | aufwendig, Überanpassung |
+| Embedded | Auswahl im Training | L1-Regularisierung, Baum-Wichtigkeit | modellabhängig |
+
+::: {.callout-note appearance="simple" icon="false"}
+**Leckage:** Auswahl innerhalb der Kreuzvalidierung ausführen, nie vorab auf allen Daten.
+:::
+
+## Klassenungleichgewicht: Umgang {.fs28}
+
+- **Metriken:** F1, Recall, PR-AUC statt Accuracy
+- **Klassengewichte:** seltene Klasse im Verlust höher gewichten
+- **Unterabtastung:** häufige Klasse reduzieren (Informationsverlust)
+- **Überabtastung:** Duplizieren oder SMOTE†; nur im Trainingsteil, nie vor dem Split
+- **Mehr Daten für seltene Klassen:** Prüfstandsversuche, Simulation, Augmentierung
+
+::: {.callout-note appearance="simple" icon="false"}
+**Fallstrick:** Überabtastung vor dem Split kopiert Beispiele in den Test: die Ergebnisse sind dann wertlos.
+:::
+
+## Hypothesentest und Effektgröße {.fs24 .codeslide}
+
+:::: {.columns}
+::: {.column width="62%"}
+```python
+import numpy as np
+from scipy.stats import mannwhitneyu
+
+u, p = mannwhitneyu(rms_gesund, rms_defekt, alternative="two-sided")
+auc = u / (len(rms_gesund) * len(rms_defekt))   # P(gesund > defekt)
+print(f"p = {p:.3g}, Überlegenheitswahrscheinlichkeit = {auc:.2f}")
+```
+:::
+::: {.column width="38%"}
+- Rangbasiert: keine Normalverteilung nötig
+- Effektgröße berichten, nicht nur p
+- Bei vielen Merkmalen Korrektur (Holm, FDR)
+:::
+::::
+
+::: {.callout-tip appearance="simple" icon="false"}
+**Merke:** Ein signifikanter, aber winziger Effekt ist für eine Diagnose wertlos: Effektgröße und Streuung zählen.
+:::
+
+## Bootstrap-Konfidenzintervall {.fs24 .codeslide}
+
+:::: {.columns}
+::: {.column width="62%"}
+```python
+import numpy as np
+
+rng = np.random.default_rng(0)
+x   = np.asarray(rms_defekt)
+med = [np.median(rng.choice(x, size=len(x), replace=True))
+       for _ in range(2000)]
+print(np.percentile(med, [2.5, 97.5]))          # 95-%-Intervall des Medians
+```
+:::
+::: {.column width="38%"}
+- Resampling statt Formel: für beliebige Kennzahlen
+- Bei Messreihen: Messreihen ziehen, nicht Fenster
+- Intervall berichten, nicht nur Punktwert
+:::
+::::
+
+::: {.callout-note appearance="simple" icon="false"}
+**Hinweis:** Fenster einer Messreihe sind abhängig: Bootstrap über die unabhängige Einheit.
+:::
+
+## Visualisierung: Regeln für aussagekräftige Abbildungen {.fs28}
+
+- **Gleiche Achsen** bei Vergleichen; Einheiten und Beschriftungen vollständig
+- **Unsicherheit zeigen:** Streuung, Konfidenzintervalle, Einzelpunkte neben Boxplots
+- **Farben:** farbenblind-freundliche Paletten, nicht nur Farbe als Merkmal
+- **Nicht überladen:** eine Aussage je Abbildung
+- **Reproduzierbar:** Abbildung entsteht aus einem Skript
+
+::: {.callout-tip appearance="simple" icon="false"}
+**Merke:** Eine Abbildung ist ein Argument: Die Bildunterschrift nennt die Aussage.
+:::
+
+## Selbstüberwachte Aufgaben für Sensorsignale {.fs26 .tbl}
+
+| Aufgabe | Prinzip | Nutzen |
+|---|---|---|
+| Maskierte Rekonstruktion | Teile des Fensters verbergen und rekonstruieren | lernt Signalstruktur ohne Labels |
+| Nächstes Fenster vorhersagen | Zukunft aus Vergangenheit | lernt Dynamik |
+| Kontrastives Lernen | Ansichten desselben Fensters (Jitter, Skalierung, Verschiebung) nah, andere fern | robuste Repräsentation |
+| Zeitliche Ordnung | Fenster in richtige Reihenfolge bringen | lernt Verlauf |
+
+::: {.callout-note appearance="simple" icon="false"}
+**Bezug:** Foundation Models (Termin 9) sind selbstüberwachte Vortrainings in großem Maßstab.
+:::
+
+## Kontrollfragen Termin 6 {.fs28}
+
+- Warum ist ein explorativ gefundener Befund keine Bestätigung? Wie stellen Sie Bestätigung sicher?
+- Berechnen Sie die Frequenzauflösung bei f_s = 25,6 kHz und einem Fenster von 8192 Werten.
+- Wozu dient ein Fenster bei der FFT, und welchen Zielkonflikt löst es?
+- Wie berechnen Sie Lagerdefektfrequenzen, und warum sind es nur Suchbereiche?
+- Warum darf SMOTE erst nach dem Split angewendet werden?
+
+::: {.callout-note appearance="simple" icon="false"}
+**Selbsttest:** Antwort zur zweiten Frage: 25.600 / 8192 = 3,125 Hz.
+:::
+
+# Betreute Kleingruppe: EDA und Features
+
+## Aufgaben: EDA und Features {.fs26 .tbl}
+
+| Schritt | Aufgabe | Ergebnis |
+|---|---|---|
+| 1 | Messreihen in Fenster zerlegen (Länge, Überlappung begründen) | Fenstertabelle |
+| 2 | Zeit- und Frequenzmerkmale je Fenster berechnen | Feature-Tabelle (Parquet) |
+| 3 | Verteilungen je Zustand und Betriebspunkt zeichnen | drei Abbildungen |
+| 4 | Drei Hypothesen formulieren (z. B. Trennschärfe von RMS, Kurtosis, Band 1 bis 5 kHz) | Hypothesenliste |
+| 5 | Auffälligkeiten, Qualitätsprobleme, Klassenverteilung dokumentieren | EDA-Bericht (1 Seite) |
+
+::: {.callout-note appearance="simple" icon="false"}
+**Nachweis:** Notebook und Feature-Tabelle im Repository; Testdaten bleiben unberührt.
+:::
+
+## Fensterung mit Überlappung (numpy) {.fs24 .codeslide}
+
+:::: {.columns}
+::: {.column width="62%"}
+```python
+import numpy as np
+
+def fenster(x, laenge, schritt):
+    n   = (len(x) - laenge) // schritt + 1
+    idx = np.arange(laenge)[None, :] + schritt * np.arange(n)[:, None]
+    return x[idx]                       # Form (n, laenge)
+
+W = fenster(x, laenge=2048, schritt=1024)   # 50 % Überlappung
+```
+:::
+::: {.column width="38%"}
+- Fensterform (n, Länge) für Merkmale und Netze
+- Fenster-ID und Messreihe mitführen
+- Letztes unvollständiges Fenster verwerfen
+:::
+::::
+
+::: {.callout-note appearance="simple" icon="false"}
+**Hinweis:** Schritt gleich Länge ergibt überlappungsfreie Fenster.
+:::
+
+## Feature-Tabelle aufbauen {.fs24 .codeslide}
+
+:::: {.columns}
+::: {.column width="62%"}
+```python
+import pandas as pd
+
+zeilen = []
+for mid, x in signale.items():                 # {messreihe_id: Array}
+    for i, w in enumerate(fenster(x, 2048, 1024)):
+        d = features(w, fs)                    # aus der Vorlesung
+        d.update(messreihe_id=mid, fenster=i, zustand=labels[mid])
+        zeilen.append(d)
+pd.DataFrame(zeilen).to_parquet("fenster_features.parquet")
+```
+:::
+::: {.column width="38%"}
+- messreihe_id für Gruppensplits speichern
+- Parameter (Fensterlänge, fs) in Metadaten ablegen
+- Datei reproduzierbar durch ein Skript erzeugen
+:::
+::::
+
+::: {.callout-note appearance="simple" icon="false"}
+**Nachweis:** Feature-Tabelle und Skript im Repository.
+:::
+
+## Aufgabenblatt: EDA und Merkmale {.fs26 .tbl}
+
+| Teil | Aufgabe | Ergebnis |
+|---|---|---|
+| A | Klassenverteilung und Qualität im Fenster-Datensatz | Tabelle, Befund |
+| B | Verteilungen je Zustand und Betriebspunkt (Boxplot, Histogramm) | drei Abbildungen |
+| C | Spektrum je Zustand (Welch, Hann), Linien deuten | Abbildung, Deutung |
+| D | Hüllkurvenspektrum bei Lagerdatensatz, Frequenzen vergleichen | Abbildung, Vergleich |
+| E | drei Hypothesen mit Prüfplan | Hypothesenliste |
+
+# Seminar: Hypothesen
+
+## Seminar Block 1: Technologien (Teil 2) {.fs26 .tbl}
+
+| Gruppe | Thema | Einstieg |
+|---|---|---|
+| C | Zeitreihen und Graphdaten | Ammar, Hofer, Rahm (2026): Survey kombinierter Zeitreihen- und Graphdaten |
+
+::: {.callout-note appearance="simple" icon="false"}
+**Format:** 12 Minuten Vortrag plus 5 Minuten Diskussion; danach Hypothesenformulierung im Seminar.
+:::
+
+## Hypothesen formulieren und prüfen {.fs28}
+
+- Jede Gruppe stellt drei Hypothesen vor: Aussage, erwartete Richtung, Prüfmethode
+- Kriterien: prüfbar, begründet, ohne Blick auf die Testdaten formuliert
+- Mini-Peer-Review: Eine andere Gruppe prüft Formulierung und Plan (5 Minuten)
+- Diskussion: Welche Tests würden Sie bei 20 Features korrigieren, und wie?
+
+::: {.callout-note appearance="simple" icon="false"}
+**Ergebnis:** Überarbeiteter Analyseplan, der im Projektbericht zitiert wird.
+:::
+
+## Bewertungsraster Kurzvortrag {.fs26 .tbl}
+
+| Kriterium | Anforderung | Gewicht |
+|---|---|---|
+| Fachliche Richtigkeit | Aussagen belegt, Quellen korrekt | 30 % |
+| Struktur | Problem, Idee, Evidenz, Grenzen, Folgerung | 20 % |
+| Verständlichkeit | Beispiele, Visualisierung, Zeitdisziplin | 20 % |
+| Kritische Einordnung | Grenzen, Alternativen, Bezug zum Projekt | 20 % |
+| Diskussion | beantwortet Fragen, stellt Rückfragen | 10 % |
+
+## Zusammenfassung {.fs28}
+
+- Explorative Befunde sind Hypothesen und brauchen unabhängige Bestätigung
+- Lernverfahren unterscheiden sich vor allem in der Verfügbarkeit von Labels
+- Zeit- und Frequenzmerkmale tragen physikalische Bedeutung (z. B. Lagerfrequenzen)
+- Fenster derselben Messreihe sind korreliert: Splits nach Messreihe oder Maschine
+
+::: {.callout-note appearance="simple" icon="false"}
+**Bis zum nächsten Termin:** Feature-Tabelle finalisieren; scikit-learn-Basics wiederholen (Termin 7: Klassifikation).
+:::
+
+## Literatur und Forschung {.fs26}
+
+- Han, Kamber: Data Mining: Concepts and Techniques
+- Kotu, Vijay: Predictive Analytics and Data Mining (2014)
+- MS-Index: Fast Top-k Subsequence Search for Multivariate Time Series (VLDB 2026)
+- Yeh et al.: Matrix Profile I (ICDM 2016)†
+- Su, Lee: PHM-Data-Challenge-Review (arXiv:2312.16810)
+- Randall, Antoni: Rolling element bearing diagnostics (MSSP 2011)†
+
+::: {.callout-note appearance="simple" icon="false"}
+**Hinweis:** † = bibliografische Angabe vor dem Einsatz prüfen (Stand der Recherche: Dezember 2026).
+:::
+

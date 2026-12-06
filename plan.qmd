@@ -1,0 +1,22 @@
+---
+title: "Ablaufplan"
+format:
+  html:
+    include-before-body: assets/header-root.html
+---
+
+Jeder der 11 Termine umfasst 180 Minuten (4 SWS): 90 Minuten Vorlesung sowie Kleingruppe und Seminar, deren Anteile im Semester von 75 : 15 auf 15 : 75 Minuten wandern. Die Tabelle liegt auch als [plan.csv](plan.csv){download="plan.csv"} vor.
+
+| Termin | Thema | Übungsinhalt (Kleingruppe) | Blatt |
+|---|---|---|---|
+| 1 | [Einführung: KI, Daten und Metadaten](vorlesung/vl01.html) | Python-Setup; Sichtung eines Antriebs-/Zustandsdatensatzes; Steckbrief mit Metadaten und Qualitätsbefund; Gruppenbildung | [Blatt 1](uebung/ub01.html) |
+| 2 | [Relationale DBMS, SQL und CRUD-Operationen](vorlesung/vl02.html) | Versuch 1: Schema, Import, Abfragen, Index, EXPLAIN | [Blatt 2](uebung/ub02.html) |
+| 3 | [NoSQL und Zeitreihen-Datenbanken](vorlesung/vl03.html) | Versuch 2: relationale DB, Zeitreihen-DB und Dokument-DB im Vergleich | [Blatt 3](uebung/ub03.html) |
+| 4 | [Datenintegration, Datenqualität und Prozessmodelle](vorlesung/vl04.html) | Versuch 3: heterogene Quellen integrieren, Qualitätsbericht, Metadaten | [Blatt 4](uebung/ub04.html) |
+| 5 | [Fortgeschrittenes Datenmanagement: Big Data, Datenräume, Ledger](vorlesung/vl05.html) | Pipeline aufsetzen, räumlich-zeitliche Abfrage, Architekturskizze | [Blatt 5](uebung/ub05.html) |
+| 6 | [Datenanalyse, Lernverfahren und Merkmale](vorlesung/vl06.html) | EDA, Feature-Extraktion, Feature-Tabelle | [Blatt 6](uebung/ub06.html) |
+| 7 | [Klassifikation und Evaluation](vorlesung/vl07.html) | Versuch 4: Baselines, gruppierte CV, Leckage-Experiment, Kalibrierung | [Blatt 7](uebung/ub07.html) |
+| 8 | [Clustering, Anomalieerkennung und Assoziationsanalyse](vorlesung/vl08.html) | Clustering, Isolation Forest, Schwellenwert | [Blatt 8](uebung/ub08.html) |
+| 9 | [Ausgewählte Algorithmen: Zeitreihen-Foundation-Models](vorlesung/vl09.html) | Rolling-Origin-Experiment: Foundation Model gegen Baselines | [Blatt 9](uebung/ub09.html) |
+| 10 | [Deployment von KI-Modellen auf Edge-Hardware](vorlesung/vl10.html) | Versuch 5: Quantisierung, Export, Messung auf Zielhardware | [Blatt 10](uebung/ub10.html) |
+| 11 | [Anwendungen, Grenzen, Recht und Abschluss](vorlesung/vl11.html) | Probelauf und Berichts-Check | [Blatt 11](uebung/ub11.html) |

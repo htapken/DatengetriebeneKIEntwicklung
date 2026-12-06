@@ -1,0 +1,39 @@
+# Datengetriebene (KI-)Entwicklung (11M2000)
+
+Quarto-Projekt (reveal.js) mit Folien, Lernskripten, Übungen und Beispielcode für das Mastermodul **11M2000 Datengetriebene (KI-)Entwicklung**, Hochschule Osnabrück. Layout und Aufbau folgen dem Projekt *Datenbanken* (`htapken/Datenbanken`).
+
+## Struktur
+
+| Ordner | Inhalt |
+|---|---|
+| `vorlesung/` | Folien `vl01`–`vl11` (reveal.js); Inhalte in `_vlNN-inhalt.qmd`; Downloads (PDF, PPTX) |
+| `skript/` | Lernskript je Termin (gleiche Inhalte, plus vertiefende Folien) |
+| `uebung/` | Übungsblätter `ub01`–`ub11`, Daten (`uebung/daten`), Word-Downloads |
+| `code/python`, `code/java` | Beispielcode aus den Folien (Python und Java) |
+| `loesungen/` | Musterlösungen (**nur im privaten Repo**) |
+| `tools/` | PDF-Erzeugung, Tests, Export |
+
+## Lokal arbeiten
+
+```bash
+pip install -r requirements.txt
+quarto preview                 # öffentliche Sicht
+quarto render --profile lehre  # mit Musterlösungen -> _site-lehre
+bash tools/test_loesungen.sh   # alle Lösungen und Beispiele testen (privat)
+java -Dstdout.encoding=UTF-8 -ea code/java/Qualitaet.java   # Java ab 21
+```
+
+## Zwei Repositories
+
+`sync_repos.sh` verteilt das vollständige Paket (ZIP): das **private** Repo `DatengetriebeneKIEntwicklung-intern` erhält alles, das **öffentliche** Repo `DatengetriebeneKIEntwicklung` alles außer Musterlösungen und Testwerkzeugen, mit Leak-Check vor dem Push.
+
+```bash
+./sync_repos.sh --dry-run   # nur zeigen
+./sync_repos.sh -m "Update Termin 9"
+```
+
+Voraussetzungen: `git`, `unzip`, `rsync`; optional `gh` (prüft die Sichtbarkeit der Repos). Die Pipelines (`.github/workflows`) bauen die Website per GitHub Pages (öffentlich), testen den Beispielcode (öffentlich) und die Musterlösungen sowie das Lehrpaket (nur privat).
+
+## Lizenz
+
+CC BY 4.0 (siehe LICENSE), © 2026 Prof. Dr. Heiko Tapken.

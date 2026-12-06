@@ -1,0 +1,47 @@
+---
+title: "Übung 8: Unüberwachtes Lernen und Anomalien"
+subtitle: "Termin 8 · Modul 11M2000"
+---
+
+**Lernziele:** KMeans; DBSCAN; Isolation Forest; CUSUM.
+
+**Daten:** [antrieb_messung.csv](daten/antrieb_messung.csv) · [lager_merkmale.csv](daten/lager_merkmale.csv) · [lager_signal.csv](daten/lager_signal.csv) · [erzeuge_daten.py](daten/erzeuge_daten.py)
+
+## Aufgabe 1: KMeans
+
+Clustere die standardisierten Merkmale mit k = 3 und vergleiche mit den Zuständen (Adjusted Rand Index).
+
+::: {.callout-tip collapse="true"}
+## Hinweis
+`adjusted_rand_score`
+:::
+
+## Aufgabe 2: DBSCAN
+
+Wähle eps über den Abstand zum 5. Nachbarn (90. Perzentil). Wie viele Cluster und Rauschpunkte entstehen?
+
+::: {.callout-tip collapse="true"}
+## Hinweis
+`NearestNeighbors`
+:::
+
+## Aufgabe 3: Isolation Forest
+
+Trainiere nur auf gesunden Fenstern und bewerte mit der AUC gegen alle Fenster.
+
+::: {.callout-tip collapse="true"}
+## Hinweis
+`-score_samples`
+:::
+
+## Aufgabe 4: CUSUM
+
+Erkenne einen Mittelwertsprung bei Index 200 mit einem CUSUM-Detektor (k = 0,75; h = 8).
+
+::: {.callout-tip collapse="true"}
+## Hinweis
+Summe der positiven Abweichungen, nie unter 0
+:::
+
+
+[Aufgabenblatt als Word-Datei](downloads/Uebung08_Aufgabenblatt.docx){download="Uebung08_Aufgabenblatt.docx"}

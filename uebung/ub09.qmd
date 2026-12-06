@@ -1,0 +1,56 @@
+---
+title: "Übung 9: Prognose und Agenten"
+subtitle: "Termin 9 · Modul 11M2000"
+---
+
+**Lernziele:** Baselines; Rolling-Origin und MASE; Intervallabdeckung; Austauschbare Schnittstelle; Agentenwerkzeug.
+
+**Daten:** [antrieb_messung.csv](daten/antrieb_messung.csv) · [lager_merkmale.csv](daten/lager_merkmale.csv) · [lager_signal.csv](daten/lager_signal.csv) · [erzeuge_daten.py](daten/erzeuge_daten.py)
+
+## Aufgabe 1: Baselines
+
+Implementiere naive und saisonnaive Prognose (Periode 24).
+
+::: {.callout-tip collapse="true"}
+## Hinweis
+Letzter Wert; Wert vor einer Periode
+:::
+
+## Aufgabe 2: Rolling-Origin
+
+Bewerte beide Verfahren über mehrere Ursprünge mit dem MASE (Skalierung: In-Sample-Fehler der saisonnaiven Prognose).
+
+::: {.callout-tip collapse="true"}
+## Hinweis
+MASE < 1: besser als die Skala
+:::
+
+## Aufgabe 3: Intervall
+
+Bilde ein 80-%-Intervall aus empirischen Residuen und prüfe die Abdeckung.
+
+::: {.callout-tip collapse="true"}
+## Hinweis
+Quantile 10 % und 90 %
+:::
+
+## Aufgabe 4: Schnittstelle
+
+Definiere eine Schnittstelle `Prognose`, hinter der später ein Foundation Model (z. B. Chronos-2) stehen kann, und bewerte die Baseline damit.
+
+::: {.callout-tip collapse="true"}
+## Hinweis
+`typing.Protocol`
+:::
+
+## Aufgabe 5: Agentenwerkzeug
+
+Erweitere `code/python/agent.py` (Java: `Agent.java`) um ein neues, nur lesendes Werkzeug. Muss es freigegeben werden?
+
+::: {.callout-tip collapse="true"}
+## Hinweis
+Lesen ja/nein bestimmt die Freigabe
+:::
+
+
+[Aufgabenblatt als Word-Datei](downloads/Uebung09_Aufgabenblatt.docx){download="Uebung09_Aufgabenblatt.docx"}

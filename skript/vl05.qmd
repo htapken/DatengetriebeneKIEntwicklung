@@ -1,0 +1,12 @@
+---
+title: "Termin 5 · Fortgeschrittenes Datenmanagement: Big Data, Datenräume, Ledger"
+subtitle: "Lernskript: alle Folien als eine Seite zum Nachlesen, Durchsuchen und Drucken"
+format:
+  html:
+    toc: true
+    toc-depth: 2
+---
+
+[▶ Folien](../vorlesung/vl05.html) · [⬇ PDF](../vorlesung/downloads/vl05.pdf) · [⬇ PPTX](../vorlesung/downloads/vl05.pptx)
+
+{{< include ../vorlesung/_vl05-inhalt.qmd >}}

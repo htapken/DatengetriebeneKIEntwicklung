@@ -1,0 +1,56 @@
+---
+title: "Übung 3: Zeitreihen speichern"
+subtitle: "Termin 3 · Modul 11M2000"
+---
+
+**Lernziele:** Zeitbuckets; Kompression von Zeitstempeln; Kardinalität; Speicherbedarf mit Downsampling; Dokumentmodell.
+
+**Daten:** [antrieb_messung.csv](daten/antrieb_messung.csv) · [lager_merkmale.csv](daten/lager_merkmale.csv) · [lager_signal.csv](daten/lager_signal.csv) · [erzeuge_daten.py](daten/erzeuge_daten.py)
+
+## Aufgabe 1: Buckets
+
+Verdichte die Vibration zu Sekunden-Buckets (Mittelwert, Maximum, Anzahl) und berechne zusätzlich den RMS je 500 ms.
+
+::: {.callout-tip collapse="true"}
+## Hinweis
+`resample('1s').agg(...)`
+:::
+
+## Aufgabe 2: Delta-of-Delta
+
+Wandle Zeitstempel in Nanosekunden um und vergleiche die komprimierte Größe von Rohwerten, Deltas und Delta-of-Delta. Welcher Anteil der Delta-of-Delta-Werte ist 0?
+
+::: {.callout-tip collapse="true"}
+## Hinweis
+`np.diff` zweimal; `zlib.compress`
+:::
+
+## Aufgabe 3: Kardinalität
+
+2 000 Geräte, 8 Sensoren: Wie viele Serien entstehen, wenn du ein Tag mit 10 000 möglichen Werten ergänzt?
+
+::: {.callout-tip collapse="true"}
+## Hinweis
+Worst Case: Produkt aller Tag-Werte
+:::
+
+## Aufgabe 4: Speicherplan
+
+Wie groß ist die Rohdatenmenge pro Tag bei 1 kHz, 3 Kanälen, 8 Byte? Plane 7 Tage Rohdaten und 90 Tage 1-Hz-Mittelwerte.
+
+::: {.callout-tip collapse="true"}
+## Hinweis
+Retention-Regel
+:::
+
+## Aufgabe 5: Dokumentmodell
+
+Speichere drei Ereignisse als JSON in SQLite und frage die Drehzahl der Warnung ab.
+
+::: {.callout-tip collapse="true"}
+## Hinweis
+`json_extract(doc, '$.pfad')`
+:::
+
+
+[Aufgabenblatt als Word-Datei](downloads/Uebung03_Aufgabenblatt.docx){download="Uebung03_Aufgabenblatt.docx"}

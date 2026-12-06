@@ -1,0 +1,12 @@
+---
+title: "Termin 7 · Klassifikation und Evaluation"
+subtitle: "Lernskript: alle Folien als eine Seite zum Nachlesen, Durchsuchen und Drucken"
+format:
+  html:
+    toc: true
+    toc-depth: 2
+---
+
+[▶ Folien](../vorlesung/vl07.html) · [⬇ PDF](../vorlesung/downloads/vl07.pdf) · [⬇ PPTX](../vorlesung/downloads/vl07.pptx)
+
+{{< include ../vorlesung/_vl07-inhalt.qmd >}}

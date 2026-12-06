@@ -1,0 +1,55 @@
+/*-- scss:rules --*/
+// Ergänzungen für das Modul 11M2000 (Karten, Schritte, Schichten, Tabellen, Code, Abbildungen)
+.reveal .slides section { overflow: hidden; }
+$sizes: 30 28 26 24 22 20 18 17 16 15 14 13 12;
+@each $s in $sizes {
+  .reveal .slides section.fs#{$s} { font-size: $s * 0.0384615em; }
+  .reveal .slides section.fs#{$s} table { font-size: .9em; }
+}
+.reveal .slides section.fs26 { font-size: 1em; }
+.reveal .slides section ul { margin-top: .1em; }
+// Karten (cards, compare, goals)
+.reveal .columns.cards { gap: 18px; margin-top: .3em; }
+.reveal .cards .column { background: #E6F5FD; border-radius: 6px; padding: 0 0 .4em 0; }
+.reveal .cards .card-h { background: $hs-navy; color: #fff; font-weight: bold; text-align: center; padding: .25em .4em; border-radius: 6px 6px 0 0; font-size: .85em; margin-bottom: .4em; }
+.reveal .cards .column ul { margin: 0 .2em 0 1.1em; padding: 0; }
+.reveal .cards .column p { margin: 0 .5em; }
+// Ablauf (process)
+.reveal .steps { display: grid; gap: 14px 20px; margin-top: .3em; }
+.reveal .steps.cols2 { grid-template-columns: repeat(2, 1fr); }
+.reveal .steps.cols3 { grid-template-columns: repeat(3, 1fr); }
+.reveal .steps.cols4 { grid-template-columns: repeat(4, 1fr); }
+.reveal .steps.cols1 { grid-template-columns: 1fr; }
+.reveal .step { background: #E6F5FD; border-left: 6px solid $hs-cyan; border-radius: 4px; padding: .2em .5em .4em; }
+.reveal .step-h { font-weight: bold; color: $hs-navy; margin-bottom: .2em; }
+.reveal .step ul { margin: 0 0 0 1em; padding: 0; }
+.reveal .step p { margin: 0; }
+// Schichten
+.reveal .layers { margin-top: .3em; }
+.reveal .layer { display: flex; margin-bottom: 8px; border-radius: 4px; overflow: hidden; }
+.reveal .layer-h { flex: 0 0 25%; background: $hs-navy; color: #fff; font-weight: bold; display: flex; align-items: center; justify-content: center; text-align: center; padding: .3em .4em; }
+.reveal .layer-b { flex: 1; background: #E6F5FD; padding: .3em .7em; display: flex; align-items: center; }
+// Hub
+.reveal .hub-center { background: $hs-navy; color: #fff; text-align: center; padding: .4em; border-radius: 8px; width: 50%; margin: 0 auto .6em auto; }
+.reveal .hub-sats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.reveal .hub-sat { background: #E6F5FD; border: 2px solid $hs-cyan; border-radius: 8px; padding: .3em .5em; text-align: center; font-size: .85em; }
+// Tabellen
+.reveal table.tbl, .reveal .tbl table { width: 100%; }
+.reveal .slides section.tbl table { margin: .2em 0 0 0; border-collapse: collapse; width: 100%; }
+.reveal .slides section.tbl table th, .reveal .slides section.tbl table td { padding: .2em .45em; border-bottom: 1px solid #c9d6df; text-align: left; vertical-align: top; }
+.reveal .slides section.tbl table tbody tr:nth-child(even) { background: #f3f9fd; }
+// Code
+.reveal .slides section.codeslide pre { margin: .2em 0; width: 100%; box-shadow: none; border: 1px solid #dfe8ef; }
+.reveal .slides section.codeslide pre code { max-height: none; padding: .5em .7em; font-size: .62em; line-height: 1.25; }
+.reveal .panel-tabset .nav-tabs { font-size: .6em; margin-bottom: 0; }
+.reveal .panel-tabset .tab-content { padding-top: 0; }
+.reveal .slides section.codeslide pre code { font-size: .6em; }
+// Abbildungen
+.reveal .slides section.hasfig img { max-height: 400px; }
+.reveal .slides section.fig img { max-height: 520px; }
+// Hinweisboxen
+.reveal .callout { margin: .5em 0 0 0; }
+.reveal .callout-tip.callout, .reveal .callout-note.callout, .reveal .callout-important.callout, .reveal .callout-warning.callout { border-left-width: 6px; background: #f3f9fd; padding: .1em .4em; }
+.reveal .callout p { margin: .2em 0; font-size: 1em; line-height: 1.25; }
+// Download-Links
+.reveal .slides section a[download] { font-size: .6em; }

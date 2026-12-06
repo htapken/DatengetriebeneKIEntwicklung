@@ -1,0 +1,56 @@
+---
+title: "Übung 2: SQL für Messdaten"
+subtitle: "Termin 2 · Modul 11M2000"
+---
+
+**Lernziele:** Schema entwerfen und Messdaten importieren; Aggregieren und Fensterfunktionen; Indizes und Anfrageplan; SQL-Injection verstehen.
+
+**Daten:** [antrieb_messung.csv](daten/antrieb_messung.csv) · [lager_merkmale.csv](daten/lager_merkmale.csv) · [lager_signal.csv](daten/lager_signal.csv) · [erzeuge_daten.py](daten/erzeuge_daten.py)
+
+## Aufgabe 1: Schema und Import
+
+Entwirf drei Tabellen (Antrieb, Sensor, Messwert) mit Schlüsseln und Fremdschlüsseln und importiere die CSV in SQLite. Wie vermeidest du doppelte Zeitstempel, und wie speicherst du Fehlwerte?
+
+::: {.callout-tip collapse="true"}
+## Hinweis
+Primärschlüssel (sensor_id, zeit); `INSERT OR IGNORE`
+:::
+
+## Aufgabe 2: Aggregation
+
+Berechne je Sekunde Anzahl, Mittelwert, RMS und Spitzenwert der Vibration.
+
+::: {.callout-tip collapse="true"}
+## Hinweis
+`GROUP BY CAST(zeit AS INTEGER)`
+:::
+
+## Aufgabe 3: Fensterfunktion
+
+Berechne einen gleitenden Mittelwert über 5 Werte direkt in SQL.
+
+::: {.callout-tip collapse="true"}
+## Hinweis
+`AVG(...) OVER (ORDER BY zeit ROWS BETWEEN 4 PRECEDING AND CURRENT ROW)`
+:::
+
+## Aufgabe 4: Index und EXPLAIN
+
+Miss dieselbe Bereichsabfrage mit und ohne Index und lies den Anfrageplan. Wie groß ist der Faktor?
+
+::: {.callout-tip collapse="true"}
+## Hinweis
+`EXPLAIN QUERY PLAN`
+:::
+
+## Aufgabe 5: Injection
+
+Zeige, wie die Eingabe `1 OR 1=1` bei Textverkettung alle Zeilen liefert, und behebe es mit Parametern.
+
+::: {.callout-tip collapse="true"}
+## Hinweis
+Platzhalter `?`
+:::
+
+
+[Aufgabenblatt als Word-Datei](downloads/Uebung02_Aufgabenblatt.docx){download="Uebung02_Aufgabenblatt.docx"}

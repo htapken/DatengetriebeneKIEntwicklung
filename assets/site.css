@@ -1,0 +1,38 @@
+:root{--blau:#00B0F0;--blau-d:#0079A8;--lila:#6A4FC8;--ink:#13202b;--grau:#5b6874;--hell:#f4f8fb;--karte:#fff;--rand:#dfe8ef}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Segoe UI",Arial,"Liberation Sans",sans-serif;background:var(--hell);color:var(--ink);line-height:1.5}
+.wrap{max-width:1120px;margin:0 auto;padding:0 24px}
+.hero{background:radial-gradient(1200px 500px at 85% -10%,rgba(106,79,200,.85),rgba(0,0,0,0) 60%),linear-gradient(120deg,#062c44 0%,#0a4f73 45%,#0a6f9c 100%);color:#fff;padding:28px 0 56px}
+.hero .top{display:flex;justify-content:space-between;align-items:center;margin-bottom:34px}
+.logo{background:#fff;border-radius:10px;padding:6px 14px;display:inline-block}.logo img{height:46px;display:block}
+.eyebrow{letter-spacing:.16em;text-transform:uppercase;font-size:.8rem;font-weight:700;color:#9fdcf5;margin:0 0 8px}
+.hero h1{font-size:3.4rem;font-weight:800;line-height:1.08;margin:0 0 16px;color:#fff}
+.lead{max-width:780px;font-size:1.1rem;color:#e3f2fa;margin:0 0 22px}
+.badges{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:24px}
+.badges span{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.25);padding:6px 14px;border-radius:999px;font-size:.9rem}
+.btn{display:inline-block;padding:7px 14px;border-radius:9px;font-weight:600;font-size:.92rem;text-decoration:none;background:#e3f6fd;color:#035d82;margin:0 6px 6px 0;border:0}
+.btn.pri,.hero-btn{background:var(--blau-d);color:#fff}
+.hero-btn{background:linear-gradient(120deg,var(--lila),var(--blau-d));padding:11px 20px;font-size:1rem}
+.btn.off{background:#eef2f5;color:#8a97a3;cursor:default}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px;margin:-30px 0 36px}
+.card{background:var(--karte);border:1px solid var(--rand);border-radius:16px;padding:22px 22px 18px;box-shadow:0 1px 2px rgba(16,40,60,.05),0 8px 24px rgba(16,40,60,.06)}
+.card.soon{opacity:.82}
+.ch{display:flex;gap:14px;align-items:center;margin-bottom:10px}
+.ico{width:54px;height:54px;border-radius:14px;background:linear-gradient(135deg,#0a8fd0,#6A4FC8);display:flex;align-items:center;justify-content:center;font-size:1.6rem;flex:none}
+.kap{font-size:.72rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--grau)}
+.card h2{font-size:1.25rem;margin:0;border:0;padding:0;color:var(--ink)}
+.card p{color:#31424f;font-size:.93rem;margin:0 0 10px}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.tags span{background:#e3f6fd;color:#035d82;border-radius:12px;padding:2px 10px;font-size:.75rem}
+.links{display:grid;grid-template-columns:112px 1fr;row-gap:2px;align-items:center}
+.lbl{font-size:.78rem;font-weight:700;color:var(--grau);text-transform:uppercase;letter-spacing:.06em}
+.howto,.feedback{background:#fff;border:1px solid var(--rand);border-radius:16px;padding:20px 24px;margin-bottom:22px}
+.howto h3,.feedback h3{margin:0 0 10px;font-size:1.1rem}
+.how{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}.how p{margin:4px 0 0;font-size:.92rem;color:#31424f}
+kbd{background:#eef2f5;border:1px solid var(--rand);border-radius:5px;padding:0 6px;font-size:.82em}
+.feedback{display:flex;justify-content:space-between;align-items:center;gap:20px}.feedback p{margin:0;font-size:.92rem;color:#31424f}
+.uebs{background:#fff;border:1px solid var(--rand);border-radius:16px;padding:20px 24px;margin-bottom:22px}.uebs h3{margin:0 0 6px;font-size:1.1rem}.uhint{margin:0 0 12px;font-size:.92rem;color:#31424f}.uebs table{width:100%;border-collapse:collapse;font-size:.93rem}.uebs th{text-align:left;font-size:.75rem;letter-spacing:.06em;text-transform:uppercase;color:var(--grau);border-bottom:1px solid var(--rand);padding:6px 8px}.uebs td{padding:8px;border-bottom:1px solid #eef2f5;vertical-align:middle}.uebs td:last-child{white-space:nowrap}.uebs .btn{padding:5px 10px;margin:0 4px 0 0}.slidetext summary{font-size:.9rem;cursor:pointer;color:#0079A8}.notes{display:none}
+.foot{border-top:1px solid var(--rand);padding:22px 0;font-size:.85rem;color:var(--grau)}.foot a{color:var(--blau-d)}
+.hs-topbar{display:flex;justify-content:space-between;align-items:center;padding:10px 24px;border-bottom:3px solid var(--blau);background:#fff}
+.hs-brand img{height:40px;display:block}.hs-back{font-weight:600;text-decoration:none;color:var(--blau-d)}
+@media(max-width:820px){.grid,.how{grid-template-columns:1fr}.hero h1{font-size:2.4rem}.feedback{flex-direction:column;align-items:flex-start}}

@@ -1,0 +1,47 @@
+---
+title: "Übung 6: Merkmale und Spektrum"
+subtitle: "Termin 6 · Modul 11M2000"
+---
+
+**Lernziele:** Fensterung und Merkmale; Spektrum; Hüllkurvenspektrum; PCA.
+
+**Daten:** [antrieb_messung.csv](daten/antrieb_messung.csv) · [lager_merkmale.csv](daten/lager_merkmale.csv) · [lager_signal.csv](daten/lager_signal.csv) · [erzeuge_daten.py](daten/erzeuge_daten.py)
+
+## Aufgabe 1: Fensterung
+
+Zerlege `lager_signal.csv` in Fenster von 1 024 Werten mit 50 % Überlappung. Berechne RMS, Crest-Faktor und Kurtosis je Fenster.
+
+::: {.callout-tip collapse="true"}
+## Hinweis
+`sliding_window_view`; Java: `Merkmale.java`
+:::
+
+## Aufgabe 2: Spektrum
+
+Berechne das Amplitudenspektrum mit Hann-Fenster. Welche Frequenzen dominieren?
+
+::: {.callout-tip collapse="true"}
+## Hinweis
+`np.fft.rfft`, `np.hanning`
+:::
+
+## Aufgabe 3: Hüllkurve
+
+Der Außenringschaden zeigt sich bei 87 Hz erst im Hüllkurvenspektrum. Weise das mit der Hilbert-Transformation nach.
+
+::: {.callout-tip collapse="true"}
+## Hinweis
+Suche im Band 20 bis 300 Hz
+:::
+
+## Aufgabe 4: PCA
+
+Standardisiere `lager_merkmale.csv`, berechne die PCA per SVD. Wie viel Varianz erklären zwei Komponenten, und liegen die Zustände getrennt?
+
+::: {.callout-tip collapse="true"}
+## Hinweis
+`np.linalg.svd`
+:::
+
+
+[Aufgabenblatt als Word-Datei](downloads/Uebung06_Aufgabenblatt.docx){download="Uebung06_Aufgabenblatt.docx"}

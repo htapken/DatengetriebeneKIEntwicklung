@@ -1,0 +1,12 @@
+---
+title: "Termin 8 · Clustering, Anomalieerkennung und Assoziationsanalyse"
+subtitle: "Lernskript: alle Folien als eine Seite zum Nachlesen, Durchsuchen und Drucken"
+format:
+  html:
+    toc: true
+    toc-depth: 2
+---
+
+[▶ Folien](../vorlesung/vl08.html) · [⬇ PDF](../vorlesung/downloads/vl08.pdf) · [⬇ PPTX](../vorlesung/downloads/vl08.pptx)
+
+{{< include ../vorlesung/_vl08-inhalt.qmd >}}

@@ -1,0 +1,56 @@
+---
+title: "Übung 11: KI-gestützt arbeiten, prüfen, einordnen"
+subtitle: "Termin 11 · Modul 11M2000"
+---
+
+**Lernziele:** KI-Vorschlag prüfen; Tests schreiben; Bericht nachrechnen; Transparenzerklärung; AI-Act-Einstufung.
+
+**Daten:** [antrieb_messung.csv](daten/antrieb_messung.csv) · [lager_merkmale.csv](daten/lager_merkmale.csv) · [lager_signal.csv](daten/lager_signal.csv) · [erzeuge_daten.py](daten/erzeuge_daten.py)
+
+## Aufgabe 1: Vorschlag prüfen
+
+Eine KI schlägt einen gleitenden Mittelwert vor (siehe Lösungsdatei). Finde zwei Fehler und korrigiere sie.
+
+::: {.callout-tip collapse="true"}
+## Hinweis
+Randfälle: letztes Fenster, n ≤ 0
+:::
+
+## Aufgabe 2: Tests
+
+Schreibe Tests, die den fehlerhaften Vorschlag entlarven und die korrigierte Fassung absichern.
+
+::: {.callout-tip collapse="true"}
+## Hinweis
+Test zuerst, dann Code
+:::
+
+## Aufgabe 3: Bericht prüfen
+
+Ein Bericht behauptet RMS = 0,50 für vier Werte. Rechne nach.
+
+::: {.callout-tip collapse="true"}
+## Hinweis
+Nie der Zusammenfassung glauben
+:::
+
+## Aufgabe 4: Transparenz
+
+Fülle eine Transparenzerklärung (Werkzeug, Zweck, Prüfung, Übernahme, Verantwortung) für diese Übung aus.
+
+::: {.callout-tip collapse="true"}
+## Hinweis
+Vorlage aus Termin 11
+:::
+
+## Aufgabe 5: AI Act
+
+Ordne drei Einsatzzwecke grob in Risikostufen ein (Chatbot, Bewerbungsvorsortierung, Lagerzustand). Keine Rechtsberatung.
+
+::: {.callout-tip collapse="true"}
+## Hinweis
+Art. 5, Art. 6/Anhang III, Art. 50
+:::
+
+
+[Aufgabenblatt als Word-Datei](downloads/Uebung11_Aufgabenblatt.docx){download="Uebung11_Aufgabenblatt.docx"}

@@ -1,0 +1,34 @@
+profile:
+  default: oeffentlich      # ohne --profile wird _quarto-oeffentlich.yml geladen
+
+project:
+  type: website
+  output-dir: _site
+  render:
+    - "index.qmd"
+    - "plan.qmd"
+    - "downloads.qmd"
+    - "aktualitaet.qmd"
+    - "vorlesung/vl*.qmd"
+    - "skript/*.qmd"
+    - "uebung/*.qmd"
+    - "loesungen/*.qmd"
+    - "!README.md"
+  resources:
+    - vorlesung/downloads/
+    - uebung/downloads/
+    - uebung/daten/
+    - code/
+
+lang: de
+website:
+  title: "Datengetriebene (KI-)Entwicklung (11M2000)"
+  site-url: https://htapken.github.io/DatengetriebeneKIEntwicklung/
+  repo-url: https://github.com/htapken/DatengetriebeneKIEntwicklung
+  repo-actions: [issue]
+  page-footer: '© 2026 Prof. Dr. Heiko Tapken · Hochschule Osnabrück · Fakultät IuI · Lizenz: <a href="https://creativecommons.org/licenses/by/4.0/deed.de">CC BY 4.0</a>'
+
+format:
+  html:
+    theme: [cosmo, assets/hs-theme-web.scss]
+    toc: true

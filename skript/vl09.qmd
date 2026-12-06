@@ -1,0 +1,12 @@
+---
+title: "Termin 9 · Ausgewählte Algorithmen: Zeitreihen-Foundation-Models"
+subtitle: "Lernskript: alle Folien als eine Seite zum Nachlesen, Durchsuchen und Drucken"
+format:
+  html:
+    toc: true
+    toc-depth: 2
+---
+
+[▶ Folien](../vorlesung/vl09.html) · [⬇ PDF](../vorlesung/downloads/vl09.pdf) · [⬇ PPTX](../vorlesung/downloads/vl09.pptx)
+
+{{< include ../vorlesung/_vl09-inhalt.qmd >}}

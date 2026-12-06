@@ -1,0 +1,4 @@
+# Standard: ohne Musterlösungen
+project:
+  render:
+    - "!loesungen/*.qmd"

@@ -1,0 +1,18 @@
+# Optional: Entwicklungsumgebung mit PostgreSQL 18 für JDBC- und SQL-Beispiele (Termine 2 und 3).
+services:
+  workspace:
+    build: {context: ., dockerfile: .devcontainer/Dockerfile}
+    volumes: [".:/workspace:cached"]
+    command: sleep infinity
+    environment:
+      PGHOST: db
+      PGUSER: antrieb
+      PGPASSWORD: antrieb
+      PGDATABASE: antrieb
+  db:
+    image: postgres:18
+    environment:
+      POSTGRES_USER: antrieb
+      POSTGRES_PASSWORD: antrieb      # nur lokal/Übung, nie produktiv
+      POSTGRES_DB: antrieb
+    ports: ["5432:5432"]

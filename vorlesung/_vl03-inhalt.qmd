@@ -1,0 +1,905 @@
+<!-- Automatisch aus tools/conv erzeugt; Inhalt hier pflegen: Folien und Lernskript binden diese Datei ein -->
+
+## Agenda {.fs26}
+
+- Überblick: Datenbank-Landschaft und Zugriffsmuster
+- NoSQL-Modelle: Key-Value, Dokument, Spaltenfamilie, Graph
+- Speicher-Engines: B-Baum gegen LSM-Baum
+- Verteilung: Replikation, Sharding, Konsistenz, Quorum
+- Zeitreihen-DBMS: Chunks, Kompression, Aggregation, Kardinalität
+- Parquet und Spaltenformate, Systemvergleich, Benchmarking
+
+## Lernziele {.fs22}
+
+:::: {.columns .cards}
+::: {.column width="33%"}
+::: {.card-h}
+Wissen
+:::
+- Datenmodelle von NoSQL-Systemen
+- CAP-Theorem und Konsistenzmodelle
+- Merkmale von Zeitreihen-DBMS
+:::
+::: {.column width="33%"}
+::: {.card-h}
+Verstehen
+:::
+- Welches Modell zu welcher Zugriffsart passt
+- Warum Kompression bei Sensordaten wirkt
+- Trade-offs zwischen Konsistenz und Verfügbarkeit
+:::
+::: {.column width="33%"}
+::: {.card-h}
+Anwenden
+:::
+- Dasselbe Szenario in drei Systemen umsetzen
+- Systeme anhand von Messwerten vergleichen
+- Eine DBMS-Wahl begründen
+:::
+::::
+
+::: {.callout-note appearance="simple" icon="false"}
+**Leitfrage:** Welches Datenbanksystem passt zu welchem Zugriffsmuster, und wie belegt man die Wahl mit Messwerten statt mit Bauchgefühl?
+:::
+
+## Ablauf dieses Termins (4 SWS = 180 min) {.fs28}
+
+::::: {.steps .cols3}
+::: {.step}
+::: {.step-h}
+1. Vorlesung (90 min)
+:::
+- NoSQL-Datenmodelle
+- Zeitreihen-DBMS
+- CAP und Konsistenz
+- Auswahlkriterien
+:::
+::: {.step}
+::: {.step-h}
+2. Betreute Kleingruppe (65 min)
+:::
+- Versuch 2: Systemvergleich
+- Dasselbe Szenario in drei Systemen
+- Ingestion, Latenz, Speicher messen
+:::
+::: {.step}
+::: {.step-h}
+3. Seminar (25 min)
+:::
+- Fachgespräch zu Versuch 1
+- Gruppenvergleich der Schemaentwürfe
+- Themenbestätigung Seminar
+:::
+:::::
+
+::: {.callout-note appearance="simple" icon="false"}
+**Nachweis und Meilenstein:** Versuch 2 (Systemvergleich) gestartet; Messprotokoll mit Ingestionrate, Abfragelatenz und Speicherbedarf bis Termin 4.
+:::
+
+# Vorlesung: Jenseits von SQL
+
+## Datenbank-Landschaft {.fs20}
+
+::: {.hub-center}
+**Datenbanksysteme**<br>Wahl nach Zugriffsmuster
+:::
+
+::::: {.hub-sats}
+::: {.hub-sat}
+**Relational**<br>Tabellen, SQL
+:::
+::: {.hub-sat}
+**Dokument**<br>JSON-Objekte
+:::
+::: {.hub-sat}
+**Key-Value**<br>Schlüssel zu Wert
+:::
+::: {.hub-sat}
+**Spaltenfamilie**<br>breite Zeilen
+:::
+::: {.hub-sat}
+**Graph**<br>Knoten, Kanten
+:::
+::: {.hub-sat}
+**Zeitreihe**<br>Zeit als Schlüssel
+:::
+::: {.hub-sat}
+**Vektor**<br>Ähnlichkeitssuche
+:::
+:::::
+
+::: {.callout-tip appearance="simple" icon="false"}
+**Merke:** Kein System ist überall das beste: Die Frage lautet immer, welche Abfragen und Schreiblasten dominieren.
+:::
+
+## Zugriffsmuster bestimmen das System {.fs26 .tbl}
+
+| Typische Frage | Muster | Passendes Modell |
+|---|---|---|
+| Wie ist der letzte Zustand von Antrieb 7? | Punktzugriff auf einen Schlüssel | Key-Value |
+| Alle Messreihen mit Lagerschaden im März | gefilterte Menge, Struktur wechselt | Dokument oder relational |
+| Mittelwert je Minute über 24 Stunden | Zeitbereich und Aggregation | Zeitreihen-DBMS |
+| Welche Sensoren hängen an derselben Gruppe? | Beziehungsnetz | Graph |
+| Ähnliche Vibrationsmuster zu diesem Fenster | Ähnlichkeitssuche | Vektor-DB |
+
+## Polyglot Persistence im Szenario {.fs28}
+
+::::: {.steps .cols3}
+::: {.step}
+::: {.step-h}
+1. Stammdaten
+:::
+relationales DBMS (Antriebe, Sensoren)
+:::
+::: {.step}
+::: {.step-h}
+2. Messkampagnen
+:::
+Dokument-DBMS (Metadaten und Segmente)
+:::
+::: {.step}
+::: {.step-h}
+3. Zeitreihen
+:::
+Zeitreihen-DBMS (Kennzahlen je Fenster)
+:::
+::: {.step}
+::: {.step-h}
+4. Rohsignale
+:::
+Parquet auf Objektspeicher
+:::
+::: {.step}
+::: {.step-h}
+5. Topologie
+:::
+Graph-DBMS (optional)
+:::
+::: {.step}
+::: {.step-h}
+6. Zustand live
+:::
+Key-Value-Speicher (Cache)
+:::
+:::::
+
+::: {.callout-note appearance="simple" icon="false"}
+**Preis:** Mehr Systeme bedeuten mehr Betrieb und Konsistenzfragen zwischen den Speichern: nur trennen, wo der Nutzen belegt ist.
+:::
+
+## Warum NoSQL? {.fs28}
+
+- **Skalierung:** horizontale Verteilung über viele Knoten statt immer größerer Einzelrechner
+- **Schemaflexibilität:** heterogene, sich ändernde Datenstrukturen (Sensorvarianten, Firmware-Stände)
+- **Zugriffsmuster:** einfache, schnelle Zugriffe vor komplexen Joins
+- **Spezialisierung:** Zeitreihen, Graphen und Dokumente haben eigene optimale Speicherformen
+- **Preis:** schwächere Konsistenz, weniger Standardisierung, mehr Anwendungslogik
+
+::: {.callout-tip appearance="simple" icon="false"}
+**Merke:** NoSQL heißt „not only SQL“. In der Praxis arbeiten mehrere Systeme nebeneinander (Polyglot Persistence).
+:::
+
+## Die vier klassischen NoSQL-Modelle {.fs26 .tbl}
+
+| Modell | Struktur | Stärke | Beispiel im Szenario |
+|---|---|---|---|
+| Key-Value | Schlüssel auf Wert | sehr schneller Zugriff | letzter Gerätezustand je Antrieb |
+| Dokument | verschachtelte JSON-Objekte | flexible Struktur | Messkampagne mit Metadaten und Segmenten |
+| Spaltenfamilie | breite, dünn besetzte Zeilen | hoher Schreibdurchsatz | Ereignisprotokolle vieler Geräte |
+| Graph | Knoten und Kanten | Beziehungsabfragen | Anlagentopologie, Abhängigkeiten |
+
+::: {.callout-note appearance="simple" icon="false"}
+**Forschung:** Ammar, Hofer und Rahm (2026) untersuchen die Kombination von Zeitreihen und Graphdaten in bestehenden Systemen.
+:::
+
+# Vertiefung 1: NoSQL-Modelle und Verteilung
+
+## Speicher-Engines: B-Baum gegen LSM-Baum {.fs28}
+
+:::: {.columns .cards}
+::: {.column width="50%"}
+::: {.card-h}
+B-Baum
+:::
+- Daten in sortierten Seiten, Änderung an Ort und Stelle
+- schnelles Lesen, vorhersagbar
+- zufällige Schreibzugriffe
+- typisch für relationale DBMS
+:::
+::: {.column width="50%"}
+::: {.card-h}
+LSM-Baum
+:::
+- Schreiben nur anhängend, im Hintergrund zusammenführen
+- sehr hoher Schreibdurchsatz
+- Lesen kann mehrere Dateien prüfen (Bloom-Filter helfen)
+- typisch für NoSQL und Zeitreihen
+:::
+::::
+
+::: {.callout-tip appearance="simple" icon="false"}
+**Merke:** Sensordaten sind schreiblastig und zeitlich geordnet: LSM-Strukturen und Zeitpartitionierung passen.
+:::
+
+## LSM-Baum: Schreibpfad {.fs28}
+
+::::: {.steps .cols3}
+::: {.step}
+::: {.step-h}
+1. 1. Write-Ahead-Log
+:::
+Schreibvorgang dauerhaft protokollieren
+:::
+::: {.step}
+::: {.step-h}
+2. 2. Memtable
+:::
+sortierte Struktur im Hauptspeicher
+:::
+::: {.step}
+::: {.step-h}
+3. 3. Flush
+:::
+volle Memtable wird als sortierte Datei (SSTable) geschrieben
+:::
+::: {.step}
+::: {.step-h}
+4. 4. Lesen
+:::
+Memtable und Dateien prüfen, Bloom-Filter sparen Zugriffe
+:::
+::: {.step}
+::: {.step-h}
+5. 5. Compaction
+:::
+Dateien zusammenführen, Duplikate und gelöschte Werte entfernen
+:::
+::: {.step}
+::: {.step-h}
+6. Kosten
+:::
+Schreibverstärkung und Leseverstärkung abwägen
+:::
+:::::
+
+::: {.callout-note appearance="simple" icon="false"}
+**Bezug:** Schreibverstärkung: Ein Wert wird mehrfach neu geschrieben; Compaction-Strategie beeinflusst Speicher und Latenz.
+:::
+
+## Dokumentmodell: Messkampagne als JSON {.fs24 .codeslide}
+
+:::: {.columns}
+::: {.column width="62%"}
+```json
+{
+  "antrieb": {"id": 1, "typ": "ASM 4-polig", "kw": 5.5},
+  "betriebspunkt": {"drehzahl_rpm": 1500, "last_nm": 12.0},
+  "zustand": "lagerschaden_aussenring",
+  "sensoren": [
+    {"messgroesse": "vibration_x", "einheit": "m/s^2",
+     "abtastrate_hz": 20000,
+     "segmente": [{"t0": "2026-03-04T09:00:00Z",
+                   "werte": [0.01, 0.03, -0.02]}]}
+  ]
+}
+```
+:::
+::: {.column width="38%"}
+- Metadaten und Messwerte in einem Dokument
+- Segmentierung hält Dokumente handhabbar
+- Dokumentgröße ist begrenzt (z. B. 16 MB in MongoDB)
+:::
+::::
+
+::: {.callout-note appearance="simple" icon="false"}
+**Entwurf:** Einbetten, wenn Daten zusammen gelesen werden; referenzieren, wenn sie wachsen oder mehrfach genutzt werden.
+:::
+
+## Dokumente: Einbetten oder Referenzieren? {.fs28}
+
+:::: {.columns .cards}
+::: {.column width="50%"}
+::: {.card-h}
+Einbetten
+:::
+- Daten, die zusammen gelesen werden
+- eine Abfrage reicht
+- Dokument wächst (Größenlimit beachten)
+- Beispiel: Betriebspunkt in der Messreihe
+:::
+::: {.column width="50%"}
+::: {.card-h}
+Referenzieren
+:::
+- Daten, die mehrfach genutzt oder oft geändert werden
+- mehrere Abfragen oder Verknüpfung nötig
+- kleine, stabile Dokumente
+- Beispiel: Sensor-Stammdaten
+:::
+::::
+
+::: {.callout-note appearance="simple" icon="false"}
+**Faustregel:** Entwurf nach den häufigsten Abfragen, nicht nach der logischen Struktur wie im relationalen Modell.
+:::
+
+## MongoDB: Abfragen und Aggregation {.fs24 .codeslide}
+
+:::: {.columns}
+::: {.column width="62%"}
+```text
+db.messreihen.find(
+  {"zustand": "lagerschaden_aussenring",
+   "betriebspunkt.drehzahl_rpm": {"$gte": 1400}},
+  {"antrieb.id": 1, "start": 1}).sort({"start": -1}).limit(10)
+
+db.messreihen.aggregate([
+  {"$match": {"sensoren.messgroesse": "vibration_x"}},
+  {"$group": {"_id": "$zustand", "n": {"$sum": 1},
+              "rms_mittel": {"$avg": "$kennzahlen.rms"}}},
+  {"$sort": {"n": -1}}])
+```
+:::
+::: {.column width="38%"}
+- find: Filter, Projektion, Sortierung
+- aggregate: Pipeline aus Stufen
+- Punktnotation für verschachtelte Felder
+:::
+::::
+
+::: {.callout-note appearance="simple" icon="false"}
+**Hinweis:** Das Aggregationsgerüst entspricht GROUP BY: Ergebnisse mit der SQL-Variante aus Termin 2 vergleichen.
+:::
+
+## Indizes in Dokumentdatenbanken {.fs28}
+
+- **Einzelfeld und zusammengesetzt:** Reihenfolge der Felder bestimmt die nutzbaren Abfragen
+- **Multikey:** Index über Arrayelemente (z. B. Sensoren je Messreihe)
+- **Partiell:** nur Dokumente mit Bedingung (z. B. nur Fehlerfälle) sparen Platz
+- **TTL:** Dokumente laufen automatisch nach einer Frist ab
+- **Prüfen:** Abfrageplan (explain) und Indexgröße beobachten
+
+::: {.callout-important appearance="simple" icon="false"}
+**Regel:** Gleichheit vor Sortierung vor Bereich: diese Reihenfolge in zusammengesetzten Indizes bewährt sich.
+:::
+
+## Skalierung: Replikation und Sharding {.fs26 .tbl}
+
+| Technik | Zweck | Varianten | Risiko |
+|---|---|---|---|
+| Replikation | Ausfallsicherheit, Leselast | Primär/Sekundär, mehrere Schreibknoten | veraltete Lesewerte |
+| Sharding | Daten auf Knoten verteilen | Bereich, Hash, Zonen | Hotspots, Rebalancing |
+| Schlüsselwahl | Verteilung der Last | Hash auf Sensor-ID, Bereich auf Zeit | schiefe Verteilung |
+
+::: {.callout-note appearance="simple" icon="false"}
+**Beispiel:** Reiner Zeit-Bereich als Shard-Schlüssel schreibt immer auf den neuesten Shard: Hotspot. Kombination mit Sensor-ID verteilt besser.
+:::
+
+## Abbildung: Hotspot beim Sharding {.hasfig}
+
+![Abbildung: Hotspot beim Sharding](/vorlesung/bilder/f03_sharding.png){fig-align="center" fig-alt="Abbildung: Hotspot beim Sharding"}
+
+::: {.callout-note appearance="simple" icon="false"}
+**Lesart:** Simulation: Bei Bereichs-Sharding nach Zeit treffen alle aktuellen Schreibzugriffe den letzten Shard. Ein Hash aus Sensor und Zeit verteilt gleichmäßig.
+:::
+
+## Konsistenzmodelle im Detail {.fs26 .tbl}
+
+| Modell | Garantie | Beispiel |
+|---|---|---|
+| Linearisierbarkeit | Operationen wirken scheinbar atomar in Echtzeitreihenfolge | Lesen liefert immer den neuesten Wert |
+| Read-your-writes | eigene Schreibvorgänge sofort sichtbar | Label setzen und sofort lesen |
+| Monotones Lesen | keine Rückschritte in der Version | Dashboard springt nicht zurück |
+| Eventual Consistency | irgendwann identisch, ohne Zeitgarantie | Replikate gleichen sich an |
+
+## Quorum-Rechnung {.fs28}
+
+- **Parameter:** N Replikate, W Schreibbestätigungen, R Leseantworten
+- **Überlappung:** Ist R + W größer als N, erreicht jeder Lesevorgang mindestens ein aktuelles Replikat
+- **Beispiel N = 3:** W = 2 und R = 2 ergibt 4 > 3: starke Konsistenz bei Ausfall eines Knotens
+- **Schnell lesen:** R = 1 und W = 3: Schreiben langsam, Lesen schnell
+- **Schnell schreiben:** W = 1 und R = 1 (Summe 2 ist kleiner als 3): eventual consistency
+
+::: {.callout-tip appearance="simple" icon="false"}
+**Merke:** Quorum-Parameter verteilen Latenz und Verfügbarkeit zwischen Lesen und Schreiben: eine Entscheidung je Zugriffsmuster.
+:::
+
+## Abbildung: Quorum bei N = 3 {.hasfig}
+
+![Abbildung: Quorum bei N = 3](/vorlesung/bilder/f03_quorum.png){fig-align="center" fig-alt="Abbildung: Quorum bei N = 3"}
+
+::: {.callout-note appearance="simple" icon="false"}
+**Lesart:** Schreib- und Lesemenge überlappen sich in mindestens einem Replikat, wenn R + W größer als N ist.
+:::
+
+## Spaltenfamilie: Entwurf nach Abfragen (CQL) {.fs24 .codeslide}
+
+:::: {.columns}
+::: {.column width="62%"}
+```sql
+CREATE TABLE messfenster (
+  antrieb_id int, tag date, ts timestamp, sensor text, rms double,
+  PRIMARY KEY ((antrieb_id, tag), ts, sensor)
+) WITH CLUSTERING ORDER BY (ts DESC);
+
+SELECT ts, sensor, rms FROM messfenster
+WHERE antrieb_id = 1 AND tag = '2026-03-04' LIMIT 100;
+```
+:::
+::: {.column width="38%"}
+- Partitionsschlüssel (antrieb_id, tag) verteilt und begrenzt Partitionen
+- Clustering-Schlüssel sortiert innerhalb der Partition
+- Jede Abfrage braucht den Partitionsschlüssel
+:::
+::::
+
+::: {.callout-note appearance="simple" icon="false"}
+**Entwurf:** Pro Abfrage eine Tabelle: Redundanz ist in Spaltenfamilien üblich und gewollt.
+:::
+
+## Graphdatenbank: Anlagentopologie (Cypher) {.fs24 .codeslide}
+
+:::: {.columns}
+::: {.column width="62%"}
+```text
+MATCH (a:Antrieb {id: 1})-[:HAT_SENSOR]->(s:Sensor)
+      -[:LIEFERT]->(m:Messreihe)
+WHERE m.zustand = 'lagerschaden'
+RETURN a.id, s.messgroesse, count(m) AS n;
+```
+:::
+::: {.column width="38%"}
+- Knoten mit Eigenschaften, benannte Kanten
+- Beziehungen werden direkt gefolgt: kein Join
+- Stark bei Pfaden, Abhängigkeiten, Netzen
+:::
+::::
+
+::: {.callout-note appearance="simple" icon="false"}
+**Szenario:** Wirkungsketten in Anlagen: Welche Sensoren hängen an derselben Welle oder am selben Umrichter?
+:::
+
+# Vertiefung 2: Zeitreihen-DBMS und Spaltenformate
+
+## Zeitreihen-DBMS: typische Bausteine {.fs28}
+
+::::: {.steps .cols3}
+::: {.step}
+::: {.step-h}
+1. Zeitpartitionierung
+:::
+Daten werden in Zeitabschnitte (Chunks) zerlegt
+:::
+::: {.step}
+::: {.step-h}
+2. Spaltenkompression
+:::
+Delta- und XOR-Verfahren verkleinern Sensorwerte stark
+:::
+::: {.step}
+::: {.step-h}
+3. Downsampling
+:::
+Rohwerte werden zu Mittelwerten pro Zeitfenster verdichtet
+:::
+::: {.step}
+::: {.step-h}
+4. Aufbewahrung
+:::
+Retention-Regeln löschen oder archivieren alte Rohdaten
+:::
+::: {.step}
+::: {.step-h}
+5. Zeitfunktionen
+:::
+time_bucket, Interpolation, gleitende Aggregate
+:::
+::: {.step}
+::: {.step-h}
+6. Ingestion
+:::
+Batch- und Streaming-Schreibpfad mit hohem Durchsatz
+:::
+:::::
+
+::: {.callout-note appearance="simple" icon="false"}
+**Beispiele:** Erweiterung eines relationalen DBMS (Hypertables) oder dedizierte Zeitreihen-DB; beide in Versuch 2.
+:::
+
+## Hypertable und Zeitaggregation (TimescaleDB-Syntax) {.fs24 .codeslide}
+
+:::: {.columns}
+::: {.column width="62%"}
+```sql
+CREATE TABLE messwert (
+  ts timestamptz NOT NULL, sensor_id int, wert double precision);
+SELECT create_hypertable('messwert', 'ts');     -- Chunks nach Zeit
+
+SELECT time_bucket('1 minute', ts) AS minute, sensor_id,
+       avg(wert), max(wert)
+FROM messwert
+WHERE ts > now() - interval '1 day'
+GROUP BY minute, sensor_id ORDER BY minute;
+```
+:::
+::: {.column width="38%"}
+- Erweiterung zu PostgreSQL: SQL bleibt erhalten
+- Chunks begrenzen Indexgröße und beschleunigen Löschen
+- Syntax und Funktionen je Version prüfen
+:::
+::::
+
+::: {.callout-note appearance="simple" icon="false"}
+**Hinweis:** Beispiel einer Zeitreihenerweiterung; andere Systeme (z. B. InfluxDB) haben eigene Anfragesprachen.
+:::
+
+## Kompression und Aufbewahrung (Richtlinien) {.fs24 .codeslide}
+
+:::: {.columns}
+::: {.column width="62%"}
+```sql
+ALTER TABLE messwert SET (
+  timescaledb.compress,
+  timescaledb.compress_segmentby = 'sensor_id');
+SELECT add_compression_policy('messwert', INTERVAL '7 days');
+SELECT add_retention_policy('messwert',   INTERVAL '365 days');
+```
+:::
+::: {.column width="38%"}
+- Ältere Chunks spaltenweise komprimiert
+- Segmentierung nach Sensor beschleunigt Abfragen
+- Retention löscht Rohdaten nach Frist
+:::
+::::
+
+::: {.callout-note appearance="simple" icon="false"}
+**Abwägung:** Rohdaten nach Frist löschen heißt: Aggregate vorher sichern. Fachbereich und Datenschutz einbinden.
+:::
+
+## Zeilenprotokoll (InfluxDB-Stil) {.fs24 .codeslide}
+
+:::: {.columns}
+::: {.column width="62%"}
+```text
+vibration,antrieb=1,sensor=x value=0.031 1772614800000000000
+vibration,antrieb=1,sensor=x value=0.029 1772614800000250000
+temperatur,antrieb=1 value=61.4 1772614800000000000
+```
+:::
+::: {.column width="38%"}
+- Messung, Tags (indiziert), Felder (Werte), Zeitstempel in ns
+- Tags beschreiben die Serie, Felder tragen die Messwerte
+- Gleiche Tag-Menge bildet dieselbe Zeitreihe
+:::
+::::
+
+::: {.callout-tip appearance="simple" icon="false"}
+**Merke:** Wer ein Tag mit vielen verschiedenen Werten belegt (z. B. Messreihen-ID), erzeugt sehr viele Serien.
+:::
+
+## Kardinalität: das Skalierungsproblem {.fs28}
+
+- **Serie:** eindeutige Kombination aller Tag-Werte (Antrieb, Sensor, Standort)
+- **Hohe Kardinalität:** Millionen Serien belasten Indizes und Hauptspeicher
+- **Typische Ursache:** Tags mit hoher Variabilität (Messreihen-ID, Zeitstempel als Tag)
+- **Abhilfe:** variable Werte als Felder speichern, Tags auf Beschreibung beschränken, Serien aggregieren
+- **Schätzung:** Serienzahl = Produkt der Anzahl verschiedener Tag-Werte
+
+::: {.callout-note appearance="simple" icon="false"}
+**Rechnung:** 100 Antriebe x 12 Sensoren x 5 Standorte (nur gültige Kombinationen zählen) bleibt klein; ein zusätzliches Tag „Messreihe“ mit 10.000 Werten vervielfacht die Serien.
+:::
+
+## Abbildung: Explosion der Serienzahl {.hasfig}
+
+![Abbildung: Explosion der Serienzahl](/vorlesung/bilder/f03_cardinality.png){fig-align="center" fig-alt="Abbildung: Explosion der Serienzahl"}
+
+::: {.callout-note appearance="simple" icon="false"}
+**Lesart:** Ein zusätzliches Tag mit 10.000 Werten vervielfacht die Zahl der Serien um den Faktor 10.000 (obere Schranke der Kombinationen).
+:::
+
+## Kompression von Sensordaten {.fs28}
+
+- **Delta-Kodierung:** nur Differenzen aufeinanderfolgender Werte speichern
+- **XOR-Kompression für Gleitkommawerte:** ähnliche Werte haben viele gleiche Bits (Gorilla, VLDB 2015)†
+- **Aktuell:** DeXOR (VLDB 2026) überträgt XOR-Kompression in den Dezimalraum für streamende, verlustfreie Gleitkommadaten
+- **Verlustbehaftet:** Quantisierung auf Sensorauflösung, Downsampling, Segmentapproximation
+- **Abwägung:** Kompressionsgrad, Dekompressionsgeschwindigkeit, Verlust analytischer Information
+
+::: {.callout-tip appearance="simple" icon="false"}
+**Merke:** Verlustfrei komprimieren, solange Merkmale wie Spektrum oder Hochfrequenzanteile gebraucht werden.
+:::
+
+## Delta-of-Delta und XOR im Detail {.fs28}
+
+- **Zeitstempel:** Bei fester Abtastrate ist die Differenz der Differenzen fast immer 0: wenige Bit pro Zeitstempel
+- **Werte:** XOR mit dem Vorgängerwert; ähnliche Werte haben viele führende und nachlaufende Nullen, die nicht gespeichert werden
+- **Wirkung:** Gorilla (Pelkonen et al., VLDB 2015)† meldet im Mittel wenige Bit pro Sample bei Betriebsdaten
+- **Grenzen:** Rauschen in den niederwertigen Bits verschlechtert XOR; Quantisierung auf Sensorauflösung hilft
+- **Aktuell:** DeXOR (VLDB 2026) verbessert verlustfreie Kompression durch XOR im Dezimalraum
+
+::: {.callout-tip appearance="simple" icon="false"}
+**Merke:** Reguläre Zeitraster und gerundete Werte sind der größte Hebel für Kompression.
+:::
+
+## Abbildung: Kompression von Sensordaten {.hasfig}
+
+![Abbildung: Kompression von Sensordaten](/vorlesung/bilder/f03_compress.png){fig-align="center" fig-alt="Abbildung: Kompression von Sensordaten"}
+
+::: {.callout-note appearance="simple" icon="false"}
+**Lesart:** Eigene Rechnung an einem synthetischen Signal (20.000 Werte, Sinus plus Rauschen, zlib): Quantisierung auf die Sensorauflösung und Differenzbildung senken den Speicher von 8 auf unter 1 Byte je Wert. Reale Zeitreihen-Systeme nutzen spezialisierte Verfahren.
+:::
+
+## Parquet im Detail {.fs26 .tbl}
+
+| Baustein | Inhalt | Wirkung |
+|---|---|---|
+| Row Group | Block von Zeilen (typisch Hunderttausende) | Parallelisierung, Lesegranularität |
+| Column Chunk | Werte einer Spalte innerhalb der Row Group | Spaltenlesen |
+| Page | Kompressions- und Kodiereinheit | Wörterbuch, Lauflängen, Delta |
+| Statistik (Min/Max) | je Chunk gespeichert | Predicate Pushdown: Chunks überspringen |
+| Footer | Schema und Metadaten | Selbstbeschreibend |
+
+::: {.callout-note appearance="simple" icon="false"}
+**Praxis:** Nach Zeit und Sensor sortiert schreiben: Min/Max-Statistiken werden eng und überspringen viele Chunks.
+:::
+
+## Downsampling und kontinuierliche Aggregate {.fs28}
+
+- **Raster:** Rohdaten (Sekunden), Minuten- und Stundenaggregate in getrennten Tabellen
+- **Kennzahlen:** Mittelwert, Minimum, Maximum, Anzahl und Quadratsumme (für RMS) mitführen
+- **Inkrementell:** nur neue Zeitfenster berechnen und anhängen
+- **Aufbewahrung gestaffelt:** Rohdaten Tage, Minutenaggregate Monate, Stundenaggregate Jahre
+- **Konsequenz:** Merkmale, die Rohdaten brauchen (Spektrum), dürfen nicht nur aus Aggregaten abgeleitet werden
+
+::: {.callout-tip appearance="simple" icon="false"}
+**Merke:** Aggregation verliert Information: vorher festlegen, welche Analysen später noch möglich sein müssen.
+:::
+
+## CAP-Theorem und Konsistenzmodelle {.fs26 .tbl}
+
+| Begriff | Bedeutung | Konsequenz |
+|---|---|---|
+| Consistency | alle Knoten sehen dieselben Daten | Lesen liefert das Neueste |
+| Availability | jede Anfrage wird beantwortet | System bleibt benutzbar |
+| Partition tolerance | Betrieb trotz Netzwerktrennung | bei Verteilung unvermeidlich |
+| Eventual Consistency | Replikate gleichen sich mit Verzögerung an | kurzzeitig veraltete Lesewerte möglich |
+
+::: {.callout-note appearance="simple" icon="false"}
+**Folgerung:** Bei Netzwerkpartition muss ein verteiltes System zwischen Konsistenz und Verfügbarkeit wählen (Brewer, Gilbert/Lynch)†.
+:::
+
+## Kriterien für die DBMS-Auswahl {.fs26 .tbl}
+
+| Kriterium | Leitfrage | Messgröße im Versuch |
+|---|---|---|
+| Datenmodell | Passt es zur Struktur der Daten? | Schemaaufwand |
+| Schreibdurchsatz | Wie viele Werte pro Sekunde? | Zeilen/s beim Import |
+| Abfragelatenz | Wie schnell sind typische Abfragen? | Median und 95. Perzentil |
+| Speicherbedarf | Wie groß wird die Datenbasis? | MB pro Million Werte |
+| Betrieb | Wie aufwendig sind Betrieb und Pflege? | qualitativ |
+| Ökosystem | Treiber, Werkzeuge, Lizenz, Community? | qualitativ |
+
+::: {.callout-note appearance="simple" icon="false"}
+**Methodik:** Entscheidungsmatrix mit Gewichten; Gewichte vorab festlegen und begründen.
+:::
+
+## Vergleichsmatrix der Systemklassen {.fs26 .tbl}
+
+| Kriterium | Relational | Zeitreihen-DBMS | Dokument | Spaltenfamilie |
+|---|---|---|---|---|
+| Schreibdurchsatz | mittel | sehr hoch | hoch | sehr hoch |
+| Zeitbereichsabfragen | gut mit Index | sehr gut | mittel | gut (Partition) |
+| Flexible Struktur | gering | gering bis mittel | sehr hoch | mittel |
+| Joins, Transaktionen | sehr gut | gut (relational) oder begrenzt | begrenzt | gering |
+| Kompression | mittel | sehr hoch | mittel | hoch |
+
+## Beispiel: Gewichtete Entscheidungsmatrix {.fs26 .tbl}
+
+| Kriterium (Gewicht) | Relational | Zeitreihen-DBMS | Dokument |
+|---|---|---|---|
+| Datenmodell (0,25) | 4 | 4 | 3 |
+| Schreibdurchsatz (0,25) | 2 | 5 | 4 |
+| Abfragelatenz (0,20) | 3 | 4 | 3 |
+| Speicherbedarf (0,15) | 2 | 5 | 3 |
+| Betrieb (0,15) | 5 | 3 | 3 |
+| Gewichtete Summe | 3,15 | 4,25 | 3,25 |
+
+::: {.callout-note appearance="simple" icon="false"}
+**Achtung:** Beispielwerte zur Methodik, keine Messergebnisse. Im Versuch 2 werden Punkte aus eigenen Messungen begründet.
+:::
+
+## Benchmarking-Methodik {.fs28}
+
+- **Gleiche Daten und Hardware:** identische Datensätze, Container-Limits und Versionen dokumentieren
+- **Aufwärmen und Wiederholung:** erste Läufe verwerfen, mindestens 20 Wiederholungen, Median und 95. Perzentil
+- **Lastprofil:** Schreiblast und Leselast getrennt und gemischt prüfen
+- **Datengröße:** mehrere Größenordnungen testen, da Skalierungsverhalten zählt
+- **Standardwerkzeuge:** z. B. die Time Series Benchmark Suite (TSBS)† für Zeitreihen-DBMS
+
+::: {.callout-note appearance="simple" icon="false"}
+**Hinweis:** Ein Benchmark misst nur, was er abbildet: Abfragen aus dem eigenen Szenario verwenden.
+:::
+
+## Typische Fehler beim Systemvergleich {.fs28}
+
+- Systeme mit Standardeinstellungen gegen ein feinabgestimmtes System vergleichen
+- Cache-Effekte ignorieren (zweiter Lauf ist schneller)
+- Nur Durchschnitt melden: Ausreißer und Tail-Latenz verschwinden
+- Datenmodell des einen Systems 1:1 in das andere übertragen
+- Betrieb, Backup und Wartung nicht bewerten
+
+::: {.callout-note appearance="simple" icon="false"}
+**Kontrolle:** Im Protokoll jede Konfiguration nennen, die Sie von den Voreinstellungen abweichen ließen.
+:::
+
+## Kontrollfragen Termin 3 {.fs28}
+
+- Wann ist ein LSM-Baum einem B-Baum überlegen, und welchen Preis zahlt man?
+- Welche Quorum-Parameter wählen Sie für N = 5, wenn starke Konsistenz gefordert ist?
+- Warum erzeugt „Messreihen-ID“ als Tag ein Problem in Zeitreihen-DBMS?
+- Wie wirken Delta-of-Delta und XOR auf Zeitstempel und Werte?
+- Begründen Sie eine Systemwahl für das eigene Szenario mit drei Kriterien.
+
+::: {.callout-note appearance="simple" icon="false"}
+**Selbsttest:** Antworten im Seminar vergleichen.
+:::
+
+# Betreute Kleingruppe: Versuch 2
+
+## Versuch 2: Systemvergleich {.fs24 .tbl}
+
+| Schritt | Aufgabe | Ergebnis |
+|---|---|---|
+| 1 | Drei Systeme aufsetzen (Container): PostgreSQL, PostgreSQL mit Zeitreihenerweiterung oder Zeitreihen-DB, MongoDB | Compose-Datei |
+| 2 | Datensatz in alle Systeme laden, Batch-Größen variieren | Ingestionrate je System |
+| 3 | Fünf Referenzabfragen umsetzen (Bereich, Aggregation, Letzter Wert, Fenster, Join/Lookup) | Abfrageskripte |
+| 4 | Latenzen (Median, 95. Perzentil) und Speicherbedarf messen | Messtabelle |
+| 5 | Entscheidungsmatrix und Empfehlung | Begründete Wahl |
+
+::: {.callout-note appearance="simple" icon="false"}
+**Nachweis:** Messtabelle und Empfehlung (1 bis 2 Seiten); Abgabe bis Termin 4.
+:::
+
+## Umgebung: Docker-Compose für Versuch 2 {.fs24 .codeslide}
+
+:::: {.columns}
+::: {.column width="62%"}
+```yaml
+services:
+  postgres:
+    image: postgres:16
+    environment: {POSTGRES_PASSWORD: versuch}
+    ports: ["5432:5432"]
+  timescale:
+    image: timescale/timescaledb:latest-pg18   # Hersteller heißt seit 2025 TigerData
+    environment: {POSTGRES_PASSWORD: versuch}
+    ports: ["5433:5432"]
+  mongo:
+    image: mongo:7
+    ports: ["27017:27017"]
+```
+:::
+::: {.column width="38%"}
+- Drei Systeme, ein Befehl: docker compose up
+- Versionen fest angeben (statt latest)
+- Ressourcenlimits je Container gleich setzen
+:::
+::::
+
+::: {.callout-note appearance="simple" icon="false"}
+**Hinweis:** Imagenamen und Versionen vor dem Einsatz prüfen; Passwörter nur für lokale Versuche.
+:::
+
+## Referenzabfragen Q1 bis Q5 {.fs26 .tbl}
+
+| Nr. | Abfrage | Prüft |
+|---|---|---|
+| Q1 | Messwerte einer Messreihe im Zeitbereich lesen | Bereichszugriff |
+| Q2 | Mittel und Maximum je Minute über 24 Stunden | Aggregation, Zeitfunktionen |
+| Q3 | Letzter Wert je Sensor | Punktzugriff, Gruppierung |
+| Q4 | Gleitender Mittelwert und Differenz zum Vorwert | Fensterfunktion oder Äquivalent |
+| Q5 | Messreihen mit Label und Betriebspunkt zusammenführen | Verknüpfung, Lookup |
+
+## Auswertungsvorlage: Messtabelle {.fs26 .tbl}
+
+| Messgröße | Relational | Zeitreihen-DBMS | Dokument-DBMS |
+|---|---|---|---|
+| Import (Zeilen/s) |  |  |  |
+| Speicherbedarf (MB je Million Werte) |  |  |  |
+| Q1 bis Q5: Median (ms) |  |  |  |
+| Q1 bis Q5: p95 (ms) |  |  |  |
+| Schemaaufwand (qualitativ) |  |  |  |
+| Betriebsaufwand (qualitativ) |  |  |  |
+
+::: {.callout-note appearance="simple" icon="false"}
+**Hinweis:** Hardware, Version, Datenumfang und Einstellungen über der Tabelle angeben.
+:::
+
+## Messskelett für den Vergleich (Python) {.fs24 .codeslide}
+
+:::: {.columns}
+::: {.column width="62%"}
+```python
+import time, statistics as st
+
+def bench(fn, n=20):
+    ts = []
+    for _ in range(n):
+        t0 = time.perf_counter(); fn()
+        ts.append(time.perf_counter() - t0)
+    ts.sort()
+    return {"median_ms": 1e3 * st.median(ts),
+            "p95_ms": 1e3 * ts[int(0.95 * n) - 1]}
+
+# fn: Closure, die eine Referenzabfrage im jeweiligen System ausführt
+```
+:::
+::: {.column width="38%"}
+- Erste Läufe verwerfen (Cache aufwärmen)
+- Hardware und Version dokumentieren
+- Gleiche Daten, gleiche Abfragen in allen Systemen
+:::
+::::
+
+::: {.callout-note appearance="simple" icon="false"}
+**Fairness:** Vergleiche nur mit identischen Daten, gleicher Hardware und dokumentierten Einstellungen.
+:::
+
+# Seminar: Fachgespräche und Themen
+
+## Fachgespräch zu Versuch 1 {.fs28}
+
+- Jede Gruppe erklärt in 5 Minuten Schema und ein Ergebnis der Laufzeitmessung
+- Fragen der anderen Gruppen: Schlüsselwahl, Zeitzonen, Indexnutzen
+- Vergleich der Schemaentwürfe: Was wurde unterschiedlich modelliert und warum?
+- Bestätigung der Seminarthemen für die Termine 5, 8 und 9
+- Feedback der Lehrperson zur Problemformulierung
+
+::: {.callout-note appearance="simple" icon="false"}
+**Ziel:** Argumentieren statt Vorführen: Entscheidungen sollen begründet, Alternativen benannt werden.
+:::
+
+## Bewertungsraster Kurzvortrag {.fs26 .tbl}
+
+| Kriterium | Anforderung | Gewicht |
+|---|---|---|
+| Fachliche Richtigkeit | Aussagen belegt, Quellen korrekt | 30 % |
+| Struktur | Problem, Idee, Evidenz, Grenzen, Folgerung | 20 % |
+| Verständlichkeit | Beispiele, Visualisierung, Zeitdisziplin | 20 % |
+| Kritische Einordnung | Grenzen, Alternativen, Bezug zum Projekt | 20 % |
+| Diskussion | beantwortet Fragen, stellt Rückfragen | 10 % |
+
+## Gliederung eines 12-Minuten-Vortrags {.fs28}
+
+- **Minute 0 bis 2:** Problem und Motivation (ein Satz Kernaussage)
+- **Minute 2 bis 6:** Idee und Funktionsweise mit einer Abbildung
+- **Minute 6 bis 9:** Evidenz: Daten, Ergebnisse, Vergleich
+- **Minute 9 bis 11:** Grenzen und Kritik
+- **Minute 11 bis 12:** Folgerung für das eigene Projekt, eine Diskussionsfrage
+
+::: {.callout-note appearance="simple" icon="false"}
+**Hinweis:** Maximal acht Folien; eine Folie pro Minute ist die Obergrenze.
+:::
+
+## Zusammenfassung {.fs28}
+
+- NoSQL-Systeme bieten spezialisierte Datenmodelle für spezielle Zugriffsmuster
+- Zeitreihen-DBMS kombinieren Partitionierung, Kompression und Zeitfunktionen
+- CAP und Konsistenzmodelle erklären die Kompromisse verteilter Systeme
+- Die Systemwahl wird mit Messungen und Kriterien begründet
+
+::: {.callout-note appearance="simple" icon="false"}
+**Bis zum nächsten Termin:** Versuch 2 fertigstellen; je Gruppe drei Heterogenitätsbeispiele aus dem eigenen Datensatz sammeln (Termin 4).
+:::
+
+## Literatur und Forschung {.fs26}
+
+- Elmasri, Navathe: Grundlagen von Datenbanksystemen (2011)
+- Pelkonen et al.: Gorilla: A Fast, Scalable, In-Memory Time Series Database (VLDB 2015)†
+- DeXOR: Enabling XOR in Decimal Space for Streaming Lossless Compression of Floating-point Data (VLDB 2026)
+- Ammar, Hofer, Rahm: Combining Time-Series and Graph Data: A Survey of Existing Systems and Approaches (arXiv:2601.00633)
+- Brewer: CAP Theorem; Gilbert, Lynch (2002)†
+
+::: {.callout-note appearance="simple" icon="false"}
+**Hinweis:** † = bibliografische Angabe vor dem Einsatz prüfen (Stand der Recherche: Dezember 2026).
+:::
+
