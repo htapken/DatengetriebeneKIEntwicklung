@@ -1,7 +1,11 @@
 ---
-title: "Übung 10: Edge: Quantisierung und Drift"
-subtitle: "Termin 10 · Modul 11M2000"
+title: "Lernpfad 10: Edge: Quantisierung und Drift"
+subtitle: "Termin 10 · Modul 11M2000 · freiwillig, keine Abgabe"
 ---
+
+[▶ Folien](../vorlesung/vl10.html) · [📖 Kapitel 10](../skript/vl10.html) · [🛠 Praktikum Blatt 5](../praktikum/blatt5.html) · [📚 Tutorials](../tutorials/index.html)
+
+**Dauer:** ca. 40 Minuten · **Voraussetzung:** Kapitel 10 des Lernskripts gelesen · **Freiwillig:** keine Abgabe, aber die beste Vorbereitung auf das Praktikum.
 
 **Lernziele:** Kleines Modell; int8-Quantisierung; Größe und Latenz; Drift mit PSI.
 
@@ -16,6 +20,15 @@ Trainiere eine logistische Regression auf standardisierten Merkmalen (gesund / S
 `LogisticRegression`
 :::
 
+::: {.callout-note collapse="true"}
+## Ergebniskontrolle
+Mit den Daten dieses Moduls (feste Startwerte) liefert die Musterlösung:
+
+```text
+float32-Genauigkeit 1.000
+```
+:::
+
 ## Aufgabe 2: Quantisierung
 
 Quantisiere die Gewichte symmetrisch auf int8 und vergleiche die Genauigkeit. Java: [Quantisierung.java](../code/java/Quantisierung.java){download="Quantisierung.java"}.
@@ -23,6 +36,15 @@ Quantisiere die Gewichte symmetrisch auf int8 und vergleiche die Genauigkeit. Ja
 ::: {.callout-tip collapse="true"}
 ## Hinweis
 Skala = max|w| / 127
+:::
+
+::: {.callout-note collapse="true"}
+## Ergebniskontrolle
+Mit den Daten dieses Moduls (feste Startwerte) liefert die Musterlösung:
+
+```text
+int8-Genauigkeit 1.000
+```
 :::
 
 ## Aufgabe 3: Größe und Latenz
@@ -34,6 +56,16 @@ Vergleiche Speicherbedarf und Latenz je Vorhersage.
 `time.perf_counter`
 :::
 
+::: {.callout-note collapse="true"}
+## Ergebniskontrolle
+Mit den Daten dieses Moduls (feste Startwerte) liefert die Musterlösung:
+
+```text
+Größe float64 32 B -> int8 4 B (8x)
+Latenz je Vorhersage ≈ 0.8 µs
+```
+:::
+
 ## Aufgabe 4: PSI
 
 Implementiere den Population Stability Index und zeige ihn für stabile und verschobene Daten. Ab welchem Wert alarmierst du?
@@ -41,6 +73,15 @@ Implementiere den Population Stability Index und zeige ihn für stabile und vers
 ::: {.callout-tip collapse="true"}
 ## Hinweis
 Üblich: < 0,1 stabil, > 0,25 deutlich
+:::
+
+::: {.callout-note collapse="true"}
+## Ergebniskontrolle
+Mit den Daten dieses Moduls (feste Startwerte) liefert die Musterlösung:
+
+```text
+PSI stabil 0.039, Drift 4.996
+```
 :::
 
 

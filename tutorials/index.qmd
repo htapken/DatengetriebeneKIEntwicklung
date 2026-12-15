@@ -1,0 +1,20 @@
+---
+title: "Tutorials zu Bibliotheken"
+subtitle: "Modul 11M2000 · freiwillig, keine Abgabe"
+---
+
+Die Tutorials erklären die Python-Bibliotheken, die im Modul gebraucht werden, in je **25 bis 30 Minuten**. Jedes Tutorial enthält ein **vollständiges, lauffähiges Programm** zum Herunterladen; Aufruf jeweils im Projektordner. Voraussetzung: `pip install -r requirements.txt` ([Downloads](../downloads.html)).
+
+| Tutorial | Wofür | Termine | Dauer |
+|---|---|---|---|
+| [NumPy und pandas: Messreihen laden und aufbereiten](numpy_pandas.html) | Zeitreihen sind in der Praxis Tabellen mit Zeitindex. | Termine 1, 4 und 6 | 25 min |
+| [SciPy: Spektren, Fenster, Welch und Hüllkurve](scipy_signal.html) | Die Frequenzanalyse ist das wichtigste Werkzeug für Vibrationssignale. | Termin 6 | 30 min |
+| [scikit-learn: Pipeline, Gruppen-Splits und Metriken](sklearn.html) | scikit-learn bündelt Vorverarbeitung und Modell in einer `Pipeline`. | Termine 6, 7 und 8 | 30 min |
+| [SQL aus Python: SQLite, DuckDB und PostgreSQL](sql_python.html) | Dasselbe SQL läuft in mehreren Systemen. | Termine 2, 3 und 5 | 30 min |
+| [ONNX Runtime: Modelle exportieren und Latenz messen](onnx.html) | ONNX ist ein Austauschformat für trainierte Modelle. | Termin 10 | 30 min |
+| [pytest: Datenpipelines und KI-Code testen](pytest.html) | Tests sind die Spezifikation, die ein Assistent nicht umdeuten kann (Termin 11). | Termine 4, 9 und 11 | 25 min |
+
+::: {.callout-tip}
+## Reihenfolge
+Wer neu in Python ist, beginnt mit NumPy und pandas. Die übrigen Tutorials sind unabhängig voneinander und entsprechen den Terminen des Moduls.
+:::

@@ -1,0 +1,91 @@
+---
+title: "Praktikum Blatt 3: Integration und Metadaten"
+subtitle: "Versuch 3 · Termin 4 · Pflicht, mit Abgabe"
+---
+
+[◀ Blatt 2](blatt2.html) · [Praktikum-Übersicht](index.html) · [Blatt 4 ▶](blatt4.html)
+
+[▶ Folien Termin 4](../vorlesung/vl04.html) · [📖 Kapitel 4](../skript/vl04.html) · [🧩 Lernpfad 4](../uebung/ub04.html) · [📚 Tutorials](../tutorials/index.html)
+
+**Im Tandem** bzw. in Ihrer Gruppe (3 bis 4 Personen) · **Bearbeitung:** ca. 3 Stunden (Termin 4) plus Nacharbeit · **Abgabe:** bis Termin 5 † als ZIP mit [Abgabebogen](downloads/Abgabebogen.docx){download="Abgabebogen.docx"}
+
+## Ziel
+
+Sie führen mindestens drei heterogene Quellen in einer reproduzierbaren Pipeline zusammen, vereinheitlichen die Zeitbasis, messen die Datenqualität, dokumentieren Metadaten und Lineage und skizzieren Ihr Projekt.
+
+**Daten:** [Datensatz antrieb_messung.csv](../uebung/daten/antrieb_messung.csv) · [Daten-Übersicht](../uebung/daten/erzeuge_daten.py){download="erzeuge_daten.py"}
+
+## Teilaufgaben
+
+| Schritt | Aufgabe | Ergebnis |
+|---|---|---|
+| 1 | Mindestens drei Quellen zusammenführen (z. B. Strom CSV, Vibration JSON, Labeltabelle) | Pipeline-Skript |
+| 2 | Zeitbasis vereinheitlichen, Resampling begründen | Zeit-Check mit Abbildung |
+| 3 | Qualitätskennzahlen je Kanal berechnen (Fehlquote, Sättigung, Duplikate) | Qualitätsbericht |
+| 4 | Metadaten als AAS-Submodell oder Datasheet ablegen | JSON bzw. Markdown |
+| 5 | Integrierte Daten in die Datenbank des gewählten Systems laden | Ladeprotokoll |
+
+::: {.callout-important}
+## Nachweis
+Pipeline und Bericht im Repository; Lineage (Quelle, Version, Transformation) je Spalte dokumentiert.
+:::
+
+## Qualitätsbericht: Gliederung
+
+| Abschnitt | Inhalt |
+|---|---|
+| 1. Datenbasis | Quellen, Zeitraum, Umfang, Lizenz |
+| 2. Kennzahlen je Kanal | Fehlquote, Sättigung, Duplikate, Lücken |
+| 3. Zeitbasis | Versatz, Korrektur, Prüfung |
+| 4. Maßnahmen | Bereinigung und Begründung |
+| 5. Verbleibende Risiken | bekannte Mängel, Folgen für Modelle |
+| 6. Lineage | Quelle, Version, Transformation je Spalte |
+
+## Projektskizze (1 Seite)
+
+- **Fragestellung:** Zustandsklassifikation, Anomalieerkennung oder Restlebensdauer?
+- **Daten:** Quelle, Umfang, Labels, bekannte Probleme
+- **Pipeline:** Datenfluss von der Quelle bis zum Modell (Skizze)
+- **Evaluation:** Metriken, Split-Strategie (nach Maschine oder Lauf), Baselines
+- **Edge-Ziel:** Zielhardware, Latenz- und Speichergrenzen
+- **Risiken:** Datenleckage, kleine Klassen, Domain Shift
+
+## Punkteplan
+
+| Teil | Inhalt | Punkte |
+|---|---|---|
+| 1 | Integration (mindestens drei Quellen, reproduzierbar) | 30 |
+| 2 | Zeitbasis (Versatz geschätzt, begründet korrigiert) | 20 |
+| 3 | Qualität (Kennzahlen und Regeln als Code) | 25 |
+| 4 | Metadaten (AAS-Submodell oder Datasheet, Lineage) | 15 |
+| 5 | Bericht (klare Darstellung, Grenzen benannt) | 10 |
+| | **Summe** | **100** |
+
+Bestanden ab 50 Punkten †. 
+
+## Fallstricke
+
+- Aufrufe protokollieren: Quelle, Zeilenzahlen, Dauer, Commit
+- Resampling erzeugt Daten: Methode und Fehler angeben
+- Lineage je Spalte: Quelle, Version, Transformation
+
+## Vorlagen und Beispielprogramme
+
+[pipeline.py](../code/python/pipeline.py){download="pipeline.py"} · [qualitaet.py](../code/python/qualitaet.py){download="qualitaet.py"} · [zeitversatz.py](../code/python/zeitversatz.py){download="zeitversatz.py"} · [luecken.py](../code/python/luecken.py){download="luecken.py"}
+
+Weitere Programme: [alle Downloads](../downloads.html).
+
+## Abgabe
+
+**Inhalt der ZIP-Datei** `gruppeX_blatt3.zip`:
+
+- `pipeline.py (oder Notebook)`
+- `qualitaetsbericht.pdf`
+- `metadaten.json (AAS) oder datasheet.md`
+- `projektskizze.pdf (1 Seite)`
+- `ladeprotokoll.txt`
+- `Abgabebogen.docx` (ausgefüllt, siehe [Praktikum-Übersicht](index.html#abgabe))
+
+**Frist:** Termin 5 †. Das Zeichen † kennzeichnet organisatorische Vorgaben, die vor Semesterbeginn bestätigt werden.
+
+[Abgabebogen (Word)](downloads/Abgabebogen.docx){download="Abgabebogen.docx"}

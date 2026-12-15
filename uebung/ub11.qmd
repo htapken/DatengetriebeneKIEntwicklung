@@ -1,7 +1,11 @@
 ---
-title: "Übung 11: KI-gestützt arbeiten, prüfen, einordnen"
-subtitle: "Termin 11 · Modul 11M2000"
+title: "Lernpfad 11: KI-gestützt arbeiten, prüfen, einordnen"
+subtitle: "Termin 11 · Modul 11M2000 · freiwillig, keine Abgabe"
 ---
+
+[▶ Folien](../vorlesung/vl11.html) · [📖 Kapitel 11](../skript/vl11.html) · [🛠 Praktikum](../praktikum/index.html) · [📚 Tutorials](../tutorials/index.html)
+
+**Dauer:** ca. 50 Minuten · **Voraussetzung:** Kapitel 11 des Lernskripts gelesen · **Freiwillig:** keine Abgabe, aber die beste Vorbereitung auf das Praktikum.
 
 **Lernziele:** KI-Vorschlag prüfen; Tests schreiben; Bericht nachrechnen; Transparenzerklärung; AI-Act-Einstufung.
 
@@ -16,6 +20,11 @@ Eine KI schlägt einen gleitenden Mittelwert vor (siehe Lösungsdatei). Finde zw
 Randfälle: letztes Fenster, n ≤ 0
 :::
 
+::: {.callout-note collapse="true"}
+## Ergebniskontrolle
+Diese Aufgabe erzeugt keinen Zahlenwert; prüfen Sie Ihr Ergebnis an der Aufgabenstellung (Skript läuft ohne Fehler, Annahmen sind begründet).
+:::
+
 ## Aufgabe 2: Tests
 
 Schreibe Tests, die den fehlerhaften Vorschlag entlarven und die korrigierte Fassung absichern.
@@ -23,6 +32,15 @@ Schreibe Tests, die den fehlerhaften Vorschlag entlarven und die korrigierte Fas
 ::: {.callout-tip collapse="true"}
 ## Hinweis
 Test zuerst, dann Code
+:::
+
+::: {.callout-note collapse="true"}
+## Ergebniskontrolle
+Mit den Daten dieses Moduls (feste Startwerte) liefert die Musterlösung:
+
+```text
+Bug gefunden und durch Tests abgesichert
+```
 :::
 
 ## Aufgabe 3: Bericht prüfen
@@ -34,6 +52,15 @@ Ein Bericht behauptet RMS = 0,50 für vier Werte. Rechne nach.
 Nie der Zusammenfassung glauben
 :::
 
+::: {.callout-note collapse="true"}
+## Ergebniskontrolle
+Mit den Daten dieses Moduls (feste Startwerte) liefert die Musterlösung:
+
+```text
+RMS laut Bericht 0.5, nachgerechnet 0.321
+```
+:::
+
 ## Aufgabe 4: Transparenz
 
 Fülle eine Transparenzerklärung (Werkzeug, Zweck, Prüfung, Übernahme, Verantwortung) für diese Übung aus.
@@ -43,6 +70,11 @@ Fülle eine Transparenzerklärung (Werkzeug, Zweck, Prüfung, Übernahme, Verant
 Vorlage aus Termin 11
 :::
 
+::: {.callout-note collapse="true"}
+## Ergebniskontrolle
+Diese Aufgabe erzeugt keinen Zahlenwert; prüfen Sie Ihr Ergebnis an der Aufgabenstellung (Skript läuft ohne Fehler, Annahmen sind begründet).
+:::
+
 ## Aufgabe 5: AI Act
 
 Ordne drei Einsatzzwecke grob in Risikostufen ein (Chatbot, Bewerbungsvorsortierung, Lagerzustand). Keine Rechtsberatung.
@@ -50,6 +82,15 @@ Ordne drei Einsatzzwecke grob in Risikostufen ein (Chatbot, Bewerbungsvorsortier
 ::: {.callout-tip collapse="true"}
 ## Hinweis
 Art. 5, Art. 6/Anhang III, Art. 50
+:::
+
+::: {.callout-note collapse="true"}
+## Ergebniskontrolle
+Mit den Daten dieses Moduls (feste Startwerte) liefert die Musterlösung:
+
+```text
+Einstufung ok
+```
 :::
 
 

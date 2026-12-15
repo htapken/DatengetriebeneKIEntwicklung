@@ -1,0 +1,60 @@
+---
+title: "Tutorial: SQL aus Python: SQLite, DuckDB und PostgreSQL"
+subtitle: "Termine 2, 3 und 5 · ca. 30 Minuten · freiwillig"
+---
+
+[Tutorials](index.html) · [📖 Lernskript](../skript/vl01.html) · [🧩 Übungen: Lernpfade 2, 3 und 5](../uebung/index.html) · [🛠 Praktikum](../praktikum/index.html)
+
+Dasselbe SQL läuft in mehreren Systemen. SQLite steckt in Python, DuckDB liest CSV und Parquet ohne Server, PostgreSQL ist das Server-DBMS des Praktikums. Wichtig sind immer parametrisierte Abfragen.
+
+## Das Programm
+
+[tutorial_sql_python.py](../code/python/tutorial_sql_python.py){download="tutorial_sql_python.py"} (vollständig und lauffähig, aus dem Projektordner mit `python code/python/tutorial_sql_python.py` bzw. `pytest -q code/python/tutorial_sql_python.py` aufrufen)
+
+```python
+"""Tutorial SQL aus Python: SQLite (Standardbibliothek) und DuckDB; PostgreSQL als Kommentar.
+Aufruf: python code/python/tutorial_sql_python.py"""
+import sqlite3
+from pathlib import Path
+import duckdb
+
+CSV = Path(__file__).resolve().parents[2] / "uebung" / "daten" / "antrieb_messung.csv"
+
+# --- SQLite: parametrisierte Abfrage (nie Text verketten!)
+con = sqlite3.connect(":memory:")
+con.execute("CREATE TABLE messwert (zeit REAL, vib REAL, PRIMARY KEY (zeit))")
+con.executemany("INSERT OR IGNORE INTO messwert VALUES (?, ?)", [(0.001 * i, (i % 7) / 7) for i in range(1000)])
+grenze = 0.5
+n = con.execute("SELECT count(*) FROM messwert WHERE vib > ?", (grenze,)).fetchone()[0]
+print("SQLite:", n, "Zeilen über", grenze)
+
+# --- DuckDB: CSV direkt abfragen, Fensterfunktion
+sql = f"""
+SELECT cast(zeit_s AS INTEGER) AS sekunde, count(*) AS n, round(sqrt(avg(vib_g * vib_g)), 3) AS rms
+FROM read_csv_auto('{CSV.as_posix()}') GROUP BY 1 ORDER BY 1 LIMIT 3
+"""
+print("DuckDB:", duckdb.sql(sql).fetchall())
+
+# --- PostgreSQL (psycopg 3): läuft nur mit Server, deshalb hier als Vorlage
+# import psycopg
+# with psycopg.connect("host=localhost port=5432 dbname=antrieb user=postgres password=...") as conn:
+#     with conn.cursor() as cur:
+#         cur.execute("SELECT count(*) FROM messwert WHERE wert > %s", (grenze,))   # %s statt Textverkettung
+#         print(cur.fetchone())
+#     # COPY für schnellen Import: with cur.copy("COPY messwert FROM STDIN (FORMAT csv)") as cp: cp.write(daten)
+```
+
+## Was Sie mitnehmen
+
+- Platzhalter (`?` bei SQLite, `%s` bei psycopg) trennen Daten von SQL. Das verhindert SQL-Injection und erlaubt Wiederverwendung des Plans.
+- DuckDB eignet sich für Analyse großer Dateien (CSV, Parquet) ohne Datenbankserver und liest direkt aus der Datei.
+- Für den Import vieler Zeilen ist `COPY` (PostgreSQL) bzw. `executemany` in einer Transaktion um Größenordnungen schneller als Einzel-`INSERT`.
+- Das PostgreSQL-Beispiel setzt einen laufenden Server voraus; Container siehe [compose.yml](../compose.yml){download="compose.yml"} und die [SQL-Skripte](../uebung/daten/antriebsmonitor_datenbankskripte.zip).
+
+## Zum Selbermachen
+
+Berechnen Sie in DuckDB den gleitenden Mittelwert der Vibration über 5 Werte mit `AVG(...) OVER (ORDER BY zeit_s ROWS BETWEEN 4 PRECEDING AND CURRENT ROW)`.
+
+## Weiterlesen
+
+[sqlite3](https://docs.python.org/3/library/sqlite3.html), [DuckDB Python API](https://duckdb.org/docs/api/python/overview), [psycopg 3](https://www.psycopg.org/psycopg3/docs/)

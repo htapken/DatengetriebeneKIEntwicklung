@@ -1,7 +1,11 @@
 ---
-title: "Übung 6: Merkmale und Spektrum"
-subtitle: "Termin 6 · Modul 11M2000"
+title: "Lernpfad 6: Merkmale und Spektrum"
+subtitle: "Termin 6 · Modul 11M2000 · freiwillig, keine Abgabe"
 ---
+
+[▶ Folien](../vorlesung/vl06.html) · [📖 Kapitel 6](../skript/vl06.html) · [🛠 Praktikum](../praktikum/index.html) · [📚 Tutorials](../tutorials/index.html)
+
+**Dauer:** ca. 40 Minuten · **Voraussetzung:** Kapitel 6 des Lernskripts gelesen · **Freiwillig:** keine Abgabe, aber die beste Vorbereitung auf das Praktikum.
 
 **Lernziele:** Fensterung und Merkmale; Spektrum; Hüllkurvenspektrum; PCA.
 
@@ -16,6 +20,15 @@ Zerlege [lager_signal.csv](../uebung/daten/lager_signal.csv){download="lager_sig
 `sliding_window_view`; Java: [Merkmale.java](../code/java/Merkmale.java){download="Merkmale.java"}
 :::
 
+::: {.callout-note collapse="true"}
+## Ergebniskontrolle
+Mit den Daten dieses Moduls (feste Startwerte) liefert die Musterlösung:
+
+```text
+24 Fenster, RMS im Mittel 0.408, Crest 2.91, Kurtosis 1.89
+```
+:::
+
 ## Aufgabe 2: Spektrum
 
 Berechne das Amplitudenspektrum mit Hann-Fenster. Welche Frequenzen dominieren?
@@ -23,6 +36,15 @@ Berechne das Amplitudenspektrum mit Hann-Fenster. Welche Frequenzen dominieren?
 ::: {.callout-tip collapse="true"}
 ## Hinweis
 `np.fft.rfft`, `np.hanning`
+:::
+
+::: {.callout-note collapse="true"}
+## Ergebniskontrolle
+Mit den Daten dieses Moduls (feste Startwerte) liefert die Musterlösung:
+
+```text
+stärkste Frequenzen [Hz]: [  25.    24.    26.  3485.6 3572.7]
+```
 :::
 
 ## Aufgabe 3: Hüllkurve
@@ -34,6 +56,15 @@ Der Außenringschaden zeigt sich bei 87 Hz erst im Hüllkurvenspektrum. Weise da
 Suche im Band 20 bis 300 Hz
 :::
 
+::: {.callout-note collapse="true"}
+## Ergebniskontrolle
+Mit den Daten dieses Moduls (feste Startwerte) liefert die Musterlösung:
+
+```text
+Hüllkurvenspektrum: Peak bei 87.1 Hz
+```
+:::
+
 ## Aufgabe 4: PCA
 
 Standardisiere [lager_merkmale.csv](../uebung/daten/lager_merkmale.csv){download="lager_merkmale.csv"}, berechne die PCA per SVD. Wie viel Varianz erklären zwei Komponenten, und liegen die Zustände getrennt?
@@ -41,6 +72,16 @@ Standardisiere [lager_merkmale.csv](../uebung/daten/lager_merkmale.csv){download
 ::: {.callout-tip collapse="true"}
 ## Hinweis
 `np.linalg.svd`
+:::
+
+::: {.callout-note collapse="true"}
+## Ergebniskontrolle
+Mit den Daten dieses Moduls (feste Startwerte) liefert die Musterlösung:
+
+```text
+erklärte Varianz: [0.791 0.192 0.014 0.003]
+{'gesund': array([-2.5,  0. ]), 'innenring': array([ 1.15, -0.85]), 'aussenring': array([1.35, 0.84])}
+```
 :::
 
 

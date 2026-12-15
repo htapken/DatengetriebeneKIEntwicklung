@@ -1,7 +1,11 @@
 ---
-title: "Übung 2: SQL für Messdaten"
-subtitle: "Termin 2 · Modul 11M2000"
+title: "Lernpfad 2: SQL für Messdaten"
+subtitle: "Termin 2 · Modul 11M2000 · freiwillig, keine Abgabe"
 ---
+
+[▶ Folien](../vorlesung/vl02.html) · [📖 Kapitel 2](../skript/vl02.html) · [🛠 Praktikum Blatt 1](../praktikum/blatt1.html) · [📚 Tutorials](../tutorials/index.html)
+
+**Dauer:** ca. 50 Minuten · **Voraussetzung:** Kapitel 2 des Lernskripts gelesen · **Freiwillig:** keine Abgabe, aber die beste Vorbereitung auf das Praktikum.
 
 **Lernziele:** Schema entwerfen und Messdaten importieren; Aggregieren und Fensterfunktionen; Indizes und Anfrageplan; SQL-Injection verstehen.
 
@@ -16,6 +20,15 @@ Entwirf drei Tabellen (Antrieb, Sensor, Messwert) mit Schlüsseln und Fremdschl�
 Primärschlüssel (sensor_id, zeit); `INSERT OR IGNORE`
 :::
 
+::: {.callout-note collapse="true"}
+## Ergebniskontrolle
+Mit den Daten dieses Moduls (feste Startwerte) liefert die Musterlösung:
+
+```text
+Messwerte: 59807
+```
+:::
+
 ## Aufgabe 2: Aggregation
 
 Berechne je Sekunde Anzahl, Mittelwert, RMS und Spitzenwert der Vibration.
@@ -23,6 +36,15 @@ Berechne je Sekunde Anzahl, Mittelwert, RMS und Spitzenwert der Vibration.
 ::: {.callout-tip collapse="true"}
 ## Hinweis
 `GROUP BY CAST(zeit AS INTEGER)`
+:::
+
+::: {.callout-note collapse="true"}
+## Ergebniskontrolle
+Mit den Daten dieses Moduls (feste Startwerte) liefert die Musterlösung:
+
+```text
+[(0, 1000, -0.001, 0.603, 1.2174), (1, 1000, 0.001, 0.602, 1.1684), (2, 1000, 0.013, 0.637, 6.5)] ...
+```
 :::
 
 ## Aufgabe 3: Fensterfunktion
@@ -34,6 +56,22 @@ Berechne einen gleitenden Mittelwert über 5 Werte direkt in SQL.
 `AVG(...) OVER (ORDER BY zeit ROWS BETWEEN 4 PRECEDING AND CURRENT ROW)`
 :::
 
+::: {.callout-note collapse="true"}
+## Ergebniskontrolle
+Mit den Daten dieses Moduls (feste Startwerte) liefert die Musterlösung:
+
+```text
+(0.0, 5.0051, 5.0051)
+(0.001, 5.3917, 5.1984)
+(0.002, 5.5545, 5.3171)
+(0.003, 5.4682, 5.3549)
+(0.004, 5.6606, 5.416)
+(0.005, 5.7694, 5.5689)
+(0.006, 6.0563, 5.7018)
+(0.007, 6.0608, 5.8031)
+```
+:::
+
 ## Aufgabe 4: Index und EXPLAIN
 
 Miss dieselbe Bereichsabfrage mit und ohne Index und lies den Anfrageplan. Wie groß ist der Faktor?
@@ -43,6 +81,17 @@ Miss dieselbe Bereichsabfrage mit und ohne Index und lies den Anfrageplan. Wie g
 `EXPLAIN QUERY PLAN`
 :::
 
+::: {.callout-note collapse="true"}
+## Ergebniskontrolle
+Mit den Daten dieses Moduls (feste Startwerte) liefert die Musterlösung:
+
+```text
+Plan ohne Index: SCAN messwert_ohne
+Plan mit PK-Index: SEARCH messwert USING COVERING INDEX sqlite_autoindex_messwert_1 (sensor_id=? AND zeit>? AND zeit<?)
+ohne Index 1.52 ms, mit Index 0.018 ms, Faktor 86
+```
+:::
+
 ## Aufgabe 5: Injection
 
 Zeige, wie die Eingabe `1 OR 1=1` bei Textverkettung alle Zeilen liefert, und behebe es mit Parametern.
@@ -50,6 +99,15 @@ Zeige, wie die Eingabe `1 OR 1=1` bei Textverkettung alle Zeilen liefert, und be
 ::: {.callout-tip collapse="true"}
 ## Hinweis
 Platzhalter `?`
+:::
+
+::: {.callout-note collapse="true"}
+## Ergebniskontrolle
+Mit den Daten dieses Moduls (feste Startwerte) liefert die Musterlösung:
+
+```text
+unsicher: 59807 Zeilen (alle!), sicher: 0
+```
 :::
 
 

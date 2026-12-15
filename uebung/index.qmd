@@ -1,15 +1,20 @@
 ---
-title: "Übungen"
+title: "Lernpfade zum Praktikum"
+subtitle: "Modul 11M2000 · freiwillig, keine Abgabe"
 ---
 
-- [Übung 1: Datensichtung und Steckbrief](ub01.qmd) · [Word](downloads/Uebung01_Aufgabenblatt.docx){download="Uebung01_Aufgabenblatt.docx"}
-- [Übung 2: SQL für Messdaten](ub02.qmd) · [Word](downloads/Uebung02_Aufgabenblatt.docx){download="Uebung02_Aufgabenblatt.docx"}
-- [Übung 3: Zeitreihen speichern](ub03.qmd) · [Word](downloads/Uebung03_Aufgabenblatt.docx){download="Uebung03_Aufgabenblatt.docx"}
-- [Übung 4: Integration und Datenqualität](ub04.qmd) · [Word](downloads/Uebung04_Aufgabenblatt.docx){download="Uebung04_Aufgabenblatt.docx"}
-- [Übung 5: Pipeline und Speicherformate](ub05.qmd) · [Word](downloads/Uebung05_Aufgabenblatt.docx){download="Uebung05_Aufgabenblatt.docx"}
-- [Übung 6: Merkmale und Spektrum](ub06.qmd) · [Word](downloads/Uebung06_Aufgabenblatt.docx){download="Uebung06_Aufgabenblatt.docx"}
-- [Übung 7: Klassifikation ehrlich bewerten](ub07.qmd) · [Word](downloads/Uebung07_Aufgabenblatt.docx){download="Uebung07_Aufgabenblatt.docx"}
-- [Übung 8: Unüberwachtes Lernen und Anomalien](ub08.qmd) · [Word](downloads/Uebung08_Aufgabenblatt.docx){download="Uebung08_Aufgabenblatt.docx"}
-- [Übung 9: Prognose und Agenten](ub09.qmd) · [Word](downloads/Uebung09_Aufgabenblatt.docx){download="Uebung09_Aufgabenblatt.docx"}
-- [Übung 10: Edge: Quantisierung und Drift](ub10.qmd) · [Word](downloads/Uebung10_Aufgabenblatt.docx){download="Uebung10_Aufgabenblatt.docx"}
-- [Übung 11: KI-gestützt arbeiten, prüfen, einordnen](ub11.qmd) · [Word](downloads/Uebung11_Aufgabenblatt.docx){download="Uebung11_Aufgabenblatt.docx"}
+Die Lernpfade zerlegen die Aufgaben der Termine in kleine Module mit **Dauer**, **Voraussetzung** und **Ergebniskontrolle**. Sie bereiten das [Praktikum](../praktikum/index.html) (Pflicht, mit Abgabe) vor; das [Lernskript](../skript/vl01.html) erklärt den Stoff, die [Tutorials](../tutorials/index.html) die Bibliotheken.
+
+| Lernpfad | Thema | Praktikum | Word |
+|---|---|---|---|
+| [Lernpfad 1](ub01.qmd) | Datensichtung und Steckbrief | – | [Word](downloads/Uebung01_Aufgabenblatt.docx){download="Uebung01_Aufgabenblatt.docx"} |
+| [Lernpfad 2](ub02.qmd) | SQL für Messdaten | [Blatt 1](../praktikum/blatt1.html) | [Word](downloads/Uebung02_Aufgabenblatt.docx){download="Uebung02_Aufgabenblatt.docx"} |
+| [Lernpfad 3](ub03.qmd) | Zeitreihen speichern | [Blatt 2](../praktikum/blatt2.html) | [Word](downloads/Uebung03_Aufgabenblatt.docx){download="Uebung03_Aufgabenblatt.docx"} |
+| [Lernpfad 4](ub04.qmd) | Integration und Datenqualität | [Blatt 3](../praktikum/blatt3.html) | [Word](downloads/Uebung04_Aufgabenblatt.docx){download="Uebung04_Aufgabenblatt.docx"} |
+| [Lernpfad 5](ub05.qmd) | Pipeline und Speicherformate | – | [Word](downloads/Uebung05_Aufgabenblatt.docx){download="Uebung05_Aufgabenblatt.docx"} |
+| [Lernpfad 6](ub06.qmd) | Merkmale und Spektrum | – | [Word](downloads/Uebung06_Aufgabenblatt.docx){download="Uebung06_Aufgabenblatt.docx"} |
+| [Lernpfad 7](ub07.qmd) | Klassifikation ehrlich bewerten | [Blatt 4](../praktikum/blatt4.html) | [Word](downloads/Uebung07_Aufgabenblatt.docx){download="Uebung07_Aufgabenblatt.docx"} |
+| [Lernpfad 8](ub08.qmd) | Unüberwachtes Lernen und Anomalien | – | [Word](downloads/Uebung08_Aufgabenblatt.docx){download="Uebung08_Aufgabenblatt.docx"} |
+| [Lernpfad 9](ub09.qmd) | Prognose und Agenten | – | [Word](downloads/Uebung09_Aufgabenblatt.docx){download="Uebung09_Aufgabenblatt.docx"} |
+| [Lernpfad 10](ub10.qmd) | Edge: Quantisierung und Drift | [Blatt 5](../praktikum/blatt5.html) | [Word](downloads/Uebung10_Aufgabenblatt.docx){download="Uebung10_Aufgabenblatt.docx"} |
+| [Lernpfad 11](ub11.qmd) | KI-gestützt arbeiten, prüfen, einordnen | – | [Word](downloads/Uebung11_Aufgabenblatt.docx){download="Uebung11_Aufgabenblatt.docx"} |

@@ -1,7 +1,11 @@
 ---
-title: "Übung 3: Zeitreihen speichern"
-subtitle: "Termin 3 · Modul 11M2000"
+title: "Lernpfad 3: Zeitreihen speichern"
+subtitle: "Termin 3 · Modul 11M2000 · freiwillig, keine Abgabe"
 ---
+
+[▶ Folien](../vorlesung/vl03.html) · [📖 Kapitel 3](../skript/vl03.html) · [🛠 Praktikum Blatt 2](../praktikum/blatt2.html) · [📚 Tutorials](../tutorials/index.html)
+
+**Dauer:** ca. 50 Minuten · **Voraussetzung:** Kapitel 3 des Lernskripts gelesen · **Freiwillig:** keine Abgabe, aber die beste Vorbereitung auf das Praktikum.
 
 **Lernziele:** Zeitbuckets; Kompression von Zeitstempeln; Kardinalität; Speicherbedarf mit Downsampling; Dokumentmodell.
 
@@ -16,6 +20,20 @@ Verdichte die Vibration zu Sekunden-Buckets (Mittelwert, Maximum, Anzahl) und be
 `resample('1s').agg(...)`
 :::
 
+::: {.callout-note collapse="true"}
+## Ergebniskontrolle
+Mit den Daten dieses Moduls (feste Startwerte) liefert die Musterlösung:
+
+```text
+mean     max  count
+zeit                                        
+1970-01-01 00:00:00 -0.000642  1.0335   1000
+1970-01-01 00:00:01  0.001016  0.9828   1000
+1970-01-01 00:00:02  0.013052  6.5000   1000
+RMS je 500 ms: [0.596, 0.609, 0.601]
+```
+:::
+
 ## Aufgabe 2: Delta-of-Delta
 
 Wandle Zeitstempel in Nanosekunden um und vergleiche die komprimierte Größe von Rohwerten, Deltas und Delta-of-Delta. Welcher Anteil der Delta-of-Delta-Werte ist 0?
@@ -23,6 +41,16 @@ Wandle Zeitstempel in Nanosekunden um und vergleiche die komprimierte Größe vo
 ::: {.callout-tip collapse="true"}
 ## Hinweis
 `np.diff` zweimal; `zlib.compress`
+:::
+
+::: {.callout-note collapse="true"}
+## Ergebniskontrolle
+Mit den Daten dieses Moduls (feste Startwerte) liefert die Musterlösung:
+
+```text
+Zeitstempel roh 63180 B, Delta 286 B, Delta-of-Delta 220 B
+Anteil Delta-of-Delta gleich 0: 1.0
+```
 :::
 
 ## Aufgabe 3: Kardinalität
@@ -34,6 +62,15 @@ Wandle Zeitstempel in Nanosekunden um und vergleiche die komprimierte Größe vo
 Worst Case: Produkt aller Tag-Werte
 :::
 
+::: {.callout-note collapse="true"}
+## Ergebniskontrolle
+Mit den Daten dieses Moduls (feste Startwerte) liefert die Musterlösung:
+
+```text
+Serien ohne Tag 16.000 ; mit Tag (Worst Case) 160.000.000 ; Faktor 10.000
+```
+:::
+
 ## Aufgabe 4: Speicherplan
 
 Wie groß ist die Rohdatenmenge pro Tag bei 1 kHz, 3 Kanälen, 8 Byte? Plane 7 Tage Rohdaten und 90 Tage 1-Hz-Mittelwerte.
@@ -43,6 +80,15 @@ Wie groß ist die Rohdatenmenge pro Tag bei 1 kHz, 3 Kanälen, 8 Byte? Plane 7 T
 Retention-Regel
 :::
 
+::: {.callout-note collapse="true"}
+## Ergebniskontrolle
+Mit den Daten dieses Moduls (feste Startwerte) liefert die Musterlösung:
+
+```text
+roh/Tag 2.07 GB; 7 Tage roh 14.5 GB + 90 Tage 1 Hz 186.6 MB
+```
+:::
+
 ## Aufgabe 5: Dokumentmodell
 
 Speichere drei Ereignisse als JSON in SQLite und frage die Drehzahl der Warnung ab.
@@ -50,6 +96,15 @@ Speichere drei Ereignisse als JSON in SQLite und frage die Drehzahl der Warnung 
 ::: {.callout-tip collapse="true"}
 ## Hinweis
 `json_extract(doc, '$.pfad')`
+:::
+
+::: {.callout-note collapse="true"}
+## Ergebniskontrolle
+Mit den Daten dieses Moduls (feste Startwerte) liefert die Musterlösung:
+
+```text
+Drehzahl bei Warnung: 1481
+```
 :::
 
 

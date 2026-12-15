@@ -1,12 +1,145 @@
 ---
 title: "Termin 8 · Clustering, Anomalieerkennung und Assoziationsanalyse"
-subtitle: "Lernskript: alle Folien als eine Seite zum Nachlesen, Durchsuchen und Drucken"
+subtitle: "Lernskript"
 format:
   html:
     toc: true
     toc-depth: 2
+    number-sections: true
 ---
 
-[▶ Folien](../vorlesung/vl08.html) · [⬇ PDF](../vorlesung/downloads/vl08.pdf) · [⬇ PPTX](../vorlesung/downloads/vl08.pptx)
+[▶ Folien](../vorlesung/vl08.html) · [📄 Folien als Anhang](folien-vl08.html) · [🧩 Lernpfad 8](../uebung/ub08.html) · [🛠 Praktikum](../praktikum/index.html) · [📚 Tutorials](../tutorials/index.html)
 
-{{< include ../vorlesung/_vl08-inhalt.qmd >}}
+::: {.callout-note}
+## Leitfrage
+Was kann man aus Daten lernen, wenn es keine Labels gibt, und woran erkennt man, dass das Gelernte etwas bedeutet?
+:::
+
+**Lernziele.** Sie können Distanzmaße auswählen und begründen; k-Means, hierarchisches Clustering, DBSCAN und Mischmodelle anwenden und ohne Labels validieren; Zeitreihen mit Merkmalen oder Dynamic Time Warping (DTW) clustern; Anomalien statistisch, mit Isolation Forest und mit Autoencodern erkennen und die Schwelle als Betriebsentscheidung begründen; Änderungspunkte mit CUSUM finden; und Assoziationsregeln mit Support, Konfidenz und Lift berechnen und deuten.
+
+## Lernen ohne Labels
+
+Beim unüberwachten Lernen gibt es keine „richtige Antwort“, mit der man das Ergebnis vergleichen könnte. Die Validierung stützt sich deshalb auf drei Dinge: Stabilität (liefert ein anderer Start oder eine Teilstichprobe dasselbe Bild?), externe Hinweise (Betriebspunkte, Zustände, die nicht ins Clustering eingingen) und fachliche Deutung. Cluster gibt es immer. Ob sie bedeutsam sind, ist eine zweite Frage.
+
+### Distanz- und Ähnlichkeitsmaße
+
+Alles Weitere beruht auf einem Abstandsbegriff. Die *euklidische* Distanz (Wurzel der Summe der Quadrate der Differenzen) ist der Standard, aber empfindlich gegen Skalen. Die *Manhattan*-Distanz (Summe der Beträge) ist robuster gegen Ausreißer. Die *Kosinus*-Ähnlichkeit misst den Winkel zwischen Vektoren und eignet sich, wenn die Richtung zählt, nicht die Länge. Wichtig: Ohne Standardisierung dominieren Merkmale mit großen Zahlenwerten die Abstände.
+
+## Clustering
+
+### k-Means
+
+Der Algorithmus nach Lloyd wiederholt zwei Schritte: Jeder Punkt wird dem nächsten Zentrum zugeordnet, und jedes Zentrum wird als Mittelwert seiner Gruppe neu berechnet, bis sich nichts mehr ändert. Das ist schnell und einfach, setzt aber kompakte, ähnlich große Gruppen voraus. Der Wert k muss vorab gewählt werden, es gibt lokale Minima (deshalb mehrere Starts), und Ausreißer ziehen die Zentren.
+
+![Abbildung 8.1: k-Means mit drei Zentren (synthetisch). Die weißen Kreuze sind die Mittelwerte ihrer Gruppen.](../vorlesung/bilder/f08_kmeans.png)
+
+Zur Wahl von k dient der *Elbow*: Man trägt die Summe der quadrierten Abstände (SSE) über k auf und sucht einen Knick, der oft uneindeutig bleibt. Besser ist der *Silhouette-Koeffizient* s(i) = (b − a) / max(a, b), wobei a der mittlere Abstand zur eigenen Gruppe und b der zum nächsten Cluster ist. Werte nahe 1 bedeuten gute Trennung, nahe 0 überlappende Gruppen, negative Werte Fehlzuordnung. Im Beispiel mit vier synthetischen Gruppen fällt die SSE bis k = 4 stark, die Silhouette ist bei k = 4 maximal (0,75). Dennoch gibt es kein „richtiges“ k: Entscheidend ist, ob die Gruppen fachlich deutbar und stabil sind. Man bezieht die erwartete Zahl der Betriebsmodi ein und akzeptiert k nur, wenn die Ergebnisse bei Teilstichproben ähnlich bleiben.
+
+![Abbildung 8.2: Elbow und Silhouette für vier synthetische Gruppen.](../vorlesung/bilder/f08_elbowsil.png)
+
+### Hierarchisches Clustering und DBSCAN
+
+Das *hierarchische* Clustering verschmilzt schrittweise die ähnlichsten Gruppen; das Dendrogramm zeigt die Struktur auf mehreren Ebenen, und ein Schnitt bei gewünschtem Abstand liefert Gruppen. Die Verknüpfung entscheidet über das Ergebnis: *Single* (kleinster Paarabstand) neigt zur Kettenbildung, *Complete* (größter Paarabstand) bildet kompakte Gruppen, *Average* vermittelt, und *Ward* minimiert den Varianzzuwachs.
+
+*DBSCAN* arbeitet dichtebasiert mit zwei Parametern, dem Radius ε und der Mindestanzahl minPts. Ein *Kernpunkt* hat mindestens minPts Punkte im Radius ε, ein *Randpunkt* liegt im Radius eines Kernpunkts, alles andere ist *Rauschen*. Die Stärke: beliebige Formen und eine eingebaute Rauscherkennung ohne vorgegebenes k. Eine einfache Heuristik für ε ist die k-Distanz: Man sortiert die Abstände zum k-ten Nachbarn und nimmt einen Wert am Knick oder ein hohes Perzentil. Das ist ein Startwert, der mit einer Stabilitätsprüfung abgesichert wird (Programm `dbscan_kdist.py`). Bei zwei verschränkten Halbmonden trennt k-Means mit einer Geraden falsch, DBSCAN folgt der Dichte.
+
+![Abbildung 8.3: k-Means gegen DBSCAN auf zwei verschränkten Halbmonden.](../vorlesung/bilder/f08_dbscan.png)
+
+*Gaußsche Mischmodelle* nehmen an, dass die Daten aus einer Mischung von Normalverteilungen stammen (Mittelwert, Kovarianz und Gewicht je Komponente). Der EM-Algorithmus wechselt zwischen dem E-Schritt (Zugehörigkeitswahrscheinlichkeiten) und dem M-Schritt (Parameter neu schätzen). Anders als k-Means liefert er weiche Zuordnungen und elliptische Cluster.
+
+### Zeitreihen-Clustering und DTW
+
+Zeitreihen lassen sich merkmalsbasiert clustern (die Merkmale aus Termin 6: einfach und robust), formbasiert (mit Dynamic Time Warping) oder modellbasiert. DTW erlaubt zeitliche Verschiebung, Dehnung und Stauchung: Die Rekursion lautet D(i, j) = d(aᵢ, bⱼ) + min(D(i−1, j), D(i, j−1), D(i−1, j−1)). Der Aufwand beträgt n · m Operationen, daher begrenzt man mit einem Sakoe-Chiba-Band die erlaubte Abweichung von der Diagonalen. Vor DTW werden die Reihen z-normiert; für längere Reihen sind kompilierte Bibliotheken nötig (Programme `dtw.py`, `Dtw.java`, `dtw.cpp`).
+
+![Abbildung 8.4: DTW-Zuordnung zweier Reihen. Die Linien zeigen, welche Punkte einander zugeordnet werden.](../vorlesung/bilder/f08_dtw.png)
+
+### Cluster deuten und prüfen
+
+Man erstellt je Cluster ein Profil: Mittelwerte der Merkmale, typische Signale, Anteil je Betriebspunkt und Zustand. Es besteht Verwechslungsgefahr, denn Gruppen zeigen oft Drehzahl oder Last, nicht den Defekt. Eine externe Prüfung gelingt mit dem Adjusted Rand Index (ARI) gegen bekannte Zustände. Die interne Validierung mit Silhouette oder Davies-Bouldin bevorzugt kugelförmige Cluster; ohne Stabilitätsprüfung ist beides nur ein Hinweis.
+
+## Anomalieerkennung
+
+Eine Anomalie ist „ungewöhnlich“, nicht „defekt“. Auch neue, unproblematische Betriebszustände sind anomal. Das Ziel ist ein Score, der zusammen mit einer Schwelle einen Alarm ergibt.
+
+### Statistische Verfahren
+
+Der *z-Score* z = (x − Mittelwert) / Standardabweichung mit der Schwelle 3 ist einfach und erklärbar, aber nur für ein Merkmal und annähernd normalverteilte Daten sinnvoll. Der *modifizierte z-Score* 0,6745 · (x − Median) / MAD ist robuster (Schwelle etwa 3,5, nach Iglewicz und Hoaglin). Für mehrere Dimensionen dient die Mahalanobis-Distanz, die Korrelationen berücksichtigt.
+
+### Isolation Forest
+
+Die Idee des Isolation Forest: Anomalien lassen sich mit wenigen zufälligen Schnitten isolieren, ihre Pfadlänge im Baum ist kurz. Der Score s(x, n) = 2^(−E[h(x)] / c(n)) normiert die mittlere Pfadlänge E[h(x)] mit c(n), der mittleren Pfadlänge einer erfolglosen Suche. Werte nahe 1 sind anomal, deutlich unter 0,5 normal, um 0,5 unauffällig. Das Verfahren ist schnell, braucht wenige Annahmen und arbeitet mehrdimensional. Seine Grenze: Die Schwelle muss gewählt werden, und Anomalien im Inneren dichter Cluster werden schlecht erkannt. Achtung: In scikit-learn liefert `score_samples` den *negativen* Score, höhere Werte bedeuten normaler.
+
+![Abbildung 8.5: Isolation-Forest-Score auf synthetischen Daten mit fünf Anomalien.](../vorlesung/bilder/f08_iforest.png)
+
+Praktisch trainiert man *nur mit gesunden Daten* und legt die Schwelle auf einer gesunden Validierungsmenge fest, etwa so, dass 1 % Fehlalarme entstehen. Die Fehlalarmrate ist damit eine Betriebsgröße, die man in Alarme pro Zeit umrechnet. Getestet wird auf Maschinen oder Läufen, die nicht im Training waren (Programm `isolation_forest.py`). Die PR-AUC zeigt die Trennschärfe unabhängig von der Schwelle. Weitere Verfahren sind der Local Outlier Factor (lokale Dichte gegenüber den Nachbarn) und die One-Class SVM (Grenze um die normale Datenwolke).
+
+### Autoencoder und Matrix Profile
+
+Ein *Autoencoder* komprimiert Eingaben auf einen engen Engpass und rekonstruiert sie. Trainiert man ihn nur mit gesunden Daten, ist der Rekonstruktionsfehler der Score, und die Schwelle stammt wieder aus der gesunden Validierung. Die Gefahr ist die „Überrekonstruktion“: Zu große Netze rekonstruieren auch Anomalien gut, deshalb ist der Engpass entscheidend (Programm `autoencoder_keras.py`).
+
+Das *Matrix Profile* berechnet für jede Teilsequenz der Länge m den Abstand zur ähnlichsten anderen Teilsequenz. Ein *Motiv* (sehr kleiner Abstand) ist ein wiederkehrendes Muster, ein *Diskord* (sehr großer Abstand) ist die auffälligste Teilsequenz.
+
+### Evaluation von Anomaliedetektion
+
+Die Auswertung hat eigene Fallen. Alarme kurz vor oder nach einem Ereignis sollen als Treffer zählen, dafür legt man ein Toleranzfenster fest. Die „Point-Adjust“-Auswertung zählt das ganze Ereignis als erkannt, sobald ein Punkt darin erkannt wurde, und überschätzt die Güte. Wie bei der Klassifikation entscheiden die Kosten der Fehlalarme und der verpassten Defekte; ein Schwellenwert-Protokoll hält fest, wie viele Fehlalarme pro Zeit zulässig sind, was ein verpasster Defekt kostet, wie die Schwelle bestimmt wurde und wie robust sie gegenüber Betriebsänderungen ist.
+
+## Änderungspunkte und Assoziationen
+
+### CUSUM
+
+Ein Änderungspunkt ist der Zeitpunkt, an dem sich Mittelwert oder Verhalten ändert (Verschleißbeginn, Betriebsmodus). Der *CUSUM*-Detektor summiert Abweichungen auf: S_t = max(0, S_(t−1) + (x_t − μ₀ − k)), und alarmiert, wenn S_t die Schwelle h überschreitet. Parameter sind der Referenzmittelwert μ₀, die Toleranz k (die halbe zu erkennende Verschiebung) und die Schwelle h. Im Beispiel springt der Mittelwert bei t = 300 von 0 auf 0,9; mit k = 0,45 und h = 6 alarmiert CUSUM bei t = 309, obwohl der Sprung im Rohsignal kaum zu sehen ist. In der Praxis überwacht man einen Gesundheitsindikator (zum Beispiel den RMS-Trend) statt des Rohsignals; ein Trendalarm kommt früher als ein Klassifikationsalarm, wenn der Verschleiß schleichend verläuft. Alternativen sind die Bayessche Änderungspunktanalyse und PELT.
+
+![Abbildung 8.6: CUSUM-Änderungspunkt (Sprung von 0 auf 0,9 bei t = 300, Alarm bei t = 309).](../vorlesung/bilder/f08_cusum.png)
+
+### Assoziationsanalyse
+
+Die Assoziationsanalyse sucht Regeln der Form A ⇒ B in Transaktionen, etwa in Wartungsprotokollen: {Fehlercode E12, Temperatur hoch} ⇒ {Lagerwechsel}. Drei Kennzahlen bewerten eine Regel. Der *Support* ist der Anteil der Transaktionen, die A und B enthalten. Die *Konfidenz* ist der Anteil von B unter den Transaktionen mit A. Der *Lift* ist die Konfidenz geteilt durch den Support von B und zeigt, ob die Regel stärker ist als der Zufall (Lift größer als 1).
+
+Ein Rechenbeispiel mit fünf Protokollen: T1 {E12, Temp, Lager}, T2 {E12, Temp}, T3 {E12, Lager}, T4 {Temp, Lager}, T5 {E12, Temp, Lager}. Der Support von {E12, Temp} ist 3/5 = 0,6, der von {E12, Temp, Lager} ist 2/5 = 0,4. Die Konfidenz von {E12, Temp} ⇒ Lager beträgt 0,4 / 0,6 ≈ 0,667. Lager kommt in 4 von 5 Protokollen vor (Support 0,8), also ist der Lift 0,667 / 0,8 ≈ 0,833, unter 1 und damit nicht stärker als Zufall. Hohe Konfidenz allein täuscht, der Lift deckt es auf.
+
+*Apriori* findet erst häufige Einzelitems, bildet daraus Kandidaten größerer Mengen und behält nur häufige (Anti-Monotonie: Teilmengen häufiger Mengen sind selbst häufig). *FP-Growth* komprimiert die Transaktionen in einer Baumstruktur und ist bei vielen Items schneller. Regeln sind Hypothesen aus Protokollen, keine Kausalität. Beispiele aus der aktuellen Literatur (Proceedings der PHM Society Europe 2026) zeigen, wie solche Verfahren in Diagnose und Prognose eingebettet werden.
+
+## Zusammenfassung
+
+- Clustering braucht Standardisierung, Validierung (Stabilität, externe Hinweise) und fachliche Deutung.
+- DBSCAN erkennt beliebige Formen und Rauschen; DTW vergleicht Zeitreihen formbasiert.
+- Anomaliedetektoren lernen „normal“; die Schwelle ist eine Betriebsentscheidung mit Kosten.
+- CUSUM erkennt Mittelwertänderungen früh; Gesundheitsindikatoren sind aussagekräftiger als Rohsignale.
+- Assoziationsregeln liefern Hypothesen aus Protokollen; der Lift schützt vor Scheinzusammenhängen.
+
+## Selbsttest
+
+::: {.callout-tip collapse="true"}
+## Aufgabe 1: Wie wählen Sie k bei k-Means, und warum ist der Elbow allein unzuverlässig?
+Mit Silhouette, Stabilität über Starts und Teilstichproben sowie Fachwissen über die Zahl der Betriebsmodi. Der Elbow ist oft uneindeutig, weil die SSE stetig fällt.
+:::
+
+::: {.callout-tip collapse="true"}
+## Aufgabe 2: Wann ist DBSCAN dem k-Means überlegen? Welche Parameter müssen Sie bestimmen?
+Bei beliebig geformten Gruppen und Rauschen, ohne k vorzugeben. Parameter: ε (k-Distanz-Heuristik) und minPts.
+:::
+
+::: {.callout-tip collapse="true"}
+## Aufgabe 3: Wie funktioniert der Isolation Forest, und wie legen Sie die Schwelle fest?
+Zufällige Schnitte isolieren Anomalien mit kurzen Pfaden; der Score fasst die mittlere Pfadlänge zusammen. Schwelle: aus einer gesunden Validierungsmenge, zum Beispiel für 1 % Fehlalarme, plus Kosten und zulässige Alarme pro Zeit.
+:::
+
+::: {.callout-tip collapse="true"}
+## Aufgabe 4: Berechnen Sie den Lift für {A} ⇒ {B} bei Support(A, B) = 0,3, Support(A) = 0,5 und Support(B) = 0,6.
+Konfidenz = 0,3 / 0,5 = 0,6; Lift = 0,6 / 0,6 = 1: kein Zusammenhang über den Zufall hinaus.
+:::
+
+::: {.callout-tip collapse="true"}
+## Aufgabe 5: Warum kann ein Anomaliedetektor viele Fehlalarme erzeugen, obwohl nichts defekt ist?
+„Anomal“ heißt ungewöhnlich, nicht defekt: Neue Betriebspunkte, andere Drehzahlbereiche oder Sensorwechsel erscheinen als Anomalie, wenn sie im gesunden Training nicht vorkamen.
+:::
+
+## Literatur und Quellen
+
+- Han, Kamber: *Data Mining: Concepts and Techniques*.
+- Liu, Ting, Zhou: *Isolation Forest*, ICDM 2008†.
+- Agrawal, Srikant: *Fast Algorithms for Mining Association Rules*, VLDB 1994†.
+- *In-Database Time Series Clustering*, SIGMOD 2025.
+- Proceedings der European Conference of the PHM Society 2026.
+
+Mit † markierte Quellen sind vor der Weitergabe zu verifizieren.

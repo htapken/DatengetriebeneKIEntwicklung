@@ -1,0 +1,90 @@
+---
+title: "Praktikum Blatt 2: Systemvergleich: relational, Zeitreihen, Dokument"
+subtitle: "Versuch 2 · Termin 3 · Pflicht, mit Abgabe"
+---
+
+[◀ Blatt 1](blatt1.html) · [Praktikum-Übersicht](index.html) · [Blatt 3 ▶](blatt3.html)
+
+[▶ Folien Termin 3](../vorlesung/vl03.html) · [📖 Kapitel 3](../skript/vl03.html) · [🧩 Lernpfad 3](../uebung/ub03.html) · [📚 Tutorials](../tutorials/index.html)
+
+**Im Tandem** bzw. in Ihrer Gruppe (3 bis 4 Personen) · **Bearbeitung:** ca. 3 Stunden (Termin 3) plus Nacharbeit · **Abgabe:** bis Termin 4 als ZIP mit [Abgabebogen](downloads/Abgabebogen.docx){download="Abgabebogen.docx"}
+
+## Ziel
+
+Sie setzen drei Datenbanksysteme in Containern auf, laden denselben Datensatz hinein, implementieren fünf Referenzabfragen und vergleichen Latenz, Speicherbedarf und Aufwand mit sauberer Messmethodik.
+
+**Daten:** [SQL-Skripte (ZIP)](../uebung/daten/antriebsmonitor_datenbankskripte.zip) · [Daten-Übersicht](../uebung/daten/erzeuge_daten.py){download="erzeuge_daten.py"}
+
+## Teilaufgaben
+
+| Schritt | Aufgabe | Ergebnis |
+|---|---|---|
+| 1 | Drei Systeme aufsetzen (Container): PostgreSQL, PostgreSQL mit Zeitreihenerweiterung oder Zeitreihen-DB, MongoDB | Compose-Datei |
+| 2 | Datensatz in alle Systeme laden, Batch-Größen variieren | Ingestionrate je System |
+| 3 | Fünf Referenzabfragen Q1 bis Q5 umsetzen (Bereich, Aggregation, Letzter Wert, Fenster, Join/Lookup) | Abfrageskripte |
+| 4 | Latenzen (Median, 95. Perzentil) und Speicherbedarf messen | Messtabelle |
+| 5 | Entscheidungsmatrix und Empfehlung | Begründete Wahl |
+
+::: {.callout-important}
+## Nachweis
+Messtabelle und Empfehlung (1 bis 2 Seiten); Abgabe bis Termin 4.
+:::
+
+## Referenzabfragen Q1 bis Q5
+
+| Nr. | Abfrage | Prüft |
+|---|---|---|
+| Q1 | Messwerte einer Messreihe im Zeitbereich lesen | Bereichszugriff |
+| Q2 | Mittel und Maximum je Minute über 24 Stunden | Aggregation, Zeitfunktionen |
+| Q3 | Letzter Wert je Sensor | Punktzugriff, Gruppierung |
+| Q4 | Gleitender Mittelwert und Differenz zum Vorwert | Fensterfunktion oder Äquivalent |
+| Q5 | Messreihen mit Label und Betriebspunkt zusammenführen | Verknüpfung, Lookup |
+
+## Vorlage: Messtabelle
+
+*Hardware, Version, Datenumfang und Einstellungen über der Tabelle angeben.*
+
+| Messgröße | Relational | Zeitreihen-DBMS | Dokument-DBMS |
+|---|---|---|---|
+| Import (Zeilen/s) | | | |
+| Speicherbedarf (MB je Million Werte) | | | |
+| Q1 bis Q5: Median (ms) | | | |
+| Q1 bis Q5: p95 (ms) | | | |
+| Schemaaufwand (qualitativ) | | | |
+| Betriebsaufwand (qualitativ) | | | |
+
+## Bewertungskriterien
+
+- **Vergleichbarkeit:** identische Daten, gleiche Hardware, dokumentierte Einstellungen
+- **Messmethode:** Aufwärmläufe verworfen, Median und p95 aus vielen Läufen
+- **Abfragen:** Q1 bis Q5 in allen drei Systemen fachlich gleichwertig
+- **Empfehlung:** aus den Messwerten und dem qualitativen Aufwand begründet
+
+Bestanden, wenn alle Pflichtbestandteile vorliegen und die Kriterien in den Kernpunkten erfüllt sind †.
+
+## Fallstricke
+
+- Imagenamen und Versionen vor dem Einsatz prüfen; Passwörter nur für lokale Versuche
+- Kardinalität und Chunk-Größe beeinflussen Zeitreihen-DBMS stark: angeben
+- Speicherbedarf nach dem Laden und nach Kompression getrennt messen
+
+## Vorlagen und Beispielprogramme
+
+[messskelett.py](../code/python/messskelett.py){download="messskelett.py"} · [mongo_abfragen.py](../code/python/mongo_abfragen.py){download="mongo_abfragen.py"} · [compose.yml](../compose.yml){download="compose.yml"}
+
+Weitere Programme: [alle Downloads](../downloads.html).
+
+## Abgabe
+
+**Inhalt der ZIP-Datei** `gruppeX_blatt2.zip`:
+
+- `compose.yml`
+- `ingest_*.py`
+- `q1.sql … q5.sql (bzw. Äquivalente)`
+- `messtabelle.csv`
+- `empfehlung.pdf (1 bis 2 Seiten)`
+- `Abgabebogen.docx` (ausgefüllt, siehe [Praktikum-Übersicht](index.html#abgabe))
+
+**Frist:** Termin 4. Das Zeichen † kennzeichnet organisatorische Vorgaben, die vor Semesterbeginn bestätigt werden.
+
+[Abgabebogen (Word)](downloads/Abgabebogen.docx){download="Abgabebogen.docx"}

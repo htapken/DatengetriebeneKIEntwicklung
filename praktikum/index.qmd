@@ -1,0 +1,108 @@
+---
+title: "Praktikum: Übungsblätter"
+subtitle: "Modul 11M2000 · Pflicht, mit Abgabe"
+---
+
+Das Praktikum besteht aus **fünf Versuchen (Blatt 1 bis 5)**, die in den betreuten Kleingruppen der Termine 2, 3, 4, 7 und 10 bearbeitet und anschließend abgegeben werden. Die Studienleistung lautet **„Versuch 1 bis 5 bestanden“**. Hinzu kommt der **[Projektbericht](#projektbericht)** als benotete Prüfungsleistung.
+
+::: {.callout-tip}
+## Freiwillig dazu, keine Abgabe
+Die **[Lernpfade](../uebung/index.html)** zerlegen den Stoff in kleine Aufgaben mit Ergebniskontrolle und bereiten die Blätter vor. Die **[Tutorials](../tutorials/index.html)** erklären die Bibliotheken. Beides ist freiwillig. Das **[Lernskript](../skript/vl01.html)** erklärt jedes Thema im Zusammenhang.
+:::
+
+| Schlagwort | Bedeutung |
+|---|---|
+| **Im Tandem / in der Gruppe** | Gruppen mit 3 bis 4 Personen, im Termin 1 gebildet, bleiben über das Semester zusammen |
+| **Abgabebogen** | Ein ausgefülltes [Formular](downloads/Abgabebogen.docx){download="Abgabebogen.docx"} je Abgabe: Gruppe, Beiträge, KI-Transparenzerklärung |
+| **Abgabe als ZIP** | Eine ZIP-Datei je Blatt mit festgelegter Struktur (siehe unten) |
+| **Termine** | Bearbeitung im betreuten Teil des Termins; Abgabe bis zum nächsten bzw. übernächsten Termin |
+
+## Die fünf Blätter
+
+| Blatt | Thema | Bearbeitung | Abgabe bis | Vorbereitung |
+|---|---|---|---|---|
+| [Blatt 1](blatt1.html) | Relationale Modellierung und SQL | Termin 2 | Termin 3 † | [Lernpfad 2](../uebung/ub02.html), [Kapitel 2](../skript/vl02.html) |
+| [Blatt 2](blatt2.html) | Systemvergleich: relational, Zeitreihen, Dokument | Termin 3 | Termin 4 | [Lernpfad 3](../uebung/ub03.html), [Kapitel 3](../skript/vl03.html) |
+| [Blatt 3](blatt3.html) | Integration und Metadaten | Termin 4 | Termin 5 † | [Lernpfad 4](../uebung/ub04.html), [Kapitel 4](../skript/vl04.html) |
+| [Blatt 4](blatt4.html) | Klassifikation mit leckagefreier Evaluation | Termin 7 | Termin 8 | [Lernpfad 7](../uebung/ub07.html), [Kapitel 7](../skript/vl07.html) |
+| [Blatt 5](blatt5.html) | Edge-Deployment | Termin 10 | Termin 11 † | [Lernpfad 10](../uebung/ub10.html), [Kapitel 10](../skript/vl10.html) |
+
+In den Terminen 1, 5, 6, 8, 9 und 11 gibt es betreute Gruppenaufgaben ohne eigene Abgabe (Gruppenbildung, Pipeline, EDA und Features, Clustering und Anomalien, Foundation-Model-Experiment, Berichts-Check). Ihre Ergebnisse fließen in den Projektbericht ein.
+
+::: {.callout-note}
+## Mit † markierte Angaben
+Fristen, Bestehensgrenzen und Verfahrensregeln auf dieser Seite sind **Vorschläge**, die vor Semesterbeginn bestätigt werden. Zugrunde liegen nur die Vorgaben aus den Folien (Versuch 2 bis Termin 4, Versuch 4 bis Termin 8, Punkteplan Versuch 1 und 3).
+:::
+
+## Organisation
+
+### Gruppen
+
+Sie arbeiten in festen Gruppen mit **3 bis 4 Personen**. Jede Person trägt erkennbar bei; die Beiträge werden im Abgabebogen festgehalten und im Fachgespräch zum Projektbericht geprüft.
+
+### Abgabe {#abgabe}
+
+1. Ergebnisse im Gruppen-Repository oder lokal ablegen, Skripte müssen ohne Handarbeit laufen (README mit drei Schritten).
+2. [Abgabebogen](downloads/Abgabebogen.docx){download="Abgabebogen.docx"} ausfüllen (eine Datei je Abgabe).
+3. Alle Dateien laut Liste im jeweiligen Blatt in **eine ZIP-Datei** `gruppeX_blattN.zip` packen:
+
+```text
+gruppeX_blattN.zip
+├── Abgabebogen.docx
+├── README.md            # Ausführung in drei Schritten, Versionen
+├── <Dateien laut Blatt>
+└── daten/               # nur Auszüge; keine großen Rohdaten
+```
+
+4. ZIP im Lernmanagementsystem hochladen † (Gruppenabgabe, eine Person lädt hoch).
+
+### Bewertung
+
+Die Blätter werden mit **bestanden / nicht bestanden** bewertet †. Blatt 1 und Blatt 3 haben einen Punkteplan (bestanden ab 50 von 100 Punkten †), die übrigen Blätter einen Kriterienkatalog. Bei „nicht bestanden“ ist eine einmalige Nachbesserung innerhalb einer Woche möglich †. Ein Blatt zählt nicht in die Note; die Note entsteht aus dem Projektbericht.
+
+### Eigenständigkeit und KI-Nutzung
+
+Alle Abgaben sind eigenständige Gruppenleistungen. Hilfsmittel einschließlich KI-Assistenten sind erlaubt, wenn sie im Abgabebogen mit **Transparenzerklärung** (Werkzeug und Version, Zweck, was übernommen und geprüft wurde) genannt werden. Formale Regeln der Prüfungsordnung gehen vor.
+
+## Projektbericht {#projektbericht}
+
+Die Prüfungsleistung besteht aus drei Teilen:
+
+| Baustein | Anforderung | Termin |
+|---|---|---|
+| **Projektbericht** (benotet) | 10 bis 20 Seiten, Gruppenarbeit, individuelle Beiträge kenntlich | Abgabe nach Termin 11, Frist laut Prüfungsplan |
+| **Abschlusspräsentation** | 12 Minuten Vortrag plus 5 Minuten Diskussion je Gruppe | Termin 11 |
+| **Erläuterung** | ca. 20 Minuten Fachgespräch zu Methoden und Ergebnissen | Prüfungszeitraum |
+
+### Gliederung
+
+1. **Einleitung** (1 Seite): Problem, Ziel, Beitrag, Aufbau
+2. **Daten** (2 bis 3 Seiten): Datasheet, Qualitätsbericht, Split-Strategie
+3. **Architektur** (2 Seiten): Pipeline, Speicherwahl mit Begründung
+4. **Methoden und Ergebnisse** (5 bis 8 Seiten): Baselines, Modelle, Evaluation, Fehleranalyse
+5. **Edge-Deployment** (2 bis 3 Seiten): Budget, Quantisierung, Messung, Entscheidung
+6. **Diskussion, Recht, Grenzen** (1 bis 2 Seiten) und **Anhang** (Model Card)
+
+### Bewertungsraster
+
+| Kriterium | Anforderung | Gewicht |
+|---|---|---|
+| Problem und Daten | klare Fragestellung, Datasheet, Qualitätsbefund | 20 % |
+| Methodik | Baselines, leckagefreie Evaluation, Begründung der Wahl | 30 % |
+| Ergebnisse und Einordnung | Metriken mit Streuung, Fehleranalyse, Grenzen | 20 % |
+| Edge und Betrieb | Budget, Messung, Entscheidung, Drift und Updates | 15 % |
+| Form und Reproduzierbarkeit | Gliederung, Quellen, Repository | 15 % |
+
+### Berichts-Check vor der Abgabe
+
+- Ist die Fragestellung klar, die Zielgröße definiert?
+- Sind Quelle, Lizenz, Qualität und Split-Strategie dokumentiert?
+- Gibt es Baselines, begründete Wahl und Wiederholbarkeit?
+- Sind Metriken passend, Unsicherheit angegeben, Grenzen benannt?
+- Sind Budget, Messung und Entscheidung nachvollziehbar?
+- Stimmen Gliederung, Abbildungen, Quellenangaben, Umfang (10 bis 20 Seiten)?
+- Anhang mit Datasheet und Model Card, Repository mit README und requirements, Tabellen aus Skripten erzeugt, Blätter 1 bis 5 bestanden.
+
+## Seminar
+
+Parallel zu den Blättern halten Sie einen **Kurzvortrag** (12 Minuten plus 5 Minuten Diskussion) in einem der Seminarblöcke. Das Raster: fachliche Richtigkeit 30 %, Struktur 20 %, Verständlichkeit 20 %, kritische Einordnung 20 %, Diskussion 10 %. Themen und Termine stehen im [Ablaufplan](../plan.html).

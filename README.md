@@ -7,8 +7,10 @@ Quarto-Projekt (reveal.js) mit Folien, Lernskripten, Übungen und Beispielcode f
 | Ordner | Inhalt |
 |---|---|
 | `vorlesung/` | Folien `vl01`–`vl11` (reveal.js); Inhalte in `_vlNN-inhalt.qmd`; Downloads (PDF, PPTX) |
-| `skript/` | Lernskript je Termin (gleiche Inhalte, plus vertiefende Folien) |
-| `uebung/` | Übungsblätter `ub01`–`ub11`, Daten (`uebung/daten`), Word-Downloads |
+| `skript/` | Lernskript: 11 ausformulierte Kapitel `vl01`–`vl11` (Fließtext, Abbildungen, Selbsttest); `folien-vlNN` = alle Folien als Anhangsseite |
+| `praktikum/` | Praktikum (Pflicht, mit Abgabe): Übersicht, Blatt 1–5 (Versuche), Projektbericht, Abgabebogen |
+| `uebung/` | **Lernpfade** `ub01`–`ub11` (freiwillig, mit Ergebniskontrolle), Daten (`uebung/daten`), Word-Downloads |
+| `tutorials/` | Tutorials zu Bibliotheken (NumPy/pandas, SciPy, scikit-learn, SQL, ONNX, pytest); Programme `code/python/tutorial_*.py` |
 | `code/python`, `code/java`, `code/cpp` | Vollständige, lauffähige Programme zu den Code-Folien (Python für alle; Java und C++ parallel bei algorithmischen Beispielen) |
 | `loesungen/` | Musterlösungen (**nur im privaten Repo**) |
 | `tools/` | PDF-Erzeugung, Tests, Export |

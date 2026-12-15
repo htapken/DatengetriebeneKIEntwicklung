@@ -1,12 +1,142 @@
 ---
 title: "Termin 4 · Datenintegration, Datenqualität und Prozessmodelle"
-subtitle: "Lernskript: alle Folien als eine Seite zum Nachlesen, Durchsuchen und Drucken"
+subtitle: "Lernskript"
 format:
   html:
     toc: true
     toc-depth: 2
+    number-sections: true
 ---
 
-[▶ Folien](../vorlesung/vl04.html) · [⬇ PDF](../vorlesung/downloads/vl04.pdf) · [⬇ PPTX](../vorlesung/downloads/vl04.pptx)
+[▶ Folien](../vorlesung/vl04.html) · [📄 Folien als Anhang](folien-vl04.html) · [🧩 Lernpfad 4](../uebung/ub04.html) · [🛠 Praktikum Blatt 3](../praktikum/blatt3.html) · [📚 Tutorials](../tutorials/index.html)
 
-{{< include ../vorlesung/_vl04-inhalt.qmd >}}
+::: {.callout-note}
+## Leitfrage
+Wie werden Messdaten aus verschiedenen Quellen zu einer Datenbasis, der man ein Modell anvertrauen kann?
+:::
+
+**Lernziele.** Sie können eine Integrationsarchitektur skizzieren und ETL von ELT abgrenzen; Heterogenität in Messdatenquellen klassifizieren und Schema-Konflikte auflösen; den Zeitversatz zweier Geräte per Kreuzkorrelation schätzen; Resampling ohne Aliasing durchführen; Fehlwerte nach MCAR, MAR und MNAR einordnen und behandeln; Ausreißer robust erkennen (Hampel-Filter); Validierungsregeln als Code formulieren; und Pipelines idempotent, nachvollziehbar und orchestrierbar gestalten. Außerdem kennen Sie CRISP-DM und seine Varianten sowie die Rolle von Verwaltungsschale (AAS) und OPC UA.
+
+## Daten zusammenführen: Architektur und Heterogenität
+
+### Schichten, ETL und ELT
+
+Eine Integrationsarchitektur besteht aus Schichten, die jeweils testbar und wiederholbar sind: Quellen, Rohdatenschicht, bereinigte Schicht, aufbereitete Schicht für die Analyse. Der wichtigste Grundsatz lautet: *Rohdaten bleiben unverändert erhalten.* Alles Weitere ist abgeleitet und kann neu erzeugt werden.
+
+Zwei Muster beschreiben, wo transformiert wird. Beim *ETL* (Extract, Transform, Load) wird vor dem Laden transformiert; man erhält saubere, stabile Daten im Ziel. Beim *ELT* (Extract, Load, Transform) lädt man die Rohdaten und transformiert im Zielsystem. Das ist flexibler, bewahrt Rohdaten für spätere, noch unbekannte Fragestellungen und ist typisch für Lakehouse- und Cloud-Warehouse-Architekturen; dafür muss das Zielsystem die Rechenlast tragen. Die Empfehlung unabhängig vom Muster: Rohdaten immer sichern (die „Bronze“-Schicht), Transformationen als versionierten Code führen.
+
+### Integrationsarten und Heterogenität
+
+Man unterscheidet Datenintegration (Instanzen zusammenführen, etwa Messwerte zweier Prüfstände), Schemaintegration (Strukturen vereinheitlichen, etwa die Spalten „temp“ und „T_Motor_C“), semantische Integration (Bedeutung angleichen, etwa Drehzahl in 1/min oder rad/s) und Prozessintegration. Die Quellen unterscheiden sich in Syntax (CSV, JSON, Binärformate, MQTT-Nachrichten), Struktur, Semantik und Zeit. Die meisten Fehler in KI-Pipelines entstehen bei dieser Integration, nicht im Modell.
+
+Beim *Schema-Matching* treten typische Konflikte auf: Namenskonflikte (Mapping-Tabelle und Glossar), Typkonflikte (Zeit als Text gegen Zeit als Zahl; Typumwandlung mit Prüfung), Einheitenkonflikte (g gegen m/s², mA gegen A; Umrechnungsfaktoren) und Strukturkonflikte. Praktisch gilt: Das Mapping liegt als Daten vor, nicht verstreut im Code; Einheiten werden explizit geführt und auf einen Zielstandard (SI) gebracht; und ein Test mit einem bekannten Wert muss nach der Umrechnung stimmen. Ein falscher Faktor fällt sonst erst im Modell auf, wenn überhaupt (Programm `einheiten.py` mit Java- und C++-Fassung).
+
+### Entity Resolution
+
+Manchmal bezeichnen zwei Quellen dasselbe Objekt unterschiedlich („Antrieb-07“ und „Antrieb 07“). *Entity Resolution* erkennt solche Dubletten in vier Schritten: Vorverarbeitung, Blocking (Kandidatenpaare einschränken), Vergleich mit Ähnlichkeitsmaßen und Entscheidung. Das Blocking ist unverzichtbar, denn ohne es wächst die Zahl der Vergleiche quadratisch: 10 000 Datensätze ergeben rund 50 Millionen Paare. Als Ähnlichkeitsmaße dienen die Levenshtein-Distanz (minimale Einfüge-, Lösch- und Ersetzungsoperationen; „Antrieb-07“ gegen „Antrieb 07“ hat den Abstand 1), der Jaccard-Koeffizient auf Wortmengen und weitere wie Jaro-Winkler.
+
+## Zeit: Synchronisation, Versatz und Resampling
+
+### Zeitbasis und Resampling
+
+Bevor Daten aus mehreren Quellen verglichen werden, muss die Zeitbasis geklärt sein: UTC, Zeitzone, Sommerzeit und der Uhrendrift der Geräte. Für die gemeinsame Analyse legt man ein gemeinsames Raster fest und tastet auf eine feste Abtastrate um. Beim Herunterabtasten ist ein Tiefpass nötig (Aliasing, Termin 1). Lücken markiert man, statt sie stillschweigend aufzufüllen.
+
+Für das Auffüllen stehen mehrere Verfahren zur Wahl. Der Mittelwert je Intervall glättet und verdichtet, verliert aber Spitzen. Das Halten des letzten Wertes erzeugt eine Treppenfunktion und passt zu Zuständen. Lineare Interpolation eignet sich für langsame, glatte Größen. Die Regel: Lücken nicht über längere Zeit stillschweigend interpolieren, denn Interpolation erfindet Verläufe, die vom wahren Signal abweichen können.
+
+![Abbildung 4.1: Lineare Interpolation und „letzten Wert halten“ erfinden Verläufe in einer Datenlücke.](../vorlesung/bilder/f04_resample.png)
+
+### Zeitversatz per Kreuzkorrelation
+
+Wenn zwei Geräte dasselbe Ereignis messen, ihre Uhren aber gegeneinander verschoben sind, hilft die Kreuzkorrelation: Man verschiebt ein Signal gegen das andere und sucht die Verschiebung, bei der die Übereinstimmung maximal wird. Die Voraussetzungen sind gleiche Abtastrate und ein gemeinsames Signal in beiden Aufzeichnungen. Man normiert vorher, damit die Amplitude nicht dominiert, dokumentiert den Versatz und korrigiert ihn. Vorsicht bei periodischen Signalen: Ein rein periodisches Signal liefert den Versatz nur modulo der Periode; erst ein einmaliges Ereignis, etwa eine Spitze, macht ihn eindeutig. Vor dem Einsatz an realen Daten prüft man das Verfahren an einem künstlich verschobenen Signal (Programme `zeitversatz.py`, `Zeitversatz.java`, `zeitversatz.cpp`).
+
+![Abbildung 4.2: Zeitversatz per Kreuzkorrelation: Das Maximum liefert den Versatz von 0,37 s (synthetische Daten).](../vorlesung/bilder/f04_xcorr.png)
+
+## Datenqualität: Fehlwerte, Ausreißer, Regeln
+
+### Fehlwerte
+
+Fehlende Werte sind nicht gleich fehlende Werte. Die Statistik unterscheidet drei Mechanismen. *MCAR* (Missing Completely At Random): Das Fehlen ist zufällig und unabhängig von allem, etwa ein zufälliger Paketverlust. *MAR* (Missing At Random): Das Fehlen hängt von beobachteten Größen ab, zum Beispiel fällt ein Sensor bei hoher Last häufiger aus. *MNAR* (Missing Not At Random): Das Fehlen hängt vom fehlenden Wert selbst ab, etwa wenn ein Sensor bei sehr hohen Temperaturen aussetzt; das ist kritisch, weil jede Auffüllung die Ursache verfehlt. Das Fehlen hat oft selbst Informationswert, denn ein Sensor fällt aus, weil etwas passiert. Eine Fehlwertmaske als zusätzliches Merkmal kann deshalb nützlicher sein als das Auffüllen.
+
+![Abbildung 4.3: Muster fehlender Werte (synthetisch): Blöcke deuten auf Geräteausfall, verstreute Einzelwerte auf Übertragungsverluste, die Häufung bei „Drehzahl“ auf wertabhängiges Fehlen.](../vorlesung/bilder/f04_missing.png)
+
+Die Verfahren im Überblick: Löschen von Zeilen oder Fenstern ist einfach, verliert aber Daten und verzerrt. Median oder Mittelwert als konstanter Ersatz ist robust, verzerrt aber die Verteilung. Vorwärtsfüllen passt zu Zuständen, friert aber Werte ein. Interpolation passt zu glatten Größen. Modellbasierte Verfahren sind mächtiger, setzen aber Annahmen voraus. Jede Maßnahme wird begründet und dokumentiert.
+
+### Ausreißer und der Hampel-Filter
+
+Ausreißer erkennt man robust mit Median und Median der absoluten Abweichung (MAD) statt Mittelwert und Standardabweichung, weil diese selbst von den Ausreißern verzerrt würden. Der *Hampel-Filter* vergleicht jeden Wert mit dem Median seines Fensters: Liegt die Abweichung über der Schwelle mal skalierter MAD (der Faktor 1,4826 macht den MAD bei Normalverteilung der Standardabweichung vergleichbar), wird der Punkt markiert. Zwei Regeln sind wichtig. Das Fenster muss kürzer sein als die typische Ereignisdauer, sonst werden echte Ereignisse „geglättet“. Und man markiert, statt stillschweigend zu löschen, denn ein „Ausreißer“ kann der gesuchte Fehler sein. Die Entscheidung trifft man gemeinsam mit der Fachseite. Die Schwelle ist ein Hyperparameter: In der Beispielabbildung markieren Fensterlänge 21 und Schwelle 6 genau die fünf eingebauten Spitzen, Fensterlänge 15 und Schwelle 3 dagegen 29 Punkte.
+
+![Abbildung 4.4: Hampel-Filter an einem synthetischen Signal mit fünf Spitzen.](../vorlesung/bilder/f04_hampel.png)
+
+Weitere Auffälligkeiten lassen sich einfach prüfen: Sättigung (Anteil der Werte am Messbereichsrand; mehr als wenige Promille ist verdächtig), Flatlines (konstanter Wert über ein Fenster, Sensor ausgefallen oder eingefroren) und Sprünge (sehr große Differenzen aufeinanderfolgender Werte).
+
+### Validierungsregeln als Code
+
+Qualität wird nicht „angesehen“, sondern geprüft. Dazu schreibt man Regeln als Daten, etwa Wertebereich je Kanal, Monotonie des Zeitstempels, maximale Lücke, erlaubte Zustände. Eine Regel, die fehlschlägt, stoppt die Pipeline, statt falsche Daten zu laden. Bibliotheken wie pandera oder Great Expectations bieten Ähnliches. Schwellenwerte wie −50 bis 50 A sind Beispiele und müssen aus dem Messbereich begründet werden. Qualitätsmaße selbst sind ebenfalls Kennzahlen: Fehlquote je Kanal und Zeitfenster, Anteil der Ausreißer, Duplikate und Sprünge (Programm `regeln.py` mit Java- und C++-Fassung; aktuelle Forschung dazu: SHoTClean, SIGMOD 2026, für multivariate Zeitreihen).
+
+## Robuste Pipelines
+
+### Idempotenz und Inkrement
+
+Eine Pipeline ist *idempotent*, wenn ein zweiter Lauf mit denselben Daten das Ergebnis nicht verändert, es also kein Doppelladen gibt. Sie arbeitet *inkrementell*, wenn nur neue oder geänderte Daten verarbeitet werden (Wasserzeichen, Änderungszeit). Und sie arbeitet in *atomaren Schritten*: Man schreibt in temporäre Bereiche und tauscht erst nach erfolgreicher Prüfung aus. Jede Funktion der Pipeline ist einzeln testbar, Aufrufe werden protokolliert (Quelle, Zeilenzahlen, Dauer, Commit). Das Pipeline-Skelett `pipeline.py` zeigt die Struktur.
+
+### Lineage und Orchestrierung
+
+*Data Lineage* (Provenienz) beantwortet die Frage: Woher stammt dieser Wert, wie wurde er verändert, mit welcher Version? Sie wird auf den Ebenen Datensatz, Tabelle, Spalte und Prozessschritt (mit Code-Version) geführt; das W3C-Modell PROV und Werkzeuge wie OpenLineage unterstützen das.
+
+Die *Orchestrierung* beschreibt Aufgaben als gerichteten azyklischen Graphen (DAG): Extrahieren, Prüfen, Transformieren, Laden, mit Abhängigkeiten. Ein Scheduler startet zeitgesteuert oder durch Ereignisse und wiederholt bei Fehlern (Retry). Beispiele sind Apache Airflow oder Dagster.
+
+## Prozessmodelle und Metadatenstandards
+
+### CRISP-DM und Alternativen
+
+Das Referenzmodell CRISP-DM (Wirth, Hipp 2000) gliedert Projekte in sechs Phasen: Business Understanding (Ziel, Erfolgskriterien, Randbedingungen), Data Understanding (sammeln, beschreiben, prüfen), Data Preparation (auswählen, bereinigen, integrieren, Merkmale bilden), Modeling, Evaluation und Deployment. Entscheidend ist, dass das Modell *iterativ* ist: Rücksprünge zur Datenaufbereitung sind der Normalfall, nicht der Fehlerfall. Alternativen sind der KDD-Prozess (Auswahl, Vorverarbeitung, Transformation, Data Mining, Interpretation), SEMMA und neuere Prozesse, die MLOps, Datenmonitoring und Governance ergänzen. Im Modul bildet CRISP-DM das Gerüst der Prozesskette.
+
+### Verwaltungsschale und OPC UA
+
+Die *Asset Administration Shell* (AAS, Verwaltungsschale) beschreibt ein Gerät digital mit Submodellen: Typenschild, technische Daten, Dokumentation, Zeitreihen. Typisierte Eigenschaften tragen eindeutige Namen, und semantische Identifikatoren verweisen auf Definitionen. In Datenräumen wie Manufacturing-X wird die Verwaltungsschale zusammen mit weiteren Bausteinen genutzt, damit Partner Daten wiederfinden und verstehen. OPC UA liefert den Gegenpart für die Maschinenkommunikation: Knoten (Objekte, Variablen, Methoden, Typen) in einem Adressraum, ein Informationsmodell, das über Companion Specifications branchenweit standardisiert werden kann, und Kommunikation per Client-Server und Publish/Subscribe.
+
+Zum Abschluss die Checkliste der Integrationsfallen: Zeitzonen und Sommerzeit (alles in UTC speichern), Einheiten (SI-Einheit im Spaltennamen oder in den Metadaten), Dubletten nach Wiederholungsübertragung, Labeldaten mit anderem Zeitbezug als die Signale, und Schema-Änderungen der Quelle ohne Benachrichtigung.
+
+## Zusammenfassung
+
+- Integration scheitert häufiger an Zeit, Einheiten und Semantik als an Technik. Rohdaten bleiben unverändert; alles Abgeleitete ist Code.
+- Der Zeitversatz wird per Kreuzkorrelation geschätzt, vor dem Resampling braucht man einen Tiefpass.
+- Fehlwerte werden nach MCAR, MAR und MNAR eingeordnet; Ausreißer markiert man robust (Median, MAD) statt sie zu löschen.
+- Qualitätskennzahlen und Validierungsregeln als Code machen Mängel sichtbar und stoppen fehlerhafte Pipelines.
+- CRISP-DM strukturiert den Gesamtprozess und fordert Iteration; standardisierte Metadaten (AAS, OPC UA) ermöglichen Wiederverwendung.
+
+## Selbsttest
+
+::: {.callout-tip collapse="true"}
+## Aufgabe 1: Wann bevorzugen Sie ELT gegenüber ETL? Nennen Sie zwei Gründe.
+Wenn Rohdaten für spätere, noch unbekannte Fragestellungen erhalten bleiben sollen, und wenn das Zielsystem (Lakehouse, Cloud-Warehouse) die Rechenlast leistungsfähig tragen kann. Außerdem lassen sich Transformationen dort als Code versionieren und wiederholen.
+:::
+
+::: {.callout-tip collapse="true"}
+## Aufgabe 2: Wie schätzen Sie den Zeitversatz zweier Messgeräte, und wie prüfen Sie das Ergebnis?
+Per Kreuzkorrelation normierter Signale mit gleicher Abtastrate; das Maximum liefert den Versatz. Prüfung an einem künstlich verschobenen Signal und durch ein einmaliges Ereignis, das den Versatz bei periodischen Signalen eindeutig macht.
+:::
+
+::: {.callout-tip collapse="true"}
+## Aufgabe 3: Worin unterscheiden sich MCAR, MAR und MNAR, und warum ist MNAR kritisch?
+MCAR: Fehlen unabhängig von allem. MAR: Fehlen hängt von beobachteten Größen ab. MNAR: Fehlen hängt vom fehlenden Wert selbst ab. Bei MNAR bleibt jede Auffüllung verzerrt, weil die Ursache nicht beobachtbar ist.
+:::
+
+::: {.callout-tip collapse="true"}
+## Aufgabe 4: Was bedeutet Idempotenz einer Pipeline?
+Ein zweiter Lauf mit denselben Eingabedaten ändert das Ergebnis nicht: kein Doppelladen, deterministische Ausgabe. Man erreicht das durch eindeutige Schlüssel, Wasserzeichen und atomares Austauschen von Ergebnissen.
+:::
+
+::: {.callout-tip collapse="true"}
+## Aufgabe 5: Warum ist beim Hampel-Filter das Markieren dem Löschen vorzuziehen?
+Ein Ausreißer kann das gesuchte Ereignis sein (zum Beispiel ein Lagerschaden). Die Entscheidung über Entfernen oder Behalten gehört zusammen mit der Fachseite getroffen und dokumentiert.
+:::
+
+## Literatur und Quellen
+
+- Han, Kamber: *Data Mining: Concepts and Techniques*.
+- Wirth, Hipp: *CRISP-DM: Towards a standard process model for data mining* (2000)†.
+- Whang et al.: *Data collection and quality challenges in deep learning: a data-centric AI perspective*, VLDB Journal 2023†.
+- *SHoTClean*, SIGMOD 2026: Bereinigung multivariater Zeitreihen.
+
+Mit † markierte Quellen sind vor der Weitergabe zu verifizieren.

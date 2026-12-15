@@ -1,12 +1,158 @@
 ---
 title: "Termin 7 · Klassifikation und Evaluation"
-subtitle: "Lernskript: alle Folien als eine Seite zum Nachlesen, Durchsuchen und Drucken"
+subtitle: "Lernskript"
 format:
   html:
     toc: true
     toc-depth: 2
+    number-sections: true
 ---
 
-[▶ Folien](../vorlesung/vl07.html) · [⬇ PDF](../vorlesung/downloads/vl07.pdf) · [⬇ PPTX](../vorlesung/downloads/vl07.pptx)
+[▶ Folien](../vorlesung/vl07.html) · [📄 Folien als Anhang](folien-vl07.html) · [🧩 Lernpfad 7](../uebung/ub07.html) · [🛠 Praktikum Blatt 4](../praktikum/blatt4.html) · [📚 Tutorials](../tutorials/index.html)
 
-{{< include ../vorlesung/_vl07-inhalt.qmd >}}
+::: {.callout-note}
+## Leitfrage
+Wie bewertet man einen Klassifikator so, dass die Zahl im Bericht auch im Feld gilt?
+:::
+
+**Lernziele.** Sie können die ML-Pipeline in der richtigen Reihenfolge aufbauen (erst teilen, dann transformieren und lernen); Bias und Varianz einordnen; die wichtigsten Klassifikationsverfahren (Bäume, Ensembles, SVM, lineare Modelle, neuronale Netze, ROCKET) erklären und vergleichen; Zufalls- und Gruppensplit unterscheiden und Datenleckage erkennen; Kreuzvalidierung, Hyperparametersuche und verschachtelte Validierung korrekt einsetzen; Metriken berechnen, Kosten und Schwellenwerte bestimmen; Kalibrierung, Unsicherheit und Erklärbarkeit beurteilen; und Fehleranalysen und Robustheitstests durchführen.
+
+## Die ML-Pipeline und das Leckage-Problem
+
+### Reihenfolge schützt vor Leckage
+
+Eine Klassifikationspipeline hat feste Schritte: Daten teilen, Merkmale transformieren (skalieren, auswählen), Modell lernen, bewerten. Die Reihenfolge ist keine Formalität. *Erst teilen, dann transformieren und lernen*: Jeder Schritt, der Parameter aus Daten schätzt, darf nur Trainingsdaten sehen, sonst gelangen Informationen aus dem Test in das Modell.
+
+Die Problemtypen sind Klassifikation (eine Klasse, etwa den Lagerzustand), Regression (eine Zahl, etwa die Restlebensdauer), Anomalieerkennung (ein Score) und Prognose (eine Zeitreihe).
+
+### Bias und Varianz
+
+Der Gesamtfehler zerfällt in Bias² (systematischer Fehler, das Modell ist zu einfach: Unteranpassung), Varianz (Empfindlichkeit gegenüber den Trainingsdaten, das Modell ist zu flexibel: Überanpassung) und unvermeidbares Rauschen. Die Kunst besteht darin, den Punkt zu finden, an dem die Summe minimal ist; Lernkurven zeigen, auf welcher Seite man steht. Bei Überanpassung ist der Trainingsfehler klein und der Validierungsfehler groß und weit davon entfernt; bei Unteranpassung sind beide hoch und liegen nahe beieinander.
+
+### Zufallssplit gegen Gruppensplit
+
+Das wichtigste Kapitel des Moduls zur Evaluation beginnt mit einem Experiment. Fenster einer Messreihe sehen sich sehr ähnlich, denn sie stammen von derselben Maschine, demselben Aufbau und demselben Betriebspunkt. Verteilt ein Zufallssplit solche Fenster auf Training und Test, „erkennt“ das Modell nicht den Zustand, sondern die Messreihe, weil jede einen eigenen Fingerabdruck hat. Im Experiment mit synthetischen Messreihen (40 Reihen mit je 30 Fenstern) erreicht ein Random Forest beim Zufallssplit ein macro-F1 von 0,99, beim Gruppensplit nur 0,52, also kaum mehr als Raten.
+
+Beim *Gruppensplit* stammen die Testdaten aus anderen Läufen oder Maschinen. Er misst die Verallgemeinerung auf Neues, liefert realistische, oft deutlich niedrigere Ergebnisse und entspricht dem Einsatz im Feld. Die Kernaussage: Nicht die Modellkomplexität, sondern die Split-Strategie entscheidet über die Aussagekraft. Im Praktikum (Versuch 4) wiederholen Sie dieses Experiment mit Ihren Daten (Programm `leckage_experiment.py`).
+
+![Abbildung 7.1: Leckage im Experiment: Zufallssplit liefert 0,99, Gruppensplit nur 0,52 (macro-F1, synthetische Messreihen).](../vorlesung/bilder/f07_leakage.png)
+
+## Verfahren im Detail
+
+Auf tabellarischen Daten schlagen Baumverfahren Deep Learning häufig (Grinsztajn et al., NeurIPS 2022). Deshalb gilt immer: mit einer einfachen Baseline beginnen.
+
+### Entscheidungsbaum
+
+Ein Baum teilt die Daten mit Schwellen auf Merkmalen, die Blätter liefern die Klasse. Die Güte einer Teilung misst die *Gini-Unreinheit* 1 − Σp² (für p = (0,9; 0,1) ergibt sich 0,18) oder die *Entropie* −Σ p · log₂ p (hier etwa 0,47 Bit). Je reiner die Töchterknoten, desto besser. Ein Baum der Tiefe 3 ist als erklärbare Baseline oft ausreichend, seine Regeln lassen sich als Text in der Fachdiskussion prüfen: Passen Merkmale und Schwellen zur Physik? (Programm `baum_lesen.py`.)
+
+### Ensembles: Random Forest und Gradient Boosting
+
+Ein *Random Forest* trainiert viele Bäume auf Bootstrap-Stichproben und lässt sie abstimmen (*Bagging*); an jedem Knoten steht nur eine zufällige Teilmenge der Merkmale zur Wahl, typischerweise die Wurzel aus der Zahl der Merkmale. Das senkt die Varianz, ohne den Bias zu erhöhen. Der Out-of-Bag-Fehler liefert eine Schätzung ohne eigenen Testsatz, *aber nur dann ehrlich, wenn Fenster derselben Messreihe nicht gemischt werden*.
+
+*Gradient Boosting* baut Bäume nacheinander, jeder korrigiert den Fehler (den Gradienten der Verlustfunktion) der bisherigen Summe. Wichtige Stellschrauben sind Lernrate, Zahl und Tiefe der Bäume, Teilstichprobe und Regularisierung. Es ist auf tabellarischen Daten meist die stärkste klassische Wahl, neigt aber bei zu vielen Bäumen und zu hoher Lernrate zur Überanpassung.
+
+### SVM, lineare Modelle und k-Nächste-Nachbarn
+
+Eine Support Vector Machine sucht die Trennebene mit maximalem Rand; die nächsten Beispiele heißen Stützvektoren. Der Parameter C steuert die Toleranz für Fehlklassifikationen (kleines C bedeutet weicher Rand), und ein Kernel, etwa RBF mit dem Parameter γ, erlaubt nichtlineare Grenzen. Die logistische Regression, p = σ(w·x + b), liefert Wahrscheinlichkeiten und interpretierbare Koeffizienten. k-Nächste-Nachbarn klassifizieren nach den ähnlichsten Beispielen, sind einfach, aber auf unskalierten Merkmalen und in hohen Dimensionen schwach. Einfache Modelle sind die Referenz: Komplexere müssen ihren Mehrwert gegenüber ihnen belegen.
+
+### Neuronale Netze und ROCKET
+
+Neuronale Netze bestehen aus Schichten, die eine gewichtete Summe bilden und eine Aktivierung (etwa ReLU) anwenden; die Ausgabe nutzt Softmax für Klassen. Der Verlust ist die Kreuzentropie, optimiert wird mit Adam oder SGD mit Momentum, und man überwacht den Verlust auf Validierungsdaten, um früh abzubrechen. Für Vibrationsfenster eignet sich ein eindimensionales CNN: Faltungen lernen Filter über die Zeitachse, Global Pooling macht das Modell unabhängig von der Länge, und es braucht wenige Parameter, was für die Edge-Ausführung (Termin 10) günstig ist (Programm `cnn_keras.py`).
+
+*ROCKET* und MiniRocket gehen einen anderen Weg: Tausende zufällige Faltungskerne (zufällige Länge, Gewichte, Dilatation und Bias) erzeugen je Kern wenige Merkmale, etwa den Anteil positiver Werte (PPV) und das Maximum; darauf trainiert man einen einfachen linearen Klassifikator (Ridge). Das ist schnell und auf Zeitreihen oft erstaunlich stark.
+
+## Evaluation: Splits, Kreuzvalidierung, Hyperparameter
+
+### Kreuzvalidierung
+
+Bei der Kreuzvalidierung wird mehrfach in Training und Validierung geteilt. `KFold` teilt zufällig und setzt unabhängige Beispiele voraus. `StratifiedKFold` erhält das Klassenverhältnis je Teil. `GroupKFold` hält Gruppen immer auf einer Seite und ist für Messreihen und Maschinen Pflicht; `StratifiedGroupKFold` kombiniert beides. Für Zeitreihen mit Prognosecharakter kommt der zeitlich vorwärts gerichtete Split hinzu (Termin 9).
+
+### Hyperparameter und verschachtelte Validierung
+
+Hyperparameter werden mit Rastersuche (alle Kombinationen, teuer), zufälliger Suche (oft effizienter) oder Bayesscher Optimierung (etwa Optuna) gewählt. Wer sie auf den Testfolds auswählt und dort berichtet, überschätzt die Leistung. Die Lösung ist die *verschachtelte Kreuzvalidierung*: Die innere Schleife wählt Parameter, die äußere bewertet die gesamte Auswahlprozedur, mit Gruppen in beiden Schleifen. Praktisch steckt die Skalierung in der Pipeline (keine Leckage), die Gruppen werden an die Suche übergeben, und der Testsatz wird nur einmal mit dem besten Modell verwendet (Programm `pipeline_gruppensuche.py`). Ergebnisse berichtet man als Mittelwert und Streuung über die Folds.
+
+![Abbildung 7.2: Lernkurve mit Gruppenvalidierung: Das Training ist fehlerfrei, die Validierung bleibt bei etwa 0,6, das Modell lernt Messreihen statt Zustände.](../vorlesung/bilder/f07_learning.png)
+
+## Metriken, Kosten und Schwellenwerte
+
+### Definitionen und Rechenbeispiel
+
+Aus der Konfusionsmatrix (TP, FP, FN, TN) folgen die Kennzahlen: *Precision* = TP / (TP + FP) ist der Anteil echter Defekte unter den Alarmen; *Recall* (Sensitivität) = TP / (TP + FN) ist der Anteil erkannter Defekte; *Spezifität* = TN / (TN + FP) ist der Anteil richtig erkannter Gesunder; *F1* ist das harmonische Mittel aus Precision und Recall, also 2 · P · R / (P + R).
+
+Ein Rechenbeispiel zeigt, warum Accuracy täuscht. Von 1 000 Fenstern sind 50 defekt. Das Modell liefert TP = 40, FN = 10, FP = 20, TN = 930. Die Accuracy beträgt (40 + 930) / 1 000 = 0,970. Die Precision ist 40 / 60 ≈ 0,667, der Recall 40 / 50 = 0,80, das F1 ≈ 0,727 und die Spezifität 930 / 950 ≈ 0,979. Die Accuracy von 97 % klingt stark; jedes dritte Alarmsignal ist jedoch falsch, und jeder fünfte Defekt wird verpasst. Bei einem Defektanteil von 1 % erreicht sogar „immer gesund“ 99 % Accuracy bei 0 % Recall.
+
+![Abbildung 7.3: Konfusionsmatrix und Kennzahlen des Zahlenbeispiels.](../vorlesung/bilder/f07_confusion.png)
+
+Bei mehreren Klassen unterscheidet man *macro* (Metrik je Klasse, dann ungewichtet mitteln: seltene Klassen zählen voll), *micro* (Zählwerte aller Klassen zusammenfassen: häufige Klassen dominieren) und *weighted* (Mittelung nach Klassenhäufigkeit).
+
+### ROC und Precision-Recall
+
+Die *ROC-Kurve* trägt den Recall gegen die Falsch-Positiv-Rate über alle Schwellen auf; die Fläche (AUC) ist die Wahrscheinlichkeit, einen Defekt höher zu bewerten als ein gesundes Fenster. Bei seltenen Defekten ist die *Precision-Recall-Kurve* aussagekräftiger. Ein synthetischer Datensatz mit 3 % Defekten zeigt es: Die ROC-AUC von 0,90 wirkt gut, die durchschnittliche Precision beträgt nur 0,32.
+
+![Abbildung 7.4: ROC- und Precision-Recall-Kurve bei 3 % Defekten (synthetisch).](../vorlesung/bilder/f07_rocpr.png)
+
+### Kosten bestimmen die Schwelle
+
+Die Standardschwelle 0,5 ist selten richtig. Kostet ein verpasster Defekt 5 000 € und ein Fehlalarm 200 €, lohnt der Alarm, wenn p · 5 000 größer ist als (1 − p) · 200, also ab p > 200 / (200 + 5 000) ≈ 0,038. In einer Simulation mit kalibrierten Wahrscheinlichkeiten liegt das Kostenminimum bei 0,037, nahe dem theoretischen Wert; die Standardschwelle 0,5 ist deutlich teurer. Die Rechnung setzt kalibrierte Wahrscheinlichkeiten voraus.
+
+![Abbildung 7.5: Kosten über der Alarmschwelle (Simulation): Minimum bei 0,037.](../vorlesung/bilder/f07_cost.png)
+
+## Kalibrierung, Unsicherheit, Fehleranalyse und Erklärung
+
+### Kalibrierung und konforme Vorhersage
+
+Ein Modell ist *kalibriert*, wenn die vorhergesagte Wahrscheinlichkeit der beobachteten Häufigkeit entspricht. Das prüft man mit dem Zuverlässigkeitsdiagramm und dem Brier-Score; als Korrektur dienen die Platt-Skalierung oder die isotonische Regression. Die *konforme Vorhersage* liefert statt einer Einzelklasse Vorhersagemengen, die mit vorgegebener Wahrscheinlichkeit (zum Beispiel 95 %) die richtige Klasse enthalten; ein Kalibrierungsdatensatz bestimmt die Schwelle für den Nichtkonformitätswert.
+
+![Abbildung 7.6: Zuverlässigkeitsdiagramm (synthetisch). Das übermütige Modell liegt unter der Diagonalen, das kalibrierte folgt ihr.](../vorlesung/bilder/f07_calibration.png)
+
+### Fehleranalyse und Robustheit
+
+Eine gute Fehleranalyse fragt systematisch: Welche Klassen werden verwechselt, und passt das physikalisch? Wie sehen Signale und Spektren der falsch klassifizierten Fenster aus? Wie verhalten sich die Metriken in *Slices* (je Betriebspunkt, Maschine, Sensor)? Robustheit prüft man mit *Leave-one-machine-out* (Übertragung auf eine neue Maschine), mit Störungen (Rauschen, Amplitudenänderung, Zeitverschiebung, Sensorposition) und mit Betriebspunkten, die nicht im Training waren.
+
+### Erklärbarkeit
+
+Die globale Wichtigkeit liefern Permutation Importance und Baum-Importance (bei korrelierten Merkmalen verzerrt). Lokale Erklärungen einzelner Vorhersagen liefern SHAP-Werte. Entscheidend ist die physikalische Plausibilität: Eine Erklärung, die auf die Messreihen-ID zeigt, ist ein Leckage-Alarm, keine Erkenntnis. Ergebnisse gehören in eine Berichtstabelle, bei der alle Werte aus denselben Folds stammen; die Zufallssplit-Zeile dient nur der Leckage-Demonstration.
+
+## Zusammenfassung
+
+- Zufällige Splits überhöhen Ergebnisse; Gruppen- oder Maschinensplits sind bei Fenstern Pflicht.
+- Skalierung und Merkmalsauswahl gehören in die Pipeline innerhalb der Kreuzvalidierung; Hyperparameter werden verschachtelt gewählt.
+- Bei seltenen Defekten zählen F1, Recall und PR-AUC statt Accuracy.
+- Kalibrierung und kostenbasierte Schwellen verbinden Modelle mit Betriebskosten.
+- Erklärungen müssen physikalisch plausibel sein; Robustheit wird mit Leave-one-machine-out geprüft.
+
+## Selbsttest
+
+::: {.callout-tip collapse="true"}
+## Aufgabe 1: Warum bringt ein Zufallssplit bei Fenstern derselben Messreihe zu gute Ergebnisse?
+Fenster einer Reihe sind fast identisch (gleicher Aufbau, gleicher Betriebspunkt). Das Modell erkennt die Reihe wieder statt den Zustand zu lernen; der Test misst Wiedererkennung, nicht Verallgemeinerung.
+:::
+
+::: {.callout-tip collapse="true"}
+## Aufgabe 2: Berechnen Sie Precision, Recall und F1 für TP = 30, FP = 10, FN = 20.
+Precision = 30/40 = 0,75; Recall = 30/50 = 0,60; F1 = 2 · 0,75 · 0,60 / 1,35 ≈ 0,667.
+:::
+
+::: {.callout-tip collapse="true"}
+## Aufgabe 3: Wie bestimmen Sie die kostenoptimale Schwelle?
+Alarm, wenn p · K_verpasst > (1 − p) · K_Fehlalarm, also p > K_FA / (K_FA + K_verpasst). Das setzt kalibrierte Wahrscheinlichkeiten voraus; sonst wird die Schwelle empirisch über die Kosten auf Validierungsdaten gesucht.
+:::
+
+::: {.callout-tip collapse="true"}
+## Aufgabe 4: Wozu dient die verschachtelte Kreuzvalidierung?
+Die innere Schleife wählt Hyperparameter, die äußere bewertet das gesamte Vorgehen auf ungesehenen Folds. Damit bleibt die Auswahl selbst frei von Testinformation.
+:::
+
+::: {.callout-tip collapse="true"}
+## Aufgabe 5: Warum ist die ROC-AUC bei seltenen Defekten irreführend?
+Die Falsch-Positiv-Rate bezieht sich auf die sehr große Zahl Gesunder und bleibt klein, selbst wenn viele Alarme falsch sind. Die PR-Kurve zeigt die Precision direkt.
+:::
+
+## Literatur und Quellen
+
+- Grinsztajn et al.: *Why do tree-based models still outperform deep learning on tabular data?*, NeurIPS 2022†.
+- Dempster et al.: *ROCKET*, DMKD 2020†; *MiniRocket*, KDD 2021†.
+- Ismail Fawaz et al.: *Deep learning for time series classification: a review*†.
+- Lundberg, Lee: *A Unified Approach to Interpreting Model Predictions* (SHAP)†.
+
+Mit † markierte Quellen sind vor der Weitergabe zu verifizieren.

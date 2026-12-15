@@ -1,7 +1,11 @@
 ---
-title: "Übung 5: Pipeline und Speicherformate"
-subtitle: "Termin 5 · Modul 11M2000"
+title: "Lernpfad 5: Pipeline und Speicherformate"
+subtitle: "Termin 5 · Modul 11M2000 · freiwillig, keine Abgabe"
 ---
+
+[▶ Folien](../vorlesung/vl05.html) · [📖 Kapitel 5](../skript/vl05.html) · [🛠 Praktikum](../praktikum/index.html) · [📚 Tutorials](../tutorials/index.html)
+
+**Dauer:** ca. 50 Minuten · **Voraussetzung:** Kapitel 5 des Lernskripts gelesen · **Freiwillig:** keine Abgabe, aber die beste Vorbereitung auf das Praktikum.
 
 **Lernziele:** Parquet; Analytische Abfrage mit DuckDB; Sternschema mit Zeitgültigkeit; Merkle-Baum; Lake oder Warehouse.
 
@@ -16,6 +20,15 @@ Schreibe die Messdaten als Parquet und vergleiche die Größe mit der CSV.
 `df.to_parquet`
 :::
 
+::: {.callout-note collapse="true"}
+## Ergebniskontrolle
+Mit den Daten dieses Moduls (feste Startwerte) liefert die Musterlösung:
+
+```text
+CSV 577 kB -> Parquet 383 kB (Faktor 1.5)
+```
+:::
+
 ## Aufgabe 2: DuckDB
 
 Aggregiere je 5-s-Block direkt auf der Parquet-Datei mit DuckDB-SQL.
@@ -23,6 +36,15 @@ Aggregiere je 5-s-Block direkt auf der Parquet-Datei mit DuckDB-SQL.
 ::: {.callout-tip collapse="true"}
 ## Hinweis
 `duckdb.sql("SELECT ... FROM 'datei.parquet'")`
+:::
+
+::: {.callout-note collapse="true"}
+## Ergebniskontrolle
+Mit den Daten dieses Moduls (feste Startwerte) liefert die Musterlösung:
+
+```text
+[(0, 5000, 5.001, 6.5), (1, 4999, 5.003, 6.5), (2, 5000, 4.999, 10.0), (3, 4970, 4.997, 6.5)]
+```
 :::
 
 ## Aufgabe 3: Sternschema
@@ -34,6 +56,15 @@ Modelliere eine Sensordimension mit Zeitgültigkeit (SCD Typ 2, Firmwarewechsel 
 Join über Gültigkeitsintervall
 :::
 
+::: {.callout-note collapse="true"}
+## Ergebniskontrolle
+Mit den Daten dieses Moduls (feste Startwerte) liefert die Musterlösung:
+
+```text
+[('1.0', 9899, 0.609), ('1.1', 9970, 0.876)]
+```
+:::
+
 ## Aufgabe 4: Merkle-Baum
 
 Baue einen Merkle-Baum über fünf Ereignisse, erzeuge einen Nachweis für das dritte und prüfe ihn, auch mit manipuliertem Inhalt.
@@ -43,6 +74,15 @@ Baue einen Merkle-Baum über fünf Ereignisse, erzeuge einen Nachweis für das d
 SHA-256; bei ungerader Zahl letzten Hash duplizieren
 :::
 
+::: {.callout-note collapse="true"}
+## Ergebniskontrolle
+Mit den Daten dieses Moduls (feste Startwerte) liefert die Musterlösung:
+
+```text
+Nachweis für T3: 3 Hashes; gültig: True | manipuliert: False
+```
+:::
+
 ## Aufgabe 5: Architektur
 
 Entscheide für das Szenario: was gehört in den Lake, was ins Warehouse? Begründe in zwei Sätzen.
@@ -50,6 +90,15 @@ Entscheide für das Szenario: was gehört in den Lake, was ins Warehouse? Begrü
 ::: {.callout-tip collapse="true"}
 ## Hinweis
 Rohdaten vs. kuratierte Kennzahlen
+:::
+
+::: {.callout-note collapse="true"}
+## Ergebniskontrolle
+Mit den Daten dieses Moduls (feste Startwerte) liefert die Musterlösung:
+
+```text
+Entscheidung: Rohdaten im Lake (Parquet, günstig, schemaflexibel), kuratierte Kennzahlen im Warehouse (Sternschema, BI-fähig).
+```
 :::
 
 

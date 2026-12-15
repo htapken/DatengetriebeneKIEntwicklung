@@ -1,0 +1,66 @@
+---
+title: "Tutorial: scikit-learn: Pipeline, Gruppen-Splits und Metriken"
+subtitle: "Termine 6, 7 und 8 · ca. 30 Minuten · freiwillig"
+---
+
+[Tutorials](index.html) · [📖 Lernskript](../skript/vl01.html) · [🧩 Übungen: Lernpfad 7](../uebung/index.html) · [🛠 Praktikum](../praktikum/index.html)
+
+scikit-learn bündelt Vorverarbeitung und Modell in einer `Pipeline`. Das verhindert Leckage bei der Skalierung. Mit `GroupKFold` trennen Sie Messreihen sauber, und die Metrikfunktionen liefern die Kennzahlen aus Termin 7.
+
+## Das Programm
+
+[tutorial_sklearn.py](../code/python/tutorial_sklearn.py){download="tutorial_sklearn.py"} (vollständig und lauffähig, aus dem Projektordner mit `python code/python/tutorial_sklearn.py` bzw. `pytest -q code/python/tutorial_sklearn.py` aufrufen)
+
+```python
+"""Tutorial scikit-learn: Pipeline, GroupKFold, Metriken, Kalibrierung.
+Aufruf: python code/python/tutorial_sklearn.py"""
+from pathlib import Path
+import numpy as np
+import pandas as pd
+from sklearn.calibration import CalibratedClassifierCV
+from sklearn.ensemble import RandomForestClassifier
+from sklearn.linear_model import LogisticRegression
+from sklearn.metrics import classification_report, f1_score
+from sklearn.model_selection import GroupKFold, cross_val_predict
+from sklearn.pipeline import make_pipeline
+from sklearn.preprocessing import StandardScaler
+
+m = pd.read_csv(Path(__file__).resolve().parents[2] / "uebung" / "daten" / "lager_merkmale.csv")
+X, y, gruppen = m[["rms", "crest", "kurtosis", "huellkurve_peak"]], m["zustand"], m["messreihe"]
+
+# 1. Pipeline: Skalierung wird in jedem Fold nur auf den Trainingsdaten gelernt
+modelle = {
+    "logistische Regression": make_pipeline(StandardScaler(), LogisticRegression(max_iter=1000)),
+    "Random Forest": RandomForestClassifier(n_estimators=200, random_state=0),
+}
+
+# 2. Gruppen-Kreuzvalidierung: keine Messreihe liegt in Training und Test
+cv = GroupKFold(n_splits=4)
+for name, modell in modelle.items():
+    pred = cross_val_predict(modell, X, y, cv=cv, groups=gruppen)
+    print(f"{name}: macro-F1 {f1_score(y, pred, average='macro'):.2f}")
+
+# 3. Bericht je Klasse für das bessere Modell
+print(classification_report(y, cross_val_predict(modelle["Random Forest"], X, y, cv=cv, groups=gruppen), digits=2))
+
+# 4. Kalibrierung: Wahrscheinlichkeiten per Platt-Skalierung korrigieren (ebenfalls mit Gruppen-Folds)
+folds = list(GroupKFold(n_splits=3).split(X, y, gruppen))     # fertige Gruppen-Folds als Liste übergeben
+kal = CalibratedClassifierCV(RandomForestClassifier(n_estimators=200, random_state=0), method="sigmoid", cv=folds)
+kal.fit(X, y)
+print("Kalibriertes Modell, Klassen:", list(kal.classes_))
+```
+
+## Was Sie mitnehmen
+
+- Alles, was Parameter aus Daten lernt (Skalierung, Merkmalsauswahl, Imputation), gehört in die `Pipeline`.
+- `GroupKFold` braucht `groups`; ohne Gruppen mischt es Fenster derselben Messreihe und überschätzt die Güte.
+- `random_state` festlegen, sonst sind Ergebnisse nicht reproduzierbar.
+- Bei seltenen Klassen sind `average='macro'`, Recall und `average_precision_score` aussagekräftiger als Accuracy.
+
+## Zum Selbermachen
+
+Ersetzen Sie `GroupKFold` durch `KFold(shuffle=True)` und vergleichen Sie die Zahlen. Erklären Sie die Differenz.
+
+## Weiterlesen
+
+[scikit-learn User Guide: Cross-validation](https://scikit-learn.org/stable/modules/cross_validation.html), [Pipelines](https://scikit-learn.org/stable/modules/compose.html)

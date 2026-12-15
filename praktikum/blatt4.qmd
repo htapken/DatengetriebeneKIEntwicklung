@@ -1,0 +1,84 @@
+---
+title: "Praktikum Blatt 4: Klassifikation mit leckagefreier Evaluation"
+subtitle: "Versuch 4 · Termin 7 · Pflicht, mit Abgabe"
+---
+
+[◀ Blatt 3](blatt3.html) · [Praktikum-Übersicht](index.html) · [Blatt 5 ▶](blatt5.html)
+
+[▶ Folien Termin 7](../vorlesung/vl07.html) · [📖 Kapitel 7](../skript/vl07.html) · [🧩 Lernpfad 7](../uebung/ub07.html) · [📚 Tutorials](../tutorials/index.html)
+
+**Im Tandem** bzw. in Ihrer Gruppe (3 bis 4 Personen) · **Bearbeitung:** ca. 3 Stunden (Termin 7) plus Nacharbeit · **Abgabe:** bis Termin 8 als ZIP mit [Abgabebogen](downloads/Abgabebogen.docx){download="Abgabebogen.docx"}
+
+## Ziel
+
+Sie trainieren Baselines und ein zweites Modell auf der Feature-Tabelle, vergleichen Zufalls- und Gruppensplit, bewerten mit passenden Metriken, prüfen die Kalibrierung und deuten wichtige Merkmale physikalisch.
+
+**Daten:** [Feature-Tabelle lager_merkmale.csv](../uebung/daten/lager_merkmale.csv) · [Daten-Übersicht](../uebung/daten/erzeuge_daten.py){download="erzeuge_daten.py"}
+
+## Teilaufgaben
+
+| Schritt | Aufgabe | Ergebnis |
+|---|---|---|
+| 1 | Baselines: logistische Regression und Random Forest auf der Feature-Tabelle | Metriktabelle |
+| 2 | Zweites Modell: Gradient Boosting oder MiniRocket bzw. 1D-CNN | Vergleich |
+| 3 | Zufälligen Split und gruppierten Split gegenüberstellen | Leckage-Experiment |
+| 4 | macro-F1, PR-AUC, Konfusionsmatrix; Kalibrierung prüfen | Abbildungen |
+| 5 | Wichtige Merkmale deuten, physikalisch plausibilisieren | Kurzbericht |
+
+::: {.callout-important}
+## Nachweis
+Notebook mit Ergebnissen und Diskussion (2 Seiten); Abgabe bis Termin 8.
+:::
+
+## Hinweise zur Bearbeitung
+
+| Teil | Hinweis | Typischer Fehler |
+|---|---|---|
+| Baselines | logistische Regression und Random Forest mit festem Startwert | Skalierung vor dem Split |
+| Zweites Modell | Gradient Boosting oder MiniRocket, kleine Suche | Test zur Auswahl benutzt |
+| Leckage-Experiment | gleiche Modelle, zwei Splits | unterschiedliche Merkmale |
+| Kalibrierung | Zuverlässigkeitsdiagramm, ggf. `CalibratedClassifierCV` | auf Testdaten kalibriert |
+| Erklärung | Permutation Importance, physikalische Deutung | Artefaktmerkmale nicht erkannt |
+
+Das Leckage-Experiment liefert eine Tabelle der beiden Werte (Zufallssplit, Gruppensplit) mit Streuung und eine Interpretation in drei Sätzen.
+
+## Bewertungskriterien
+
+- **Methodik:** Split-Strategie begründet, Testdaten einmalig genutzt, keine Leckage in der Pipeline
+- **Vergleich:** mindestens eine einfache Baseline, Streuung über Folds angegeben
+- **Interpretation:** Zahlen eingeordnet (Kosten, Klassenverhältnis, Gruppengröße)
+- **Reproduzierbarkeit:** Zufallszahl-Startwert, Versionsstände, ausführbares Notebook
+- **Ehrlichkeit:** Schwächen und Grenzen werden benannt
+
+Bestanden, wenn alle Pflichtbestandteile vorliegen und die Kriterien in den Kernpunkten erfüllt sind †.
+
+::: {.callout-note}
+Ein schlechtes, aber sauber evaluiertes Ergebnis ist besser bewertet als ein gutes mit Leckage.
+:::
+
+## Fallstricke
+
+- Skalierung vor dem Split durchgeführt
+- Test zur Modellauswahl benutzt
+- Kalibrierung auf Testdaten
+- Artefaktmerkmale (Messreihen-ID, Dateiname) nicht erkannt
+
+## Vorlagen und Beispielprogramme
+
+[gruppen_split.py](../code/python/gruppen_split.py){download="gruppen_split.py"} · [leckage_experiment.py](../code/python/leckage_experiment.py){download="leckage_experiment.py"} · [pipeline_gruppensuche.py](../code/python/pipeline_gruppensuche.py){download="pipeline_gruppensuche.py"} · [modellvergleich.py](../code/python/modellvergleich.py){download="modellvergleich.py"}
+
+Weitere Programme: [alle Downloads](../downloads.html).
+
+## Abgabe
+
+**Inhalt der ZIP-Datei** `gruppeX_blatt4.zip`:
+
+- `versuch4.ipynb (ausführbar, mit Ausgaben)`
+- `metriken.csv`
+- `abbildungen/ (Konfusionsmatrix, PR-Kurve, Zuverlässigkeitsdiagramm)`
+- `bericht.pdf (2 Seiten)`
+- `Abgabebogen.docx` (ausgefüllt, siehe [Praktikum-Übersicht](index.html#abgabe))
+
+**Frist:** Termin 8. Das Zeichen † kennzeichnet organisatorische Vorgaben, die vor Semesterbeginn bestätigt werden.
+
+[Abgabebogen (Word)](downloads/Abgabebogen.docx){download="Abgabebogen.docx"}

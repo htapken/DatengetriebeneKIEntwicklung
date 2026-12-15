@@ -1,12 +1,154 @@
 ---
 title: "Termin 1 · Einführung: KI, Daten und Metadaten"
-subtitle: "Lernskript: alle Folien als eine Seite zum Nachlesen, Durchsuchen und Drucken"
+subtitle: "Lernskript"
 format:
   html:
     toc: true
     toc-depth: 2
+    number-sections: true
 ---
 
-[▶ Folien](../vorlesung/vl01.html) · [⬇ PDF](../vorlesung/downloads/vl01.pdf) · [⬇ PPTX](../vorlesung/downloads/vl01.pptx)
+[▶ Folien](../vorlesung/vl01.html) · [📄 Folien als Anhang](folien-vl01.html) · [🧩 Lernpfad 1](../uebung/ub01.html) · [🛠 Praktikum](../praktikum/index.html) · [📚 Tutorials](../tutorials/index.html)
 
-{{< include ../vorlesung/_vl01-inhalt.qmd >}}
+::: {.callout-note}
+## Leitfrage
+Was muss über Messdaten bekannt sein, bevor ein Lernverfahren sinnvoll darauf angewendet werden kann?
+:::
+
+**Lernziele.** Nach diesem Kapitel können Sie die Begriffe Künstliche Intelligenz (KI), Maschinelles Lernen (ML), Deep Learning und Data Science voneinander abgrenzen; die Stationen der Prozesskette von der Messung bis zum Modell auf dem Gerät benennen; die Datenrate eines Sensors berechnen; erklären, warum Abtastrate, Auflösung und Zeitbasis über die Aussagekraft eines Datensatzes entscheiden; Metadaten und Datenqualität eines Datensatzes beschreiben und prüfen; und sagen, was in einen Datensatz-Steckbrief (Datasheet) gehört.
+
+## Warum datengetriebene Entwicklung?
+
+In der Elektrotechnik entstehen Daten an vielen Stellen: Antriebe liefern Strom, Drehzahl und Vibration, Leistungselektronik und Batteriesysteme melden Spannungen und Temperaturen, Netze und Industrieanlagen erzeugen Ereignisprotokolle, und Wearables messen Bewegung und Vitalwerte. Diese Daten sind selten sauber tabellarisch. Ein typisches Projekt mischt Zeitreihen mit hoher Abtastrate, Ereignislogs, Konfigurationsdateien, Stammdaten zu Maschinen und Sensoren sowie gelegentlich Bilder und Texte. Wir nennen das *polystrukturiert*, und die Architektur muss alle diese Klassen gemeinsam adressierbar machen.
+
+Dazu kommt die schiere Menge. Ein einziger Drei-Achsen-Vibrationssensor mit 20 kHz Abtastrate und zwei Byte je Wert erzeugt 3 × 20 000 × 2 Byte = 120 kB pro Sekunde, das sind gut 10 GB pro Tag und Sensor. Wer solche Daten ohne Datenbanken und Datenmanagement behandelt, verliert sie spätestens beim zweiten Messtag aus dem Blick. Genau deshalb steht in diesem Modul das Datenmanagement vor den Lernverfahren: Es ist der Enabler. Ein Lernverfahren kann nur so gut sein wie die Daten, auf denen es trainiert wurde.
+
+Das zeigt sich an den typischen Gründen, aus denen KI-Projekte scheitern. Selten ist das Modell zu schwach, häufiger sind die Daten das Problem: Fehlerfälle sind selten, und wichtige Betriebspunkte fehlen im Datensatz. Die Labels sind falsch oder zeitlich nicht sauber mit dem Signal verknüpft. Sensorposition, Kalibrierung oder Firmware-Stand sind nicht dokumentiert. Die Evaluation ist undicht (man spricht von *Leckage*), sodass das Modell im Labor glänzt und im Feld versagt. Und schließlich passt das fertige Modell nicht auf die Zielhardware. Jeder dieser Punkte ist ein eigenes Kapitel dieses Moduls.
+
+### Regelbasiert oder datengetrieben?
+
+Ein regelbasiertes System kodiert Expertenwissen als explizite Regeln: „Wenn der RMS-Wert der Vibration über der Schwelle liegt, melde einen Alarm.“ Das ist nachvollziehbar und prüfbar, aber es skaliert schlecht, sobald die Zusammenhänge zu komplex werden, um sie von Hand zu formulieren. Ein datengetriebener Ansatz lernt den Zusammenhang aus Beispielen. Er findet Muster, die Fachleute nicht formulieren können, braucht dafür aber viele gut beschriebene Daten und bringt eigene Risiken mit: Datenleckage, Drift der Betriebsbedingungen und schwere Erklärbarkeit. In der Praxis setzen sich deshalb zunehmend hybride Ansätze durch, die physikalisches Wissen und gelernte Anteile verbinden, etwa physikalisch informierte Modelle, Digitale Zwillinge oder synthetische Daten. Das Gebiet heißt in der Forschung Prognostics and Health Management (PHM).
+
+### Begriffe: KI, ML, Deep Learning, Data Science
+
+Die Begriffe werden oft durcheinandergeworfen, deshalb eine saubere Abgrenzung. *Künstliche Intelligenz* ist der Oberbegriff für Verfahren, die Aufgaben lösen, für die sonst menschliche Intelligenz nötig wäre, zum Beispiel eine automatische Fehlerdiagnose an Antrieben. *Maschinelles Lernen* ist die Teilmenge, in der Zusammenhänge aus Daten gelernt statt als Regeln programmiert werden, etwa die Klassifikation von Lagerzuständen. *Deep Learning* ist wiederum die Teilmenge des ML mit tiefen neuronalen Netzen, die ihre Merkmale selbst lernen, zum Beispiel ein eindimensionales CNN auf den Rohsignalen der Vibration. *Data Science* schließlich beschreibt die Methodik, aus Daten Wissen zu gewinnen, und umfasst Statistik, Datenmanagement und Visualisierung ebenso wie das Lernen.
+
+### Die Prozesskette
+
+Der rote Faden dieses Moduls ist die Prozesskette von der Messung bis zum Modell auf dem Gerät. Die Daten werden erfasst, gespeichert und integriert; dann werden sie analysiert, es werden Merkmale gebildet und Modelle gelernt und bewertet; zuletzt wird das Modell auf Edge-Hardware gebracht und im Betrieb überwacht. Jede Stufe liefert die Voraussetzung der nächsten. Die Termine 2 bis 5 behandeln Speicherung und Integration, die Termine 6 bis 9 Analyse und Lernverfahren, Termin 10 den Weg auf das Gerät und Termin 11 Recht, Grenzen und den Abschluss.
+
+## Messdaten verstehen
+
+Bevor ein Datensatz in eine Datenbank oder ein Modell wandert, muss man verstehen, wie er entstanden ist. Die Entstehung bestimmt, was in den Zahlen steckt und was nicht.
+
+### Datenmengen rechnen, nicht schätzen
+
+Die erste Fertigkeit ist das Rechnen mit Datenraten. Die Datenrate ist das Produkt aus Kanalzahl, Abtastrate und Bytes je Wert. Für den Vibrationssensor oben ergeben sich 120 kB/s. Ein Drei-Phasen-Motorstrom mit 10 kHz und zwei Byte erzeugt 60 kB/s, eine Temperatur mit 1 Hz und vier Byte nur 4 B/s. Eine Kamera mit einem Megapixel, 8 Bit und 30 Bildern pro Sekunde liefert dagegen 30 MB/s, also rund 2,6 TB pro Tag. Die Kamera dominiert jede Architekturentscheidung: Sie erzeugt rund 250-mal so viele Daten wie der Vibrationssensor und etwa 7,5 Millionen Mal so viele wie die Temperaturmessung. Datenmengen gehören deshalb vor jeder Technologiewahl berechnet.
+
+![Abbildung 1.1: Datenraten im Vergleich auf logarithmischer Skala.](../vorlesung/bilder/f01_rates.png)
+
+### Abtastung und das Nyquist-Kriterium
+
+Ein Computer kann nur Zahlenfolgen speichern, also wird jedes physikalische Signal abgetastet. Das Abtasttheorem besagt: Ein Signal mit der höchsten Frequenz f_max lässt sich ohne Informationsverlust rekonstruieren, wenn die Abtastfrequenz f_s größer ist als 2 · f_max. In der Praxis wählt man den Faktor 2,5 bis 5, weil reale Filter nicht ideal sind. Für eine Lagerdiagnose, bei der Frequenzanteile bis 5 kHz relevant sind, braucht man also mindestens 10 kHz, besser 20 bis 25 kHz. Zu hoch abzutasten kostet Speicher, verstärkt das Rauschen und bringt keinen Informationsgewinn; zu niedrig abzutasten zerstört dagegen Information, und zwar unwiederbringlich.
+
+### Aliasing
+
+Wird ein Signal zu langsam abgetastet, erscheinen Frequenzanteile oberhalb der halben Abtastrate als falsche, niedrigere Frequenzen. Ein Anteil mit der Frequenz f erscheint bei |f − k · f_s| für das passende ganze k. Ein 7-kHz-Anteil, mit 10 kHz abgetastet, taucht deshalb bei 3 kHz auf und ist von einem echten 3-kHz-Signal nicht mehr zu unterscheiden. Aus den Abtastwerten allein lässt sich der Fehler nicht mehr erkennen.
+
+![Abbildung 1.2: Ein 7-kHz-Signal, mit 10 kHz abgetastet, liefert dieselben Abtastwerte wie ein 3-kHz-Signal (synthetisches Beispiel).](../vorlesung/bilder/f01_alias.png)
+
+Das Gegenmittel ist ein analoger Tiefpass vor dem Wandler, der Anti-Alias-Filter, mit einer Grenzfrequenz unterhalb von f_s / 2. Auch digital gilt die Regel: Wer die Abtastrate nachträglich verringert, muss erst tiefpassfiltern und dann Werte weglassen. Die Bibliotheksfunktion `decimate` erledigt beides. Im Versuch dieses Termins simulieren Sie genau das mit numpy (Programm `aliasing.py`, dazu Java- und C++-Fassungen).
+
+### Auflösung des Analog-Digital-Wandlers
+
+Der Wandler teilt den Messbereich in 2^N Stufen. Bei 16 Bit und einem Bereich von ±10 V ist eine Stufe (das *LSB*) 20 V / 65 536 ≈ 0,305 mV groß. Der ideale Signal-Rausch-Abstand beträgt etwa 6,02 · N + 1,76 dB, bei 16 Bit also rund 98 dB; jedes zusätzliche Bit bringt etwa 6 dB. Reale Wandler erreichen wegen Rauschen und Linearitätsfehlern weniger („effektive Bits“). Wichtig ist auch die Aussteuerung: Ein zu kleines Signal nutzt nur wenige Stufen, ein zu großes wird abgeschnitten (Clipping). Für die KI hat das Folgen, denn Werte aus 12 Bit oder 16 Bit sind nicht ohne Weiteres vergleichbar.
+
+![Abbildung 1.3: Links eine 3-Bit-Quantisierung mit acht Stufen, rechts der Gewinn von etwa 6 dB je Bit.](../vorlesung/bilder/f01_adc.png)
+
+### Messunsicherheit, Zeitstempel und Skalenniveaus
+
+Jede Messung ist fehlerbehaftet, und die Fehlerarten wirken unterschiedlich. Zufälliges Rauschen verbreitert Verteilungen und lässt sich durch Mittelung dämpfen. Ein Offset verschiebt den Mittelwert und wird kalibriert oder per Hochpass entfernt. Ein Verstärkungsfehler skaliert den Effektivwert (RMS). Drift, etwa durch Temperatur oder Alterung, verschiebt das Signal langsam und erfordert regelmäßige Kalibrierung. Sättigung schneidet Spitzen ab und deutet auf einen falschen Messbereich hin.
+
+Genauso wichtig ist die Zeit. Zeitstempel stammen aus unterschiedlichen Uhren: Die Rechneruhr hält über NTP typischerweise Millisekunden, Präzisionszeitprotokolle (PTP) erreichen Mikrosekunden, und ein Zähler im Messgerät liefert nur relative Zeit. Speichern Sie Zeiten im Format ISO 8601 in UTC und rechnen Sie erst für die Anzeige um. Mehrere Geräte laufen auseinander, wenn sie keine gemeinsame Zeitquelle haben; dann helfen Synchronisationsmarken. Außerdem gilt: Ein Zeitstempel pro Messwert ist robust gegen Ausfälle, „Startzeit plus Abtastrate“ ist kompakter, lässt Lücken aber nicht erkennen.
+
+Schließlich das Skalenniveau: Nominale Größen (Zustand: gesund oder Lagerschaden) erlauben nur Häufigkeiten, ordinale (Schweregrad 1 bis 5) auch Rangvergleiche, intervallskalierte (Temperatur in °C) Differenzen und Mittelwerte, verhältnisskalierte (Strom in A, Drehzahl) zusätzlich Quotienten. Welche Statistik zulässig ist, hängt davon ab.
+
+## Daten, Metadaten und Qualität
+
+### Was Metadaten sind
+
+Ohne Metadaten sind Messwerte nicht interpretierbar: Eine Zahl ohne Einheit, Abtastrate und Betriebspunkt ist kein Befund. Wir unterscheiden vier Ebenen. *Rohdaten* sind die Messwerte mit Zeitstempel. *Stammdaten* beschreiben die Objekte, also Motor, Lager, Sensor und Prüfstand. *Technische Metadaten* sagen, wie gemessen wurde: Abtastrate, Einheit, Sensortyp, Kalibrierung. *Fachliche Metadaten* sagen, unter welchen Bedingungen gemessen wurde: Drehzahl, Last, Temperatur, Zustand. Für den Austausch haben sich Standards etabliert. OPC UA beschreibt Maschinenkommunikation mit einem Informationsmodell, MQTT ist ein leichtgewichtiges Publish/Subscribe-Protokoll für Sensorwerte, und die Verwaltungsschale (Asset Administration Shell, AAS) liefert die digitale Beschreibung eines Geräts. Zeiten folgen ISO 8601, Einheiten SI beziehungsweise UCUM.
+
+### Dimensionen der Datenqualität
+
+Datenqualität ist kein einzelner Wert, sondern ein Bündel von Eigenschaften. *Vollständigkeit* fragt, ob Werte oder Zeitabschnitte fehlen, etwa durch Sensorausfall oder Pufferüberlauf. *Korrektheit* fragt, ob die Werte mit der Realität übereinstimmen; Offset, Drift und Clipping verletzen sie. *Konsistenz* fragt, ob Quellen zusammenpassen, was an unterschiedlichen Zeitbasen und Einheiten scheitert. *Aktualität* fragt, wie alt die Daten sind; ein Modell, das auf einem alten Betriebszustand lernte, veraltet. *Eindeutigkeit* schließlich verlangt, dass es keine Duplikate gibt, wie sie nach einer Neuübertragung entstehen. Jede Dimension lässt sich mit einer kleinen Prüffunktion messen. Im Praktikum bauen Sie genau diese Funktion (`qualitaet.py`) und legen die Schwellen vorab fest, damit der Befund nicht vom Wunschergebnis abhängt.
+
+### Labels, Lizenzen und Reproduzierbarkeit
+
+Für überwachte Verfahren braucht man Labels, und deren Beschaffung ist teuer. Prüfstandsversuche mit eingebrachtem Defekt liefern sichere Labels, deren Übertragbarkeit auf das Feld aber begrenzt ist. Wartungsprotokolle zeigen echte Fälle, haben aber einen ungenauen Zeitbezug. Run-to-failure-Daten bieten einen vollständigen Verlauf, es gibt aber nur wenige Läufe. Expertenlabeling ist flexibel, jedoch subjektiv, und Simulation liefert viele Fälle mit einer Realitätslücke.
+
+Bei offenen Datensätzen gehört die Lizenz in den Steckbrief. CC0 erlaubt beliebige Nutzung, CC BY verlangt Namensnennung, CC BY-SA zusätzlich die gleiche Lizenz für Ableitungen, CC BY-NC schließt kommerzielle Nutzung aus. Lizenzen von Modellgewichten sind separat zu prüfen.
+
+Reproduzierbarkeit hat vier Hebel: den Code (Git, ein Commit zu jedem Ergebnis), die Umgebung (`requirements.txt` mit festen Versionen), den Zufall (Startwerte setzen und dokumentieren) und die Daten (unveränderliche Rohdaten, Prüfsummen, Versionierung). Der Test ist einfach: Kann eine andere Person aus dem Repository dieselben Zahlen erzeugen?
+
+### Datasheets für Datensätze
+
+Die Dokumentation eines Datensatzes folgt idealerweise den FAIR-Prinzipien (auffindbar, zugänglich, interoperabel, wiederverwendbar) und der Idee der *Datasheets for Datasets*: Motivation, Zusammensetzung, Erhebung, Aufbereitung, Nutzung und Pflege. Im Modul liefert jede Gruppe zu ihrem Datensatz ein solches Datasheet als Teil des Projektberichts. Die Steckbrief-Vorlage umfasst eine Seite mit Quelle und Lizenz, Messaufbau, Signalen, Labels, Qualität und einer ersten Problemformulierung (Zielgröße, Metrik, Split-Idee).
+
+## Das Szenario AntriebsMonitor und die Organisation
+
+Alle Beispiele des Moduls drehen sich um ein durchgängiges Szenario, den *AntriebsMonitor*: ein System, das Zustandsdaten eines elektrischen Antriebs erfasst, speichert, auswertet und zuletzt auf einem Edge-Gerät bewertet. Jede Gruppe wählt einen Datensatz, etwa aus dem NASA Prognostics Data Repository, dem Paderborner Lagerdatensatz oder dem Hydraulik-Aktuator-Datensatz, und bleibt für alle fünf Versuche dabei, damit die Pipeline über das Semester wächst.
+
+Organisatorisch hat jeder Termin 180 Minuten. Die Vorlesung dauert etwa 90 Minuten; die übrigen 90 Minuten verschieben sich im Semesterverlauf von den Versuchen in betreuten Kleingruppen zum Seminar mit Kurzvorträgen. Gruppen haben drei bis vier Personen. Die Versuche 1 bis 5 sind Studienleistungen (Details im [Praktikum](../praktikum/index.html)); das Modul schließt mit einem benoteten Projektbericht und einer Erläuterung ab.
+
+::: {.callout-warning}
+## KI-Werkzeuge: erlaubt, aber nachweispflichtig
+Programmierassistenten, Chatmodelle und Agenten sind für Code, Texte und Recherche erlaubt, soweit die Prüfungsordnung nichts anderes vorgibt. Sie verantworten jede Zeile und jede Aussage Ihres Berichts, unabhängig davon, wer sie erzeugt hat. Eine Transparenzerklärung nennt Werkzeug, Version, Zweck und Art der Prüfung (Vorlage in Termin 11). Nicht öffentliche oder personenbezogene Daten gehören nicht in externe Werkzeuge.
+:::
+
+Typische Anfängerfehler lassen sich vorab benennen: Ergebnisse ohne Baseline bewerten und „gut“ nennen; bei stark korrelierten Fenstern zufällig splitten; Einheiten, Abtastraten und Zeitzonen „im Kopf“ behalten; Rohdaten überschreiben statt neue Versionen anzulegen; Qualität erst prüfen, wenn das Modell schlecht ist; Datasheet und Lizenz am Ende nachträglich erfinden. Die Faustregel gegen alle: Jede Annahme wird aufgeschrieben und, wo möglich, in Code geprüft. Eine Vorschau auf Termin 7: Daten werden in Training (Parameter lernen), Validierung (Hyperparameter und Auswahl) und Test (einmalige Schlussbewertung) geteilt, und bei Zeitreihen muss nach Messreihe oder Maschine getrennt werden.
+
+## Zusammenfassung
+
+- Datenmanagement ist der Enabler für KI-Entwicklung in der Elektrotechnik, denn die Daten sind groß, polystrukturiert und fehleranfällig.
+- Die Prozesskette reicht von der Erfassung über Speicherung, Integration, Analyse und Lernen bis zum Deployment und Monitoring.
+- Abtastrate, Auflösung und Zeitbasis legen fest, welche Information überhaupt im Datensatz steckt. Aliasing und Clipping lassen sich nachträglich nicht reparieren.
+- Metadaten und Datenqualität entscheiden über die Aussagekraft jedes Modells; ein Datasheet macht beides nachprüfbar.
+- Das Szenario AntriebsMonitor begleitet alle fünf Versuche.
+
+## Selbsttest
+
+::: {.callout-tip collapse="true"}
+## Aufgabe 1: Berechnen Sie die Datenrate eines Sensors mit 12 kHz, 3 Kanälen und 16 Bit.
+3 × 12 000 × 2 Byte = 72 000 Byte/s = 72 kB/s, das sind 72 000 × 86 400 ≈ 6,2 GB pro Tag.
+:::
+
+::: {.callout-tip collapse="true"}
+## Aufgabe 2: Warum verfälscht eine Abtastrate unter 2 · f_max die Daten? Geben Sie ein Beispiel.
+Anteile oberhalb von f_s / 2 werden zu niedrigeren Frequenzen gespiegelt (Aliasing). Beispiel: 7 kHz bei f_s = 10 kHz erscheint bei |7 − 10| = 3 kHz und ist von einem echten 3-kHz-Signal nicht unterscheidbar.
+:::
+
+::: {.callout-tip collapse="true"}
+## Aufgabe 3: Welche Metadaten brauchen Sie, um ein Signal nach sechs Monaten noch zu interpretieren?
+Einheit, Abtastrate, Sensortyp und -position, Kalibrierung, Zeitbasis und Zeitzone, Betriebspunkt (Drehzahl, Last, Temperatur), Zustand beziehungsweise Label samt Herkunft, Firmware- und Geräteversion, Lizenz und Quelle.
+:::
+
+::: {.callout-tip collapse="true"}
+## Aufgabe 4: Nennen Sie drei Dimensionen der Datenqualität und je eine Prüfung.
+Vollständigkeit: Anteil fehlender Werte und Lücken im Zeitraster. Korrektheit: Wertebereich und Sättigung (Anteil der Werte am Messbereichsrand). Eindeutigkeit: Anzahl doppelter Zeitstempel oder Datensätze.
+:::
+
+::: {.callout-tip collapse="true"}
+## Aufgabe 5: Was gehört in ein Datasheet, und warum?
+Motivation, Zusammensetzung, Erhebung, Aufbereitung, Nutzung (geeignet und ungeeignet) und Pflege. Es macht Annahmen, Grenzen und Lizenz des Datensatzes explizit, damit andere das Ergebnis prüfen und den Datensatz richtig einsetzen können.
+:::
+
+## Literatur und Quellen
+
+- Elmasri, Navathe: *Grundlagen von Datenbanksystemen* (2011).
+- Han, Kamber: *Data Mining: Concepts and Techniques*.
+- Kotu, Vijay: *Predictive Analytics and Data Mining* (2014).
+- Su, Lee: *ML Approaches for Diagnostics and Prognostics Using Open Source Data from PHM Data Challenges*, arXiv:2312.16810.
+- Gebru et al.: *Datasheets for Datasets*†; Wilkinson et al.: *FAIR Guiding Principles*†; Sculley et al.: *Hidden Technical Debt in Machine Learning Systems*†.
+
+Mit † markierte Quellen sind vor der Weitergabe zu verifizieren.

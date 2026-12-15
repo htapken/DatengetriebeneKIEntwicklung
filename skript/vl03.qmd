@@ -1,12 +1,145 @@
 ---
 title: "Termin 3 · NoSQL und Zeitreihen-Datenbanken"
-subtitle: "Lernskript: alle Folien als eine Seite zum Nachlesen, Durchsuchen und Drucken"
+subtitle: "Lernskript"
 format:
   html:
     toc: true
     toc-depth: 2
+    number-sections: true
 ---
 
-[▶ Folien](../vorlesung/vl03.html) · [⬇ PDF](../vorlesung/downloads/vl03.pdf) · [⬇ PPTX](../vorlesung/downloads/vl03.pptx)
+[▶ Folien](../vorlesung/vl03.html) · [📄 Folien als Anhang](folien-vl03.html) · [🧩 Lernpfad 3](../uebung/ub03.html) · [🛠 Praktikum Blatt 2](../praktikum/blatt2.html) · [📚 Tutorials](../tutorials/index.html)
 
-{{< include ../vorlesung/_vl03-inhalt.qmd >}}
+::: {.callout-note}
+## Leitfrage
+Welches Datenbanksystem passt zu welchem Zugriffsmuster, und wie belegt man die Wahl mit Messwerten statt mit Bauchgefühl?
+:::
+
+**Lernziele.** Sie können Zugriffsmuster beschreiben und daraus eine Systemklasse ableiten; die vier NoSQL-Datenmodelle (Key-Value, Dokument, Spaltenfamilie, Graph) unterscheiden; B-Baum und LSM-Baum vergleichen; Replikation, Sharding, Konsistenzmodelle und die Quorum-Regel anwenden; die Bausteine eines Zeitreihen-DBMS (Chunks, Kompression, Aggregation, Kardinalität) erklären; und eine Systemwahl mit einer gewichteten Entscheidungsmatrix und sauberem Benchmarking begründen.
+
+Die Datenbankskripte zu allen Beispielen dieses Kapitels (TimescaleDB, MongoDB, Cassandra, Neo4j, InfluxDB) enthält [antriebsmonitor_datenbankskripte.zip](../uebung/daten/antriebsmonitor_datenbankskripte.zip). Die Versionsangaben stehen bei den jeweiligen Beispielen: MongoDB 8.x, Apache Cassandra 5.0, Neo4j 5 (Cypher), TimescaleDB 2.x auf PostgreSQL 16 und InfluxDB 3 (Line Protocol).
+
+## Die Datenbank-Landschaft und das Zugriffsmuster
+
+Es gibt kein Datenbanksystem, das überall das beste ist. Die richtige Frage lautet deshalb nie „Welches System ist gut?“, sondern „Welche Abfragen und Schreiblasten dominieren?“ Drei Beispiele aus dem AntriebsMonitor machen das greifbar. Die Frage „Wie ist der letzte Zustand von Antrieb 7?“ ist ein Punktzugriff auf einen Schlüssel, und dafür ist ein Key-Value-Speicher ideal. Die Frage „Alle Messreihen mit Lagerschaden im März“ liefert eine gefilterte Menge, deren Struktur wechselt; hier passen ein Dokumentmodell oder ein relationales System. Die Frage „Mittelwert je Minute über 24 Stunden“ ist ein Zeitbereich mit Aggregation, und das ist die Domäne der Zeitreihen-DBMS.
+
+In realen Anlagen läuft das auf *Polyglot Persistence* hinaus: mehrere Systeme nebeneinander, jedes für das, was es am besten kann. Der Preis dafür ist Betriebsaufwand und die Frage, wie die Speicher konsistent bleiben. Man trennt daher nur dort, wo der Nutzen belegt ist.
+
+NoSQL (oft als „not only SQL“ gelesen) entstand aus drei Motiven: horizontale Skalierung über viele Knoten statt immer größerer Einzelrechner, Schemaflexibilität bei heterogenen und sich ändernden Strukturen (Sensorvarianten, Firmware-Stände) und einfache, schnelle Zugriffe, die vor komplexen Joins Vorrang haben. Was man dafür aufgibt, ist ein Teil der Garantien und der Abfrageflexibilität relationaler Systeme.
+
+## Die NoSQL-Datenmodelle
+
+### Key-Value und Dokument
+
+Ein *Key-Value-Speicher* bildet Schlüssel auf Werte ab und ist beim Zugriff über den Schlüssel extrem schnell, etwa für den letzten Gerätezustand je Antrieb. Ein *Dokumentspeicher* hält verschachtelte JSON-ähnliche Objekte. Im Szenario eignet sich das für Messkampagnen: Metadaten und Messwertsegmente liegen in einem Dokument, und weil ein Dokument in der Größe begrenzt ist (in MongoDB 16 MB), segmentiert man lange Messreihen. Die Grundfrage beim Entwurf lautet, ob man einbettet oder referenziert. Eingebettet wird, was zusammen gelesen wird und klein und stabil ist; referenziert wird, was wächst, mehrfach genutzt oder oft geändert wird, zum Beispiel Sensor-Stammdaten. Die Faustregel ist: nach den häufigsten Abfragen entwerfen, nicht nach der logischen Struktur.
+
+MongoDB bietet dazu `find` mit Filter, Projektion und Sortierung sowie die `aggregate`-Pipeline aus mehreren Stufen. Verschachtelte Felder erreicht man mit Punktnotation. Das Aggregationsgerüst entspricht dem `GROUP BY`: Vergleichen Sie die Ergebnisse mit der SQL-Variante aus Termin 2. Bei den Indizes bestimmt die Reihenfolge der Felder eines zusammengesetzten Index, welche Abfragen er bedient; Multikey-Indizes laufen über Arrayelemente, partielle Indizes erfassen nur Dokumente mit einer Bedingung, etwa Fehlerfälle, und sparen so Platz.
+
+### Spaltenfamilie und Graph
+
+Spaltenfamilien-Systeme wie Cassandra werden *nach den Abfragen* entworfen. Der Partitionsschlüssel (hier `antrieb_id, tag`) verteilt die Daten auf die Knoten und begrenzt die Partitionsgröße, der Clustering-Schlüssel sortiert innerhalb der Partition, und jede Abfrage braucht den Partitionsschlüssel. Daraus folgt eine für Relationale ungewohnte Regel: eine Tabelle je Abfrage, und Redundanz ist erwünscht.
+
+Graphdatenbanken wie Neo4j speichern Knoten mit Eigenschaften und benannte Kanten. Beziehungen werden direkt verfolgt, ohne Join, was bei Pfaden, Abhängigkeiten und Netzen stark ist. Im Szenario beantworten sie Wirkungsketten: Welche Sensoren hängen an derselben Welle oder am selben Umrichter? Die Forschung untersucht auch Kombinationen aus Zeitreihen und Graphen in bestehenden Systemen (Ammar, Hofer, Rahm 2026).
+
+## Speicher-Engines, Verteilung und Konsistenz
+
+### B-Baum gegen LSM-Baum
+
+Relationale Systeme nutzen meist B-Bäume: Daten werden an Ort und Stelle aktualisiert, Lesen ist schnell und planbar, Schreiben erfordert wahlfreie Plattenzugriffe. Der Log-Structured-Merge-Baum (LSM) verfährt umgekehrt: Schreibzugriffe landen im Speicher und werden nur angehängt, im Hintergrund fasst die *Compaction* Dateien zusammen. Das ergibt einen sehr hohen Schreibdurchsatz, aber Lesezugriffe müssen mehrere Dateien prüfen (Bloom-Filter helfen) und ein Wert wird mehrfach neu geschrieben (*Schreibverstärkung*). Sensordaten sind schreiblastig und zeitlich geordnet, und deshalb setzen NoSQL- und Zeitreihensysteme häufig auf LSM-Strukturen.
+
+### Replikation und Sharding
+
+Verteilt wird auf zwei Wegen. *Replikation* hält mehrere Kopien derselben Daten und dient der Ausfallsicherheit und der Leselast; Lesen von einem Replikat kann aber veraltete Werte liefern. *Sharding* teilt die Daten auf Knoten auf und skaliert das Schreiben. Entscheidend ist der Shard-Schlüssel. Ein reiner Zeitbereich als Schlüssel schreibt immer auf den neuesten Shard: ein *Hotspot*. Kombiniert man Sensor-ID und Zeit zu einem Hash, verteilt sich die Last gleichmäßig.
+
+![Abbildung 3.1: Hotspot beim Bereichs-Sharding nach Zeit (Simulation). Ein Hash aus Sensor und Zeit verteilt gleichmäßig.](../vorlesung/bilder/f03_sharding.png)
+
+### Konsistenzmodelle, Quorum und CAP
+
+Wer repliziert, muss wählen, wie stark die Kopien übereinstimmen. *Linearisierbarkeit* heißt, dass Operationen scheinbar atomar in Echtzeitreihenfolge wirken und Lesen immer das Neueste liefert. *Read-your-writes* garantiert, dass eigene Schreibvorgänge sofort sichtbar sind (ein Label setzen und sofort lesen). *Monotones Lesen* verhindert Rückschritte in der Zeit, und *Eventual Consistency* verspricht nur, dass die Kopien irgendwann übereinstimmen.
+
+Das *Quorum* macht die Wahl rechenbar. Bei N Replikaten, W Schreibbestätigungen und R Leseantworten erreicht jede Leseoperation mindestens ein aktuelles Replikat, wenn R + W > N gilt. Beispiel N = 3 mit W = 2 und R = 2: 2 + 2 = 4 > 3, also starke Konsistenz, auch wenn ein Knoten ausfällt. Für N = 5 und starke Konsistenz genügen W = 3 und R = 3 (3 + 3 = 6 > 5).
+
+![Abbildung 3.2: Quorum bei N = 3. Schreib- und Lesemenge überlappen sich in mindestens einem Replikat, wenn R + W größer als N ist.](../vorlesung/bilder/f03_quorum.png)
+
+Das CAP-Theorem fasst den Kompromiss zusammen: Bei einer Netzwerkpartition muss ein verteiltes System zwischen Konsistenz (alle Knoten sehen dieselben Daten) und Verfügbarkeit (jede Anfrage wird beantwortet) wählen. Partitionstoleranz ist im Netz keine Option, sondern eine Tatsache.
+
+## Zeitreihen-Datenbanken
+
+### Bausteine
+
+Zeitreihen-DBMS kombinieren drei Dinge: zeitliche Partitionierung in *Chunks*, spaltenweise Kompression und Zeitfunktionen für Aggregation. Es gibt zwei Bauformen: Erweiterungen eines relationalen DBMS (TimescaleDB mit *Hypertables*) und dedizierte Systeme (InfluxDB). Bei der Erweiterung bleibt SQL erhalten. Chunks begrenzen die Indexgröße und beschleunigen das Löschen alter Daten; ältere Chunks werden spaltenweise komprimiert, wobei die Segmentierung nach Sensor spätere Abfragen beschleunigt; eine Retention-Richtlinie löscht Rohdaten nach einer Frist. Wer Rohdaten nach Frist löscht, muss die Aggregate vorher sichern und Fachbereich sowie Datenschutz einbinden.
+
+InfluxDB speichert Messungen im *Zeilenprotokoll*: Messung, Tags (indiziert), Felder (die Werte) und einen Zeitstempel in Nanosekunden. Tags beschreiben die Serie, Felder tragen die Messwerte, und eine gleiche Tag-Menge bildet dieselbe Zeitreihe.
+
+### Kardinalität
+
+Die zentrale Skalierungsgrenze solcher Systeme ist die Kardinalität. Eine *Serie* ist die eindeutige Kombination aller Tag-Werte. Millionen Serien belasten Indizes und Hauptspeicher. Die typische Ursache ist ein Tag mit hoher Variabilität, zum Beispiel die Messreihen-ID oder der Zeitstempel als Tag. Ein Rechenbeispiel: 2 000 Geräte mit 8 Sensoren ergeben 16 000 Serien; ein zusätzliches Tag mit 10 000 möglichen Werten vervielfacht das (als obere Schranke) auf bis zu 160 Millionen. Variable Werte gehören deshalb in Felder, nicht in Tags.
+
+![Abbildung 3.3: Explosion der Serienzahl durch ein zusätzliches Tag mit 10 000 Werten (obere Schranke).](../vorlesung/bilder/f03_cardinality.png)
+
+### Kompression von Sensordaten
+
+Zeitreihen sind hervorragend komprimierbar, weil benachbarte Werte ähnlich sind. Die *Delta-Kodierung* speichert nur Differenzen. Bei den Zeitstempeln ist die Differenz der Differenzen (*Delta-of-Delta*) bei fester Abtastrate fast immer 0 und braucht nur wenige Bit. Für Gleitkommawerte bildet man das XOR mit dem Vorgängerwert: Ähnliche Werte haben viele führende und nachlaufende Nullen, die man nicht speichert (Gorilla, VLDB 2015†). Aktuelle Forschung überträgt das XOR-Verfahren in den Dezimalraum (DeXOR, VLDB 2026). An einem synthetischen Signal (20 000 Werte, Sinus plus Rauschen, zlib) senken Quantisierung auf die Sensorauflösung und Differenzbildung den Speicher von 8 auf unter 1 Byte je Wert; reale Systeme nutzen spezialisierte Verfahren.
+
+![Abbildung 3.4: Kompression eines synthetischen Sensorsignals durch Quantisierung und Differenzbildung.](../vorlesung/bilder/f03_compress.png)
+
+### Downsampling, Parquet und Spaltenformate
+
+Rohdaten in Sekunden, Aggregate in Minuten und Stunden hält man in getrennten Tabellen (Downsampling) und aktualisiert sie inkrementell als kontinuierliche Aggregate. Man führt Mittelwert, Minimum, Maximum, Anzahl und die Quadratsumme mit, denn aus der Quadratsumme lässt sich der RMS-Wert später korrekt berechnen; Mittelwerte von Mittelwerten wären falsch.
+
+Parquet ist das gängige Spaltenformat für Dateien. Es gliedert in Row Groups (Blöcke von oft Hunderttausenden Zeilen), darin Column Chunks je Spalte; Min/Max-Statistiken erlauben, ganze Blöcke zu überspringen. Wer die Daten nach Zeit und Sensor sortiert schreibt, macht diese Statistiken eng und die Abfragen schnell.
+
+## Systemwahl und Benchmarking
+
+### Kriterien und Entscheidungsmatrix
+
+Die Auswahl eines Systems folgt festen Kriterien: Passt das Datenmodell zur Struktur, wie hoch ist der Schemaaufwand, wie viele Werte pro Sekunde lassen sich schreiben, wie schnell sind Abfragen, wie viel Speicher braucht das System, wie reif und betriebsfreundlich ist es. Eine *gewichtete Entscheidungsmatrix* macht daraus eine nachvollziehbare Bewertung: Gewichte vorab festlegen und begründen, Punkte aus Messungen ableiten. Die Beispielwerte auf den Folien sind Methodik, keine Messergebnisse; im Versuch 2 begründen Sie die Punkte aus eigenen Messungen.
+
+### Methodik des Benchmarkings
+
+Ein fairer Vergleich verlangt gleiche Daten und gleiche Hardware, dokumentierte Versionen und Container-Limits. Die ersten Läufe verwirft man (Cache aufwärmen), wiederholt mindestens 20-mal und berichtet Median und 95. Perzentil statt nur des Durchschnitts, weil sonst Ausreißer und Tail-Latenz verschwinden. Schreib- und Leselast misst man getrennt und dann gemeinsam. Typische Fehler sind ein Vergleich von Standardeinstellungen gegen ein feinabgestimmtes System, ignorierte Cache-Effekte und das 1:1-Übertragen des Datenmodells eines Systems auf ein anderes, für das es nicht gedacht ist. Das Messskelett `messskelett.py` zeigt das Vorgehen; die Systeme starten Sie mit der Compose-Datei [compose.yml](../compose.yml).
+
+## Zusammenfassung
+
+- Das Zugriffsmuster bestimmt das System; es gibt kein universell bestes.
+- NoSQL-Systeme bieten spezialisierte Modelle (Key-Value, Dokument, Spaltenfamilie, Graph) und tauschen Abfrageflexibilität gegen Skalierung.
+- LSM-Bäume maximieren den Schreibdurchsatz; Replikation und Sharding verteilen, und die Quorum-Regel R + W > N macht Konsistenz rechenbar.
+- Zeitreihen-DBMS kombinieren Chunks, Kompression und Zeitaggregation; die Kardinalität ist ihre Skalierungsgrenze.
+- Die Systemwahl wird mit Messungen und einer gewichteten Entscheidungsmatrix begründet.
+
+## Selbsttest
+
+::: {.callout-tip collapse="true"}
+## Aufgabe 1: Wann ist ein LSM-Baum einem B-Baum überlegen, und welchen Preis zahlt man?
+Bei schreiblastigen, zeitlich geordneten Lasten, weil nur angehängt und im Hintergrund zusammengeführt wird. Preis: Lesezugriffe prüfen mehrere Dateien, Schreibverstärkung durch Compaction.
+:::
+
+::: {.callout-tip collapse="true"}
+## Aufgabe 2: Welche Quorum-Parameter wählen Sie für N = 5, wenn starke Konsistenz gefordert ist?
+R + W > 5, zum Beispiel W = 3 und R = 3. Wenn Lesen selten ist, kann man auch W = 5, R = 1 wählen; dann blockiert aber der Ausfall eines Knotens das Schreiben.
+:::
+
+::: {.callout-tip collapse="true"}
+## Aufgabe 3: Warum erzeugt „Messreihen-ID“ als Tag ein Problem in Zeitreihen-DBMS?
+Jeder neue Wert bildet eine eigene Serie. Die Kardinalität explodiert, Indizes und Hauptspeicher wachsen. Variable Bezeichner gehören in Felder.
+:::
+
+::: {.callout-tip collapse="true"}
+## Aufgabe 4: Wie wirken Delta-of-Delta und XOR-Kompression?
+Bei fester Abtastrate ist die zweite Differenz der Zeitstempel fast immer 0 (wenige Bit je Zeitstempel). XOR mit dem Vorgängerwert erzeugt bei ähnlichen Werten viele Nullbits, die nicht gespeichert werden.
+:::
+
+::: {.callout-tip collapse="true"}
+## Aufgabe 5: Warum reicht ein reiner Zeitbereich nicht als Shard-Schlüssel?
+Alle aktuellen Schreibzugriffe treffen den letzten Shard (Hotspot). Ein Hash aus Sensor-ID und Zeit verteilt gleichmäßig.
+:::
+
+## Literatur und Quellen
+
+- Elmasri, Navathe: *Grundlagen von Datenbanksystemen* (2011).
+- Pelkonen et al.: *Gorilla: A Fast, Scalable, In-Memory Time Series Database*, VLDB 2015†.
+- *DeXOR: Enabling XOR in Decimal Space for Streaming Lossless Compression of Floating-point Data*, VLDB 2026.
+- Ammar, Hofer, Rahm: Kombination von Zeitreihen und Graphdaten (2026).
+- Brewer; Gilbert, Lynch: CAP-Theorem†.
+
+Mit † markierte Quellen sind vor der Weitergabe zu verifizieren.

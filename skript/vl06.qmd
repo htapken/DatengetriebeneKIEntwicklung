@@ -1,12 +1,170 @@
 ---
 title: "Termin 6 · Datenanalyse, Lernverfahren und Merkmale"
-subtitle: "Lernskript: alle Folien als eine Seite zum Nachlesen, Durchsuchen und Drucken"
+subtitle: "Lernskript"
 format:
   html:
     toc: true
     toc-depth: 2
+    number-sections: true
 ---
 
-[▶ Folien](../vorlesung/vl06.html) · [⬇ PDF](../vorlesung/downloads/vl06.pdf) · [⬇ PPTX](../vorlesung/downloads/vl06.pptx)
+[▶ Folien](../vorlesung/vl06.html) · [📄 Folien als Anhang](folien-vl06.html) · [🧩 Lernpfad 6](../uebung/ub06.html) · [🛠 Praktikum](../praktikum/index.html) · [📚 Tutorials](../tutorials/index.html)
 
-{{< include ../vorlesung/_vl06-inhalt.qmd >}}
+::: {.callout-note}
+## Leitfrage
+Wie kommt man von einem Datensatz zu belastbaren Aussagen und zu Merkmalen, die ein Lernverfahren nutzen kann?
+:::
+
+**Lernziele.** Sie können Fragetypen von deskriptiv bis präskriptiv unterscheiden; hypothesennutzende und hypothesengenerierende Analyse abgrenzen und Mehrfachtests korrigieren; eine explorative Analyse (Statistik, Verteilungen, Korrelation, Stationarität, Autokorrelation, STL-Zerlegung) durchführen; Signale im Frequenzbereich analysieren (FFT, Fensterfunktionen, Welch-Methode, STFT, Hüllkurve); Zeit- und Frequenzmerkmale berechnen, normieren, reduzieren und auswählen, ohne Leckage zu erzeugen; und Hypothesentests, Effektgrößen und Bootstrap-Intervalle sachgerecht berichten.
+
+## Der Analyseprozess
+
+Datenanalyse ist iterativ. Befunde aus der Exploration erzeugen neue Fragen, aber *Prüfung* braucht neue oder zurückgehaltene Daten. Diese Trennung zwischen Entdecken und Bestätigen ist der wichtigste Gedanke des Kapitels.
+
+Die Fragetypen reichen von *deskriptiv* („Was ist passiert?“, etwa der RMS je Zustand und Betriebspunkt) über *diagnostisch* („Warum?“, etwa welche Frequenzen Lagerschäden unterscheiden) und *prädiktiv* („Was wird passieren?“) bis *präskriptiv* („Was soll getan werden?“). Je weiter rechts, desto mehr Annahmen und Daten braucht man.
+
+### Hypothesennutzend und hypothesengenerierend
+
+Bei der *hypothesennutzenden* (konfirmatorischen) Analyse steht die Hypothese vor den Daten, und ein Test entscheidet. Bei der *hypothesengenerierenden* (explorativen) Analyse werden Muster in den Daten gesucht, mit Visualisierung, Clustering oder Assoziationen; das Ziel sind neue Fragen. Ein explorativ gefundenes Muster ist keine Bestätigung. Man bestätigt es an zurückgehaltenen Daten, und wer das nicht tut, betreibt „Forking Paths“: Er testet so lange Varianten, bis eine zufällig „signifikant“ ist.
+
+### Mehrfachtests
+
+Das Problem lässt sich rechnen. Bei 20 unabhängigen Tests mit α = 5 % ist mit einer Wahrscheinlichkeit von 1 − 0,95^20 ≈ 64 % mindestens ein „signifikanter“ Zufallsbefund zu erwarten. Gegenmittel sind Korrekturen wie Bonferroni (α geteilt durch die Zahl der Tests), Holm (schrittweise, weniger streng) oder die Kontrolle der False Discovery Rate (FDR), und vor allem: Hypothesen vorab festlegen und die Zahl der Tests offenlegen.
+
+### Klassen von Lernverfahren
+
+Beim *überwachten* Lernen gibt es Eingabe und Label (einen Lagerzustand klassifizieren). Beim *unüberwachten* Lernen fehlen Labels, man sucht Struktur (Gruppen, Anomalien; Termin 8). Das *selbstüberwachte* Lernen erzeugt seine Lernaufgabe aus den Daten selbst, etwa durch maskierte Rekonstruktion: Teile eines Fensters werden verborgen und rekonstruiert. Dieses Prinzip steckt hinter den Zeitreihen-Foundation-Models (Termin 9). Beim *bestärkenden* Lernen lernt ein Agent aus Belohnungen.
+
+## Explorative Analyse und Zeitreihenstruktur
+
+### Erste Schritte im Notebook
+
+Eine explorative Datenanalyse (EDA) beginnt mit der Klassenverteilung, denn Ungleichgewicht beeinflusst alles Weitere. Dann vergleicht man Verteilungen je Zustand und Betriebspunkt. Auffälliges notiert man, statt es sofort zu „reparieren“. Betriebspunkte (Drehzahl, Last) gehören zu den wichtigsten Erklärungsgrößen und dürfen nicht untergehen (Programm `eda.py`).
+
+### Lage, Streuung, Verteilung
+
+Für die *Lage* gibt es den Mittelwert (empfindlich gegen Ausreißer), den Median (robust) und den getrimmten Mittelwert; für die *Streuung* die Standardabweichung, den Interquartilsabstand (IQR) und den MAD. Die *Form* beschreiben Schiefe und Wölbung (Kurtosis). Verteilungen erkennt man im Histogramm und im QQ-Plot: Liegen die Punkte auf der Geraden, ist die Verteilung annähernd normal; Abweichungen an den Enden zeigen schwere Ränder. Symmetrische Glockenform rechtfertigt Mittelwert und Standardabweichung, rechtsschiefe positive Größen (Beträge, Zeiten) eher den Median.
+
+### Korrelation und ihre Fallen
+
+*Pearson* misst lineare Beziehungen und ist empfindlich gegen Ausreißer, *Spearman* misst monotone Beziehungen über Ränge und ist robuster, und *Kendalls τ* basiert auf Paarvergleichen. Die Warnung gilt unverändert: Korrelation ist kein Wirkungsnachweis. Bei Zeitreihen erzeugen gemeinsame Trends hohe Korrelationen ohne jeden Zusammenhang.
+
+### Stationarität, Autokorrelation, STL
+
+Eine Reihe ist *schwach stationär*, wenn Mittelwert und Varianz konstant sind und die Autokovarianz nur vom Abstand abhängt. Nichtstationarität entsteht durch Trend (Verschleiß), Saison (Tageszyklus) oder Betriebspunktwechsel. Man prüft sie mit gleitenden Mittelwerten und Tests.
+
+Die *Autokorrelation* (ACF) ist die Korrelation einer Reihe mit sich selbst bei Verschiebung um k Schritte. Periodizität zeigt sich in Spitzen bei Vielfachen der Periode (Drehperiode, Tageszyklus); weißes Rauschen hat außer bei k = 0 keine Autokorrelation.
+
+![Abbildung 6.1: Autokorrelation einer periodischen Reihe (Periode 2 s, synthetisch): Spitzen bei Vielfachen der Periode, auch wenn sie im Signal kaum sichtbar ist.](../vorlesung/bilder/f06_acf.png)
+
+Die STL-Zerlegung trennt eine Reihe in Trend (langsame Veränderung wie Verschleiß oder Aufheizen), Saison (wiederkehrender Zyklus) und Rest (Rauschen und Ereignisse). Anomalien sucht man im Rest, nicht im Rohsignal, damit Tageszyklen nicht stören (Programm `stl_zerlegung.py`).
+
+## Signale im Frequenzbereich
+
+### Fourier-Transformation, Auflösung und Leckage
+
+Die diskrete Fourier-Transformation zerlegt ein Signal in Frequenzanteile, X[k] = Σ x[n] · exp(−j · 2π · k · n / N). Die Frequenzauflösung ist Δf = f_s / N. Bei f_s = 20 kHz und N = 20 000 Werten (1 s) beträgt sie 1 Hz; für f_s = 25,6 kHz und ein Fenster von 8 192 Werten sind es 3,125 Hz. Der Betrag ergibt das Amplitudenspektrum.
+
+Passt das Fenster nicht zu ganzen Perioden, verschmiert die Energie einer Spektrallinie auf Nachbarlinien (*spektrale Leckage*). Eine Fensterfunktion (Hann, Hamming, Flat-top) gewichtet die Ränder des Fensters und reduziert die Leckage. In einem Rechenexperiment überdeckt die Leckage eines 50,5-Hz-Signals ohne Fenster eine schwache 120-Hz-Linie mit 0,05 % der Amplitude, mit Hann-Fenster ist sie sichtbar.
+
+![Abbildung 6.2: Spektrale Leckage und Hann-Fenster (Rechenexperiment).](../vorlesung/bilder/f06_leakage.png)
+
+Die *Welch-Methode* mittelt Spektren über überlappende Segmente und senkt so die Varianz. Der Parameter `nperseg` bestimmt die Auflösung f_s / nperseg; bei 20 kHz und `nperseg = 4096` sind das etwa 4,9 Hz. Man legt fest, ob man Dichte (V²/Hz) oder Spektrum ausgibt. Bei der Fensterlänge gibt es einen Zielkonflikt: Lange Fenster liefern feine Frequenzauflösung und stabile Statistik, aber wenige Fenster und weniger zeitliche Details; kurze Fenster umgekehrt. Mindestens mehrere Drehperioden je Fenster sind eine gute Regel; die Überlappung wird dokumentiert und beim Split berücksichtigt (Programm `welch.py`).
+
+### Zeit-Frequenz und Wavelets
+
+Für Signale, deren Frequenzgehalt sich ändert, bildet die Kurzzeit-Fourier-Transformation (STFT) die FFT über gleitende Fenster und ergibt ein *Spektrogramm*. Anwendungen sind Anlaufvorgänge, drehzahlveränderliche Betriebspunkte und Stoßereignisse. Bei veränderlicher Drehzahl bezieht die Ordnungsanalyse die Frequenzen auf die Drehfrequenz. *Wavelets* zerlegen ein Signal in skalierte und verschobene Wellenformen: gute Zeitauflösung bei hohen, gute Frequenzauflösung bei niedrigen Frequenzen, ideal für kurze Stöße wie Lagerdefekte oder Schaltvorgänge.
+
+![Abbildung 6.3: Spektrogramm eines Hochlaufs von 20 auf 140 Hz (synthetisch). Zwei Stöße erscheinen als senkrechte Streifen.](../vorlesung/bilder/f06_spectrogram.png)
+
+### Hüllkurvenanalyse und Lagerfrequenzen
+
+Ein Lagerdefekt erzeugt periodische Stöße, die eine hochfrequente Resonanz der Struktur anregen. Im Rohspektrum bleibt die Stoßfrequenz unsichtbar, weil sie nicht als eigene Linie, sondern als Modulation der Resonanz auftritt. Die *Hüllkurvenanalyse* bildet die Einhüllende des (bandpassgefilterten) Signals, etwa per Hilbert-Transformation, und berechnet davon das Spektrum. Dort erscheint die Stoßfolge. Im synthetischen Beispiel (Stöße mit 87 Hz auf einer 3,5-kHz-Resonanz, überlagert von 25 Hz und Rauschen) zeigt erst das Hüllkurvenspektrum 87 Hz und Harmonische.
+
+![Abbildung 6.4: Rohspektrum und Hüllkurvenspektrum eines synthetischen Lagersignals.](../vorlesung/bilder/f06_envelope.png)
+
+Die charakteristischen Frequenzen folgen aus der Lagergeometrie. Mit Wälzkörperzahl n, Drehfrequenz f_r, Wälzkörperdurchmesser d, Teilkreisdurchmesser D und Berührungswinkel φ gilt für den Außenring BPFO = (n / 2) · f_r · (1 − (d / D) · cos φ) und für den Innenring BPFI = (n / 2) · f_r · (1 + (d / D) · cos φ). Reale Frequenzen weichen durch Schlupf und Last ab; man verwendet deshalb Suchbereiche, keine Punktwerte.
+
+## Merkmale
+
+### Merkmale aus Zeitreihen
+
+Lernverfahren brauchen Merkmale (Features) als Eingabe. Im Zeitbereich sind das Mittelwert, Standardabweichung und RMS (Energie, Pegel), der Crest-Faktor (Verhältnis von Spitzenwert zu RMS, empfindlich für Stöße), Kurtosis, Nulldurchgänge und weitere. Im Frequenzbereich nutzt man Bandenergien, Spektralschwerpunkt und die Amplitude an charakteristischen Frequenzen; hinzu kommen Hüllkurvenmerkmale. Merkmale hängen von Abtastrate und Fensterlänge ab; beides gehört in die Metadaten des Feature-Datensatzes.
+
+Praktisch zerlegt man die Messreihe in Fenster mit Überlappung (zum Beispiel 1 s mit 50 %), berechnet je Fenster die Merkmale und führt Fenster-ID und Messreihe mit. Das letzte unvollständige Fenster wird verworfen; ein Schritt gleich Fensterlänge ergibt überlappungsfreie Fenster. Die Feature-Tabelle wird mit einem Skript reproduzierbar erzeugt (Programme `fensterung.py`, `merkmale.py`, `merkmale_tabelle.py`, auch in Java und C++).
+
+::: {.callout-warning}
+## Achtung: Fenster sind abhängig
+Alle Fenster einer Messreihe sind stark korreliert. Ein Split, der sie auf Training und Test verteilt, führt zu Leckage. Er muss später nach Messreihe oder Maschine erfolgen (Termin 7).
+:::
+
+### Normierung, Dimensionsreduktion und Auswahl
+
+Skalierungsparameter dürfen nur aus den Trainingsdaten geschätzt und dann auf Validierung und Test angewandt werden, alles andere ist Leckage. Der z-Score (x − Mittelwert) / Standardabweichung passt zu annähernd normalverteilten Merkmalen und zu distanz- und gradientenbasierten Verfahren, die Min-Max-Skalierung bildet auf [0, 1] ab, ist aber ausreißerempfindlich, und die robuste Skalierung nutzt Median und IQR.
+
+Die Hauptkomponentenanalyse (PCA) projiziert linear auf Richtungen größter Varianz. Die erklärte Varianz sagt nichts über die Trennbarkeit der Klassen; PCA dient der Exploration, nicht als Beleg. Hauptkomponenten sind Mischungen der Merkmale, ihre Interpretation ist schwierig (Programm `pca_diagnose.py`). t-SNE und UMAP erzeugen nichtlineare Einbettungen für Visualisierung, doch Abstände zwischen Gruppen und Clustergrößen sind darin nicht aussagekräftig, und die Hyperparameter verändern das Bild.
+
+![Abbildung 6.5: PCA synthetischer Merkmale dreier Zustände. Die Gruppen überlappen teilweise: PCA zeigt Struktur, belegt aber keine Trennbarkeit.](../vorlesung/bilder/f06_pca.png)
+
+Bei der Merkmalsauswahl unterscheidet man *Filter* (Bewertung unabhängig vom Modell, etwa Korrelation oder Mutual Information; übersieht Wechselwirkungen), *Wrapper* (Teilmengen werden mit dem Modell bewertet; teuer) und *Embedded*-Verfahren (die Auswahl geschieht im Training, etwa L1-Regularisierung). Wichtig: Die Auswahl läuft innerhalb der Kreuzvalidierung, nie vorab auf allen Daten.
+
+Bei Klassenungleichgewicht verwendet man F1, Recall und die Fläche unter der Precision-Recall-Kurve statt Accuracy, gewichtet die seltene Klasse im Verlust höher oder tastet unter beziehungsweise über ab (mit Informationsverlust beziehungsweise Gefahr der Überanpassung).
+
+## Statistisch sauber berichten
+
+### Hypothesentest und Effektgröße
+
+Rangbasierte Tests (etwa Mann-Whitney) benötigen keine Normalverteilung. Berichten Sie immer die *Effektgröße*, nicht nur den p-Wert: Ein signifikanter, aber winziger Effekt ist für eine Diagnose wertlos. Bei vielen Merkmalen korrigiert man (Holm, FDR). Programm: `hypothesentest.py`.
+
+### Bootstrap
+
+Das Bootstrap-Konfidenzintervall ersetzt eine Formel durch Resampling und funktioniert für beliebige Kennzahlen. Bei Messreihen zieht man *Messreihen*, nicht Fenster, denn Fenster derselben Reihe sind abhängig; die unabhängige Einheit wird gezogen, und man berichtet das Intervall, nicht nur den Punktwert (Programme `bootstrap.py`, `Bootstrap.java`, `bootstrap.cpp`).
+
+### Visualisierung
+
+Aussagekräftige Abbildungen verwenden gleiche Achsen bei Vergleichen und vollständige Beschriftungen mit Einheiten, zeigen die Unsicherheit (Streuung, Intervalle, Einzelpunkte neben Boxplots) und nutzen farbenblind-freundliche Paletten. Jede Abbildung entsteht aus einem Skript, das im Repository liegt.
+
+## Zusammenfassung
+
+- Explorative Befunde sind Hypothesen und brauchen unabhängige Bestätigung; Mehrfachtests werden korrigiert.
+- Lernverfahren unterscheiden sich vor allem darin, ob und welche Labels verfügbar sind.
+- Zeit- und Frequenzmerkmale tragen physikalische Bedeutung, etwa die Lagerfrequenzen im Hüllkurvenspektrum.
+- Skalierung, Merkmalsauswahl und Fensterung dürfen keine Informationen aus Validierung und Test nutzen.
+- Effektgrößen und Konfidenzintervalle gehören zu jedem berichteten Ergebnis.
+
+## Selbsttest
+
+::: {.callout-tip collapse="true"}
+## Aufgabe 1: Warum ist ein explorativ gefundener Befund keine Bestätigung? Wie stellen Sie Bestätigung sicher?
+Das Muster wurde in denselben Daten gesucht, in denen es gefunden wurde, und kann Zufall sein. Bestätigung verlangt vorab formulierte Hypothesen, zurückgehaltene Daten, Korrektur für Mehrfachtests und die Angabe der Effektgröße.
+:::
+
+::: {.callout-tip collapse="true"}
+## Aufgabe 2: Berechnen Sie die Frequenzauflösung bei f_s = 25,6 kHz und einem Fenster von 8 192 Werten.
+Δf = f_s / N = 25 600 / 8 192 = 3,125 Hz.
+:::
+
+::: {.callout-tip collapse="true"}
+## Aufgabe 3: Wozu dient ein Fenster bei der FFT, und was kostet es?
+Es reduziert spektrale Leckage, indem es die Ränder gewichtet. Der Preis ist eine breitere Hauptkeule, also eine etwas schlechtere Frequenzauflösung, und ein Amplitudenverlust, der bei der Skalierung berücksichtigt wird.
+:::
+
+::: {.callout-tip collapse="true"}
+## Aufgabe 4: Warum zieht man beim Bootstrap Messreihen statt Fenster?
+Fenster einer Messreihe sind abhängig. Zieht man sie einzeln, unterschätzt das Intervall die Unsicherheit. Die unabhängige Einheit ist die Messreihe.
+:::
+
+::: {.callout-tip collapse="true"}
+## Aufgabe 5: Wo muss die Merkmalsauswahl stattfinden, und warum?
+Innerhalb der Kreuzvalidierung. Eine Auswahl vorab auf allen Daten nutzt Informationen aus den Testdaten und liefert zu optimistische Ergebnisse (Leckage).
+:::
+
+## Literatur und Quellen
+
+- Han, Kamber: *Data Mining: Concepts and Techniques*.
+- Kotu, Vijay: *Predictive Analytics and Data Mining* (2014).
+- *MS-Index: Fast Top-k Subsequence Search for Multivariate Time Series*, VLDB 2026.
+- Yeh et al.: *Matrix Profile I*, ICDM 2016†.
+- Su, Lee: *ML Approaches for Diagnostics and Prognostics Using Open Source Data from PHM Data Challenges*, arXiv:2312.16810.
+
+Mit † markierte Quellen sind vor der Weitergabe zu verifizieren.

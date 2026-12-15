@@ -124,6 +124,12 @@ All files can be downloaded. Python 3.10 or later (`pip install -r requirements.
 | [code/python/test_hampel.py](../code/python/test_hampel.py){download="test_hampel.py"} | Python | Session 4 |
 | [code/python/test_luecken.py](../code/python/test_luecken.py){download="test_luecken.py"} | Python | Session 11 |
 | [code/python/tflite_export.py](../code/python/tflite_export.py){download="tflite_export.py"} | Python | Session 10 |
+| [code/python/tutorial_numpy_pandas.py](../code/python/tutorial_numpy_pandas.py){download="tutorial_numpy_pandas.py"} | Python | test/helper file |
+| [code/python/tutorial_onnx.py](../code/python/tutorial_onnx.py){download="tutorial_onnx.py"} | Python | test/helper file |
+| [code/python/tutorial_pytest.py](../code/python/tutorial_pytest.py){download="tutorial_pytest.py"} | Python | test/helper file |
+| [code/python/tutorial_scipy_signal.py](../code/python/tutorial_scipy_signal.py){download="tutorial_scipy_signal.py"} | Python | test/helper file |
+| [code/python/tutorial_sklearn.py](../code/python/tutorial_sklearn.py){download="tutorial_sklearn.py"} | Python | test/helper file |
+| [code/python/tutorial_sql_python.py](../code/python/tutorial_sql_python.py){download="tutorial_sql_python.py"} | Python | test/helper file |
 | [code/python/umgebung_pruefen.py](../code/python/umgebung_pruefen.py){download="umgebung_pruefen.py"} | Python | Session 1 |
 | [code/python/welch.py](../code/python/welch.py){download="welch.py"} | Python | Session 6 |
 | [code/python/zeitversatz.py](../code/python/zeitversatz.py){download="zeitversatz.py"} | Python | Session 4 |

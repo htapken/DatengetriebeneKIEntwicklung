@@ -1,12 +1,149 @@
 ---
 title: "Termin 10 · Deployment von KI-Modellen auf Edge-Hardware"
-subtitle: "Lernskript: alle Folien als eine Seite zum Nachlesen, Durchsuchen und Drucken"
+subtitle: "Lernskript"
 format:
   html:
     toc: true
     toc-depth: 2
+    number-sections: true
 ---
 
-[▶ Folien](../vorlesung/vl10.html) · [⬇ PDF](../vorlesung/downloads/vl10.pdf) · [⬇ PPTX](../vorlesung/downloads/vl10.pptx)
+[▶ Folien](../vorlesung/vl10.html) · [📄 Folien als Anhang](folien-vl10.html) · [🧩 Lernpfad 10](../uebung/ub10.html) · [🛠 Praktikum Blatt 5](../praktikum/blatt5.html) · [📚 Tutorials](../tutorials/index.html)
 
-{{< include ../vorlesung/_vl10-inhalt.qmd >}}
+::: {.callout-note}
+## Leitfrage
+Wie bringt man ein trainiertes Modell auf ein Gerät mit Kilobyte-Speicher, und woran erkennt man, dass es dort wirklich funktioniert?
+:::
+
+**Lernziele.** Sie können einen Einsatzort (Sensor, Gateway, Server) begründet wählen; ein Ressourcenbudget aus Anforderungen und Hardware ableiten; Speicher, Rechenaufwand (MACs), Latenz und Energie abschätzen; ein Modell quantisieren, beschneiden, destillieren und exportieren; Streaming-Inferenz mit Latenzbudget planen; Sicherheit, Updates und Drift im Betrieb berücksichtigen; und Messungen auf der Zielhardware dokumentieren und daraus eine Entscheidung ableiten.
+
+## Der Einsatzort: das Edge-Kontinuum
+
+### Vom Sensor zur Cloud
+
+Verarbeitung findet auf einem Kontinuum statt: Mikrocontroller am Sensor, Gateway in der Anlage, lokaler Server und Cloud. Die Verarbeitung wandert dorthin, wo Latenz, Bandbreite und Datenschutz es verlangen; je weiter außen, desto kleiner muss das Modell sein. Zwischen Mikrocontroller und Server liegen beim Arbeitsspeicher mehrere Größenordnungen.
+
+![Abbildung 10.1: Typische Größenordnungen des Arbeitsspeichers je Hardwareklasse (gerundet, herstellerabhängig).](../vorlesung/bilder/f10_continuum.png)
+
+Drei Fragen entscheiden über den Ort der Inferenz. *Latenz*: Wird die Entscheidung in Millisekunden gebraucht, spricht das für das Gerät; genügen Sekunden, ist ein Gateway oder Server möglich. *Bandbreite*: Sind die Rohdaten für die Leitung zu groß, rechnet man vor Ort, andernfalls sind die Daten ohnehin vorhanden. *Datenschutz*: Sollen die Daten das Gerät nicht verlassen, bleibt die Inferenz lokal. Dem stehen die Nachteile der Edge-Inferenz gegenüber: knappe Rechen- und Speicherressourcen, die Aktualisierung vieler verteilter Geräte, schwerere Fehlersuche im Feld und die Hardwarevielfalt, die die Portierung erschwert. Typische TinyML-Systeme haben weniger als 1 MB Speicher.
+
+### Hardwareklassen und Budget
+
+Mikrocontroller (Cortex-M, ESP32, STM32) haben Kilobytes bis wenige Megabytes und Milliwatt-Leistung, Einplatinenrechner und Gateways deutlich mehr, Beschleuniger (NPU, GPU) liefern hohen Durchsatz bei höherem Energiebedarf. Die Zielhardware legt Modellklasse, Rechenbudget und Messmethode fest und steht deshalb am Anfang jedes Deployment-Plans.
+
+Das *Ressourcenbudget* entsteht aus Anforderungen und Hardware, nicht aus dem, was das Modell gerade braucht. Ein Beispiel: Ein Cortex-M-Mikrocontroller mit 256 KB RAM und 1 MB Flash trifft alle 100 ms eine Entscheidung; die Inferenz darf höchstens 20 ms dauern, die mittlere Leistung im Batteriebetrieb soll unter 1 mW liegen. Daraus folgen abgeleitete Grenzen: Das Modell ist kleiner als etwa 300 KB, die Aktivierungen liegen unter 100 KB, und es sind wenige Hunderttausend MACs erlaubt. Das Budget steht als Tabelle *vor* dem Training.
+
+### Die Deployment-Pipeline
+
+Die Pipeline besteht aus Zielhardware und Budget festlegen, Modell trainieren und komprimieren, exportieren, auf dem Gerät messen und entscheiden. Jeder Schritt braucht ein Abbruchkriterium: Überschreitet die Latenz das Budget, geht es zurück zu Schritt 1 oder 2.
+
+## Ressourcen berechnen
+
+### Speicher
+
+Ein Mikrocontroller hat zwei Speicherarten. Der *Flash* ist nichtflüchtig (meist 0,25 bis einige MB) und enthält Programm und Modellgewichte. Das *SRAM* (oft 64 bis 512 KB) enthält Aktivierungen, Puffer und Stack und ist knapp.
+
+Die Gewichte brauchen Parameter · Bytes je Wert: 50 000 Parameter ergeben 200 KB in FP32 und 50 KB in INT8. Der Arbeitsspeicher wird von den Aktivierungen bestimmt, also den größten gleichzeitig benötigten Zwischenergebnissen (der *Tensor Arena*); als Faustregel gilt Spitzen-RAM ≈ Eingabe + Ausgabe der teuersten Schicht + Zusatzpuffer des Frameworks. Eine Conv1D-Schicht mit 1 024 Ausgangswerten und 16 Kanälen in INT8 braucht einen Ausgabepuffer von 16 KB. Nicht die Gewichte, sondern die Aktivierungen begrenzen oft das RAM; die tatsächliche Arena-Größe melden die Framework-Werkzeuge.
+
+### Rechenaufwand und Latenz
+
+Ein *Multiply-Accumulate* (MAC) ist eine Multiplikation mit anschließender Addition. Für eine Dense-Schicht gilt MACs = Eingänge · Ausgänge, für eine Conv1D-Schicht MACs = Ausgabelänge · Ausgangskanäle · Eingangskanäle · Kernellänge. Beispiel: 1 024 · 16 · 3 · 15 = 737 280 MACs. Die Summe über alle Schichten ergibt den Aufwand einer Inferenz. Hebel zur Senkung sind Strides, kleinere Kernel, weniger Kanäle und tiefenweise separierbare Faltungen. MACs sind ein Maß, keine Laufzeit: Speicherzugriffe und Operatorqualität verändern die Zeit erheblich.
+
+Die Latenz lässt sich vorab abschätzen als MACs geteilt durch den MAC-Durchsatz. Mit einem *angenommenen* Durchsatz von 40 Mio. MAC/s dauern 737 280 MACs etwa 18 ms. Der Durchsatz hängt von Takt, SIMD, Bibliothek und Speicher ab; die Annahme ist zu begründen, und entscheidend bleibt die Messung (Zyklenzähler oder Timer, viele Läufe, Median und Maximum). Die Gesamtlatenz enthält Merkmalsberechnung und Vorverarbeitung, und man vergleicht den Worst Case, nicht den Mittelwert, mit der Deadline.
+
+### Energie
+
+Die Energie je Inferenz ist E = P · t; bei 30 mW und 20 ms sind das 0,6 mJ. Eine Batterie mit 1 000 mAh bei 3,0 V entspricht 3 Wh = 10 800 J, ergibt also 10 800 J / 0,0006 J = 18 Millionen Inferenzen (ohne Verluste und Ruhestrom). Durch *Duty Cycling*, also Schlafzustände zwischen den Messungen, sinkt die Durchschnittsleistung. Dabei dominiert oft der Ruhestrom die Gesamtenergie. Bei den Annahmen 3 Wh, 30 mW aktiv und 20 µW im Schlaf ergeben sich bei 2 % aktiver Zeit (20 ms je Sekunde) rund 200 Tage; bei sehr kleinem Duty Cycle begrenzt der Schlafstrom die Laufzeit. Der Schlafstrom bestimmt Batterielaufzeiten stärker als die Inferenz selbst, deshalb sind beide zu messen.
+
+![Abbildung 10.2: Batterielaufzeit über dem Duty Cycle (Annahmen: 3 Wh, 30 mW aktiv, 20 µW Schlaf).](../vorlesung/bilder/f10_energy.png)
+
+## Kompression und Export
+
+### Quantisierung
+
+Bei der Quantisierung ersetzt man Gleitkommazahlen durch Ganzzahlen. Die affine Abbildung lautet q = Rundung(x / s) + z mit Skalierung s und Nullpunkt z; zurück gilt real = s · (q − z). Beispiel: Ein Wertebereich von −2,0 bis 3,0 wird auf 256 Stufen abgebildet, also s = 5,0 / 255 ≈ 0,0196 pro Stufe; der Rundungsfehler beträgt höchstens s / 2. Bei der *symmetrischen* Variante ist z = 0 und die Skalierung folgt aus dem größten Betrag: s = max|w| / 127. Der Speicher sinkt auf ein Viertel (Programme `quantisierung.py`, `Quantisierung.java`, `quantisierung.cpp`).
+
+![Abbildung 10.3: Normalverteilte Beispielgewichte vor und nach der INT8-Quantisierung.](../vorlesung/bilder/f10_quanthist.png)
+
+*Post-Training-Quantisierung* (PTQ) geschieht nach dem Training mit einem kleinen Kalibrierdatensatz: gering im Aufwand, meist ausreichend, bei kleinen Modellen aber manchmal mit Genauigkeitsverlust. *Quantization-Aware Training* (QAT) simuliert die Quantisierung im Training, ist meist genauer und aufwendiger. Als Kalibrierdaten dienen repräsentative Betriebsdaten, nicht der Testdatensatz. Empfindliche Schichten (erste, letzte, Normalisierungen) lässt man in höherer Genauigkeit; ein Kompromiss bei Signalen mit hohem Dynamikbereich sind 16-Bit-Aktivierungen mit 8-Bit-Gewichten. Nach jeder Quantisierung wird die Genauigkeit mit derselben Metrik und demselben Datensatz neu gemessen.
+
+Wie viel Genauigkeit eine Bitbreite kostet, zeigt ein eigenes Experiment: Ein kleines MLP mit 1 217 Parametern auf synthetischen Daten, Gewichte symmetrisch je Schicht quantisiert. Ab 4 Bit bleibt die Genauigkeit nahe der FP32-Referenz (0,889), bei 2 Bit bricht sie auf 0,67 ein. Das Ergebnis hängt von Modell und Daten ab.
+
+![Abbildung 10.4: Genauigkeit über der Bitbreite (MLP, synthetische Daten).](../vorlesung/bilder/f10_bits.png)
+
+### Pruning, Destillation und Graphoptimierung
+
+Beim *Pruning* setzt man unstrukturiert einzelne kleine Gewichte auf null (hohe Sparsity, aber Hardware nutzt sie selten) oder entfernt strukturiert ganze Kanäle oder Filter (kleineres, dichtes Modell, direkt schneller). Bei der *Wissensdestillation* lernt ein kleiner Schüler von einem großen Lehrer; der Verlust ist L = α · CE(y, p_S) + (1 − α) · T² · KL(p_T^(T) ‖ p_S^(T)) mit Temperatur T. Die weichen Ziele des Lehrers enthalten Information über Klassenähnlichkeit, der Schüler erreicht oft mehr als bei reinem Training; auch Embeddings eines Foundation Models können als Lehrer dienen. Die *Graphoptimierung* faltet die Batch-Normalisierung in die vorherige Faltung und fusioniert Faltung und Aktivierung, was Rechenzeit und Zwischenspeicher spart.
+
+### Frameworks, Export und Firmware
+
+LiteRT (früher TensorFlow Lite) und TFLite Micro laufen auf Android, Linux und Mikrocontrollern, ONNX Runtime ist ein breit unterstütztes Austauschformat, und ExecuTorch zielt auf Geräte im PyTorch-Umfeld. Ein vollständig quantisierter Export aus Keras braucht einen repräsentativen Kalibrierdatensatz aus den Trainingsfenstern; Operatoren ohne INT8-Variante lassen den Export scheitern, dann ist die Architektur anzupassen (Programm `tflite_export.py`). Klassische Modelle exportiert man nach ONNX und prüft, dass die Vorhersagen mit scikit-learn übereinstimmen; die Merkmalsberechnung (FFT, Skalierung) muss mitportiert werden (Programm `onnx_export.py`). In die Firmware bindet man das Modell als Array ein, das mitkompiliert wird; die Größe der Tensor Arena legt man getrennt fest, und die Modellversion gehört in die Firmware-Version.
+
+## Streaming, Betrieb und Sicherheit
+
+### Merkmale und Streaming-Inferenz
+
+Auf dem Mikrocontroller berechnet man die FFT mit optimierten Bibliotheken (zum Beispiel CMSIS-DSP) in Festkomma (Q15, Q31) oder Gleitkomma. Doppelpuffer und DMA laden Abtastwerte, während die CPU im Hintergrund rechnet. Die Pipeline besteht aus Erfassung, Fensterung, Merkmalen, Inferenz und Entscheidung. Die Summe der Stufenzeiten plus die Fensterdauer ergibt die Entscheidungslatenz: Die Fensterlänge geht direkt in die Reaktionszeit ein.
+
+Im Echtzeitbetrieb hat die Abtastung Vorrang, denn der Verlust von Abtastwerten ist schlimmer als eine verspätete Auswertung. Ein Echtzeitbetriebssystem (RTOS) liefert Tasks mit Prioritäten und Interrupts; zur Robustheit gehören ein Watchdog, Plausibilitätsprüfungen der Eingaben und ein definierter Zustand bei Ausfall.
+
+### Sicherheit und Updates
+
+Das Sicherheitskonzept beginnt mit einem Vertrauensanker: Der Bootloader prüft die Signatur der Firmware (*Secure Boot*), und Updates werden nur mit gültiger Signatur und Rollback-Schutz (keine Downgrades) akzeptiert. Als Update-Strategien kommen Over-the-Air-Updates (keine Vor-Ort-Arbeit), A/B-Partitionen (neues Image in der zweiten Partition, Wechsel nach Selbsttest, automatischer Rollback) und Canary-Rollouts (erst wenige Geräte, dann alle) infrage.
+
+### Drift erkennen
+
+Im Betrieb verschiebt sich die Eingabeverteilung (Verschleiß, Umbauten, neue Sensorcharge): *Datendrift*. Der *Population Stability Index* vergleicht die Verteilung über Klassen (Bins): PSI = Σ (pᵢ − qᵢ) · ln(pᵢ / qᵢ), mit p für aktuell und q für die Referenz. Faustwerte: unter 0,1 stabil, 0,1 bis 0,25 beobachten, darüber deutliche Verschiebung. Alternativen sind der KS-Test, die Jensen-Shannon-Divergenz und der Anteil auffälliger Fenster. Auf dem Gerät genügen Histogramme weniger Merkmale und Zähler statt Rohdaten. Im synthetischen Beispiel verschiebt sich der Mittelwert von 0 auf 0,4 und die Streuung von 1 auf 1,15; der PSI über Dezile der Referenz beträgt 0,15 und liegt im Bereich „beobachten“. Drift ohne Labels zu entdecken ist möglich; zu bewerten, ob sie dem Modell schadet, braucht Stichproben mit Labels. Die Reaktion sind Alarm, Daten sammeln und Neutraining prüfen. On-Device-Lernen und Federated Learning sind ein Ausblick.
+
+![Abbildung 10.5: Drift und PSI (synthetisch, PSI = 0,15, Faustwerte).](../vorlesung/bilder/f10_psi.png)
+
+### Testen und Messen auf der Zielhardware
+
+Ein *Golden Dataset* besteht aus festen Eingaben mit Referenzausgaben (Python, FP32) zum Vergleich mit dem Gerät und mit INT8; man legt Toleranzen fest (zum Beispiel höchstens 1 Prozentpunkt Genauigkeitsverlust). Hardware-in-the-Loop-Tests spielen Eingaben auf das reale Gerät. Gemessen werden: die *Latenz* (viele Läufe, Median und 95. Perzentil, Aufwärmen verwerfen, Eingabe wie im Betrieb), der *Speicher* (Modellgröße, Spitzen-RAM), die *Energie* (Shunt-Widerstand in der Versorgungsleitung und Spannungsabfall; ohne Messgerät nennt man Datenblattwerte und kennzeichnet sie als Annahme) und die *Genauigkeit* gegenüber FP32. Messungen auf dem Laptop sind keine Messungen auf dem Gerät: Die Zielhardware ist anzugeben, ebenso Taktfrequenz sowie Compiler- und Framework-Version (Programm `latenz_onnx.py`). MLPerf Tiny beschreibt standardisierte Messungen für kleine Geräte.
+
+## Praxis: Versuch 5
+
+Im Versuch 5 (Praktikum Blatt 5) setzen Sie das Gelernte um: Zielhardware und Budget festlegen, das beste Modell aus Versuch 4 quantisieren und exportieren, die Genauigkeit gegenüber FP32 an denselben Testdaten messen, Latenz, Speicher und möglichst Energie auf Zielhardware oder Simulator messen und eine einseitige Entscheidungsvorlage schreiben: einsatzfähig, anpassen oder verwerfen? Ohne Hardware dient ein Simulator oder Emulator mit dokumentierter Annahme.
+
+## Zusammenfassung
+
+- Edge-Inferenz gewinnt Latenz und Datenschutz, verlangt aber Ressourcendisziplin.
+- Das Budget entsteht vor dem Training aus Anforderungen und Hardware.
+- Quantisierung ist der wichtigste Hebel; die Genauigkeit wird danach neu gemessen.
+- Nur Messungen auf der Zielhardware belegen die Tauglichkeit; Schätzungen sind Vorabrechnungen.
+- Im Betrieb zählen Secure Boot, signierte Updates, Rollback und Driftüberwachung.
+
+## Selbsttest
+
+::: {.callout-tip collapse="true"}
+## Aufgabe 1: Schätzen Sie Flash und RAM für ein Modell mit 80 000 Parametern in INT8.
+Flash für die Gewichte: 80 000 · 1 Byte = 80 KB (plus Programmcode). Das RAM bestimmen die Aktivierungen der teuersten Schicht (Eingabe + Ausgabe + Framework-Puffer) und nicht die Parameterzahl.
+:::
+
+::: {.callout-tip collapse="true"}
+## Aufgabe 2: Berechnen Sie die MACs einer Conv1D mit 512 Ausgabewerten, 8 Ausgangs-, 4 Eingangskanälen und Kernellänge 9.
+512 · 8 · 4 · 9 = 147 456 MACs.
+:::
+
+::: {.callout-tip collapse="true"}
+## Aufgabe 3: Wie groß ist die Skalierung s bei symmetrischer INT8-Quantisierung mit max|w| = 0,5, und wie groß ist der Rundungsfehler höchstens?
+s = 0,5 / 127 ≈ 0,0039; der Rundungsfehler beträgt höchstens s / 2 ≈ 0,002.
+:::
+
+::: {.callout-tip collapse="true"}
+## Aufgabe 4: Warum genügt eine Latenzmessung auf dem Laptop nicht?
+Takt, Speicher, Bibliotheken und Operatorumsetzung unterscheiden sich vom Gerät; nur die Messung auf der Zielhardware (oder einem dokumentierten Emulator) belegt, dass das Budget eingehalten wird.
+:::
+
+::: {.callout-tip collapse="true"}
+## Aufgabe 5: Wozu dienen A/B-Partitionen bei Updates?
+Das neue Image wird in die zweite Partition geschrieben; nach einem Selbsttest wechselt das Gerät dorthin, bei einem Fehler erfolgt automatisch ein Rollback.
+:::
+
+## Literatur und Quellen
+
+- David et al.: *TensorFlow Lite Micro: Embedded Machine Learning for TinyML Systems*, MLSys 2021†.
+- Banbury et al.: *MLPerf Tiny Benchmark*, NeurIPS 2021 (Datasets and Benchmarks)†.
+- *Hardware-centric survey on quantization*, arXiv:2508.15008.
+
+Mit † markierte Quellen sind vor der Weitergabe zu verifizieren.

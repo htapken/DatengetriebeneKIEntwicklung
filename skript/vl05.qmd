@@ -1,12 +1,158 @@
 ---
 title: "Termin 5 · Fortgeschrittenes Datenmanagement: Big Data, Datenräume, Ledger"
-subtitle: "Lernskript: alle Folien als eine Seite zum Nachlesen, Durchsuchen und Drucken"
+subtitle: "Lernskript"
 format:
   html:
     toc: true
     toc-depth: 2
+    number-sections: true
 ---
 
-[▶ Folien](../vorlesung/vl05.html) · [⬇ PDF](../vorlesung/downloads/vl05.pdf) · [⬇ PPTX](../vorlesung/downloads/vl05.pptx)
+[▶ Folien](../vorlesung/vl05.html) · [📄 Folien als Anhang](folien-vl05.html) · [🧩 Lernpfad 5](../uebung/ub05.html) · [🛠 Praktikum](../praktikum/index.html) · [📚 Tutorials](../tutorials/index.html)
 
-{{< include ../vorlesung/_vl05-inhalt.qmd >}}
+::: {.callout-note}
+## Leitfrage
+Wie skaliert die Datenbasis vom Prüfstand auf die Flotte, und wie teilt man Daten über Unternehmensgrenzen hinweg, ohne die Kontrolle zu verlieren?
+:::
+
+**Lernziele.** Sie können OLTP und OLAP unterscheiden und die analytischen Architekturen Data Warehouse, Data Lake, Lakehouse, Data Mesh und Data Fabric einordnen; die Warehouse-Ansätze von Inmon, Kimball und Data Vault vergleichen; ein Sternschema mit Zeitgültigkeit (SCD Typ 2) entwerfen und OLAP-Abfragen formulieren; Zeilen- und Spaltenspeicher erklären; Datenräume, Verwaltungsschale und das Prinzip eines Distributed Ledger (Merkle-Baum) beschreiben; und Vektordatenbanken einordnen. Die SQL-Beispiele sind für PostgreSQL 16 geschrieben (getestet mit 16.15); die Skripte stehen in [antriebsmonitor_datenbankskripte.zip](../uebung/daten/antriebsmonitor_datenbankskripte.zip).
+
+## Von der Betriebsdatenbank zur analytischen Architektur
+
+### OLTP und OLAP
+
+Ein operatives System (Online Transaction Processing, OLTP) bedient das Tagesgeschäft: Buchen, Steuern, Aufträge, viele kurze Lese- und Schreibtransaktionen auf dem aktuellen Stand. Ein analytisches System (Online Analytical Processing, OLAP) dient dem Auswerten, Berichten und Modellbilden: wenige, große Lesezugriffe über Historien. Ein *Warehouse* trennt die analytische Last vom operativen System und bewahrt die Historie, die das operative System überschreibt.
+
+Die Landkarte der analytischen Architekturen reicht vom Data Warehouse über den Data Lake und das Lakehouse bis zu Data Mesh und Data Fabric. Diese Konzepte lösen einander nicht ab, sondern überlagern sich; in der Praxis existieren mehrere nebeneinander.
+
+### Warum nicht nur OLAP?
+
+KI-Projekte stellen Anforderungen, die ein klassisches Warehouse schlecht erfüllt. Rohdaten wie Signale, Bilder und Logs lassen sich nicht in einen Würfel pressen und müssen bewahrt werden. Die Merkmalsbildung braucht Zeilen mit Hunderten Merkmalen statt aggregierter Kennzahlen. Das Training verlangt Reproduzierbarkeit, also versionierte Datenstände. Und die Daten sind oft nicht tabellarisch. Deshalb kombiniert man in der Praxis Lake und Warehouse.
+
+## Data-Warehouse-Architekturen
+
+### Merkmale und Referenzarchitektur
+
+Ein Data Warehouse ist nach Inmon themenorientiert (nach Fachthemen wie Messung, Antrieb, Zustand statt nach Anwendungen), integriert (einheitliche Schlüssel, Einheiten und Namenskonventionen), zeitraumbezogen (mit Historie) und nichtflüchtig (Daten werden nicht überschrieben, sondern ergänzt). Die Referenzarchitektur hat mindestens drei Schichten: Quellen, ein Integrations- und Speicherbereich und die Auswertungsschicht; quer dazu wirken Metadaten, Qualitätssicherung, Sicherheit und Orchestrierung.
+
+Es gibt Varianten: Das *virtuelle* Warehouse verteilt Abfragen live auf die Quellen (schnell eingerichtet, aber Last auf den Quellen und keine Historie), das *zentrale* hält alles in einem Bereich (einheitlich, aber Engpass bei Änderungen), und beim *Hub-and-Spoke* hängen abhängige Data Marts an einem zentralen Kern.
+
+### Inmon, Kimball und Data Vault
+
+Drei Schulen prägen den Entwurf. *Inmon* geht top-down vor: Zuerst entsteht das unternehmensweite, normalisierte Datenmodell (3NF), danach die Data Marts. Das Ergebnis ist konsistent, aber der erste Nutzen kommt spät. *Kimball* geht bottom-up vor: Mart für Mart wird geliefert, dimensional als Sternschema, und eine Bus-Matrix mit konformen Dimensionen sorgt dafür, dass die Marts zusammenpassen. *Data Vault* arbeitet iterativ und quellnah mit Hubs (Schlüssel), Links (Beziehungen) und Satelliten (beschreibende Attribute mit Historie); neue Quellen ergänzen nur Satelliten, was Agilität und Nachvollziehbarkeit bringt.
+
+## Dimensionale Modellierung
+
+### Stern- und Schneeflockenschema
+
+Im Sternschema steht in der Mitte eine Faktentabelle mit Schlüsseln und Kennzahlen, ringsum liegen Dimensionstabellen, die das „Wer, Wo, Wann, Unter welchen Bedingungen“ beschreiben. Im AntriebsMonitor entspricht eine Faktenzeile einem Messfenster. Beim *Schneeflockenschema* sind die Dimensionen normalisiert (Hierarchien in mehreren Tabellen): weniger Redundanz, aber mehr Joins und schlechtere Lesbarkeit. Die Faustregel lautet: erst Stern; normalisieren nur, wenn Speicher oder Pflege es verlangen.
+
+Bevor man irgendetwas anlegt, legt man die *Granularität* (Grain) fest: Was bedeutet genau eine Zeile? Alle Kennzahlen müssen dazu passen. Es gibt Transaktionsfakten (ein Ereignis, etwa ein Messfenster oder ein Alarm), periodische Snapshots (der Zustand je Periode) und akkumulierende Snapshots (ein Prozess mit mehreren Meilensteinen).
+
+### Additivität von Kennzahlen
+
+Nicht jede Kennzahl lässt sich beliebig zusammenfassen. *Additive* Kennzahlen sind über alle Dimensionen summierbar (Energie in kWh, Anzahl Alarme). *Semi-additive* lassen sich über die Zeit nicht summieren (ein Füllstand). *Nicht additive* wie Verhältnisse oder der Effektivwert brauchen Hilfsgrößen. Das ist eine klassische Fehlerquelle: Der Mittelwert von Fenster-RMS-Werten ist *nicht* der RMS des Gesamtsignals. Korrekt führt man Quadratsumme und Anzahl mit (`n_samples` in der Faktentabelle) und berechnet den RMS erst beim Zusammenfassen als Wurzel aus Quadratsumme durch Anzahl.
+
+### Slowly Changing Dimensions
+
+Dimensionen ändern sich langsam: ein Sensor wird getauscht, ein Standort wechselt. Die *Slowly Changing Dimensions* (SCD) regeln, wie das abgebildet wird. Typ 1 überschreibt den Wert und behält keine Historie (sinnvoll bei Tippfehlern). Typ 2 legt eine neue Zeile mit Gültigkeitsintervall an und bewahrt die Historie vollständig (Sensor ausgetauscht). Typ 3 hält eine Spalte für den vorherigen Wert.
+
+![Abbildung 5.1: SCD Typ 2 als Zeitleiste. Bei einem Sensortausch wird die alte Dimensionszeile geschlossen und eine neue angelegt; Fakten verweisen auf die zum Messzeitpunkt gültige Version.](../vorlesung/bilder/f05_scd2.png)
+
+In SQL erhält jede Version einen Surrogatschlüssel, der natürliche Schlüssel bleibt in `sensor_nk`, und `gueltig_von`, `gueltig_bis` begrenzen das Intervall. Beim Laden der Fakten wählt man die Dimensionszeile, deren Gültigkeit den Messzeitpunkt umfasst. Die Surrogatschlüssel entkoppeln das Warehouse außerdem von Schlüsseländerungen in den Quellen. Im Praktikum bauen Sie eine solche Dimension und berechnen den RMS je Firmware-Version.
+
+### OLAP-Operationen und SQL
+
+Ein Datenwürfel ordnet Kennzahlen entlang von Dimensionen an. *Roll-up* verdichtet entlang einer Hierarchie (Tag zu Monat, Sensor zu Antrieb), *Drill-down* detailliert, *Slice* legt eine Dimension auf einen Wert fest (nur Zustand = Lagerschaden), *Dice* schränkt mehrere Dimensionen ein, *Pivot* dreht die Sicht.
+
+![Abbildung 5.2: Datenwürfel mit drei Dimensionen. Ein Slice (orange) legt den Zustand fest und zeigt alle Kombinationen aus Zeit und Antrieb.](../vorlesung/bilder/f05_cube.png)
+
+SQL bietet dafür `GROUP BY ROLLUP` (Teilsummen entlang der Hierarchie), `CUBE` (alle Kombinationen) und `GROUPING SETS` (gezielte Auswahl); die Funktion `GROUPING()` unterscheidet Teilsummen von echten `NULL`-Werten. Das Ergebnis entsteht mit einem Scan statt mehrerer Einzelabfragen.
+
+Historisch gab es drei Umsetzungen: ROLAP (relationale Tabellen und SQL, skalierbar und flexibel), MOLAP (vorberechnete Würfel, sehr schnell, aber starr) und HOLAP als Mischform. Moderne spaltenorientierte Engines machen die Vorberechnung oft überflüssig, ROLAP mit schnellen Scans genügt. Wo Abfragen häufig und teuer sind, speichert man ihre Ergebnisse als materialisierte Sicht oder Aggregattabelle und akzeptiert bewusst eine gewisse Veralterung.
+
+### Zeilen- und Spaltenspeicher, MPP
+
+Im *Zeilenspeicher* liegen alle Werte einer Zeile beieinander, ideal für OLTP. Im *Spaltenspeicher* liegen alle Werte einer Spalte zusammen. Eine Abfrage über zwei von 200 Feature-Spalten liest dann nur diese zwei; gleichartige Werte komprimieren hervorragend, und die Verarbeitung kann vektorisiert erfolgen. Das ist typisch für OLAP-Systeme und Parquet.
+
+![Abbildung 5.3: Zeilen- gegen Spaltenspeicher. Eine Abfrage über zwei von acht Spalten liest im Spaltenformat nur diese Spalten.](../vorlesung/bilder/f05_columnar.png)
+
+*Massively Parallel Processing* (MPP) verteilt die Daten shared-nothing auf viele Knoten, sodass Abfragen parallel laufen. Üblich ist ein Hash nach Schlüssel für Joins und die Replikation kleiner Dimensionen an alle Knoten. Cloud-Warehouses trennen Rechen- und Speicherressourcen und skalieren sie getrennt.
+
+## Data Lake, Lakehouse, Mesh
+
+Ein *Data Lake* nimmt Rohdaten in beliebigen Formaten in Zonen auf. Es gilt Schema-on-Read: Die Struktur wird erst beim Lesen angewandt. Das ist flexibel, verschiebt aber die Qualitätsarbeit in die Nutzung. Ohne Katalog (Besitzer, Beschreibung, Schema und Aktualität je Tabelle), ohne Konventionen für Ordner und Namen und ohne Qualitätsprüfung wird er zum *Data Swamp*, in dem niemand weiß, was wo liegt.
+
+Das *Lakehouse* (Armbrust et al., CIDR 2021) verbindet offene Dateiformate auf Objektspeicher mit einer Transaktionsschicht: ein System für Business Intelligence und maschinelles Lernen. Die Medaillon-Architektur gliedert es in Bronze (Rohdaten, unverändert), Silber (bereinigt, integriert) und Gold (aufbereitet für Abfragen und Modelle). Offene Tabellenformate bringen ACID-Transaktionen auch auf Objektspeicher, *Time Travel* (ältere Tabellenstände abfragbar, wichtig für reproduzierbares Training) und Schemaevolution.
+
+*Data Mesh* ist dagegen ein organisatorisches Muster nach Dehghani und ersetzt keine Speicherarchitektur. Vier Prinzipien verteilen die Verantwortung: Domänenverantwortung (Fachdomänen besitzen und liefern ihre Daten), Daten als Produkt, eine Self-Service-Plattform und föderierte Governance. Als Entscheidungshilfe gilt: Stabile Kennzahlen aus wenigen Quellen gehören in ein Warehouse mit Sternschema, viele wechselnde Quellen mit Historie in einen Data Vault als Kern, und Rohsignale mit maschinellem Lernen in ein Lakehouse.
+
+Im Szenario ergibt sich eine Referenzpipeline: Die Geräte senden per MQTT; ein Konsument schreibt die Rohdaten als Parquet in Bronze, partitioniert nach Messreihe und Tag; Metadaten (Messreihe, Sensor, Label) liegen im DBMS mit Verweisen auf die Dateipfade; Silber und Gold entstehen durch versionierte Transformationen. Mit DuckDB lässt sich die Gold-Schicht serverlos direkt auf Parquet abfragen (Programme `mqtt_replay.py` und `duckdb_gold.py`).
+
+## Big Data, Raum-Zeit-Daten, Datenräume und Ledger
+
+### Architekturmuster und Raum-Zeit-Daten
+
+Für sehr große Datenströme unterscheidet man die Lambda-Architektur (Batch- und Speed-Layer parallel: genau und schnell, aber doppelte Logik) von der Kappa-Architektur (alles als Strom). Im Modul genügt eine Referenzarchitektur aus Parquet-Dateien und einem DBMS. Ein trainiertes Modell geht zurück an die Edge (Termin 10) und liefert Betriebsdaten für das Monitoring, der Kreis schließt sich.
+
+Raum-Zeit-Datenbanken (spatio-temporal) ergänzen die Zeit um Ortsbezug, wichtig für Flotten, Ladeinfrastruktur und Netzüberwachung. Räumliche Indizes (GiST, R-Baum) beantworten Umkreis- und Gebietsabfragen; Zeit wird als zweite Dimension über Partitionierung oder kombinierte Indizes berücksichtigt (in PostgreSQL mit PostGIS 3.x).
+
+### Datenräume und Datensouveränität
+
+Ein *Datenraum* soll Daten zwischen Unternehmen teilen, ohne die Kontrolle über die Nutzung abzugeben. Bausteine sind Konnektoren (etwa der Eclipse Dataspace Connector), Verzeichnisse, Nutzungsrichtlinien und die Verwaltungsschale. Initiativen sind Gaia-X, Catena-X und Manufacturing-X. Das Prinzip der *Datensouveränität*: Die Daten bleiben beim Anbieter, bis ein Vertrag besteht, und die Nutzungsbedingungen reisen mit den Daten. Eine Interaktion läuft in vier Schritten ab: Auffinden im Katalog, Verhandeln der Nutzungsbedingungen, Abschluss des Vertrags, Übertragung unter Überwachung der Bedingungen.
+
+### Distributed Ledger und Merkle-Baum
+
+Ein *Distributed Ledger* ist eine verteilte, nur anhängende Datenstruktur, in der Einträge durch kryptografische Hashes verkettet sind, sodass nachträgliche Änderungen auffallen. Die Grundstruktur ist der *Merkle-Baum*: Jeder Eintrag wird gehasht, benachbarte Hashes werden paarweise zusammengefasst, bis eine Wurzel entsteht. Bei vier Einträgen T1 bis T4 gibt es die Blatt-Hashes H1 bis H4, die inneren Knoten H12 = Hash(H1, H2) und H34 = Hash(H3, H4) und die Wurzel Hash(H12, H34). Um zu beweisen, dass T3 enthalten ist, genügen die Hashes H4 und H12 sowie die Wurzel: zwei Hashes plus der Eintrag selbst. Der Nachweis wächst nur logarithmisch mit der Zahl der Einträge. Aktuelle Forschung (SWMT, SIGMOD 2026) verwaltet Blockchain-Zustände mit einem Sliding-Window-Merkle-Tree und verzögerten Schreibvorgängen.
+
+![Abbildung 5.4: Merkle-Baum mit Nachweis für den Eintrag T3.](../vorlesung/bilder/f05_merkle.png)
+
+Ein Ledger ist sinnvoll, wenn mehrere Parteien einander nicht vertrauen und gemeinsame Nachweise brauchen. Er ist ungeeignet, wenn ein Betreiber alle Daten kontrolliert, bei hohen Schreibraten wie Sensordaten und bei personenbezogenen Daten mit Löschpflicht. Die Merkregel: Auf dem Ledger liegen Hashes und Nachweise, die großen Datenmengen bleiben in der Datenbank.
+
+### Vektor- und multimodale Datenbanken
+
+Vektordatenbanken speichern *Einbettungen*: Signale, Texte oder Bilder werden als Vektoren abgebildet, und Ähnlichkeit wird zur Abstandssuche. Für Milliarden Vektoren dient die approximative Nächste-Nachbarn-Suche (ANN) mit Graph- oder Cluster-Indizes. Das Distanzmaß (euklidisch, Kosinus, Skalarprodukt) muss zur Einbettung passen. Man misst Recall, Latenz und Speicherbedarf; Filter und Zugriffsrechte beeinflussen alle drei (Curator und Honeybee, SIGMOD 2026). Multimodale Systeme kombinieren solche Suche mit Tabellen und Dokumenten.
+
+## Zusammenfassung
+
+- Lakehouse- und Streaming-Architekturen verbinden Skalierung mit Analytik; Medaillon-Schichten halten Rohdaten, bereinigte und aufbereitete Daten getrennt.
+- Das Sternschema mit SCD Typ 2 bewahrt die Historie; nicht additive Kennzahlen wie der RMS brauchen Hilfsgrößen.
+- Spaltenspeicher und MPP machen analytische Abfragen schnell.
+- Datenräume lösen Souveränitätsfragen durch Konnektoren, Richtlinien und Verwaltungsschale.
+- Ein Ledger sichert Nachweise, ersetzt aber keine Datenbank für Messwerte.
+
+## Selbsttest
+
+::: {.callout-tip collapse="true"}
+## Aufgabe 1: Nennen Sie vier Merkmale eines Data Warehouse und je ein Beispiel aus dem Szenario.
+Themenorientiert (Messung, Antrieb, Zustand), integriert (einheitliche Einheiten und Schlüssel über Prüfstände), zeitraumbezogen (Historie der Sensorversionen), nichtflüchtig (Messfenster werden ergänzt, nicht überschrieben).
+:::
+
+::: {.callout-tip collapse="true"}
+## Aufgabe 2: Worin unterscheiden sich Inmon, Kimball und Data Vault im Vorgehen und im Core-Modell?
+Inmon: top-down, normalisiertes Unternehmensmodell (3NF), Marts danach. Kimball: bottom-up, dimensionale Sterne mit konformen Dimensionen. Data Vault: iterativ und quellnah, Hubs, Links und Satelliten.
+:::
+
+::: {.callout-tip collapse="true"}
+## Aufgabe 3: Warum ist der RMS-Wert nicht additiv? Wie fassen Sie ihn korrekt zusammen?
+Der Mittelwert von Fenster-RMS ist nicht der RMS des Gesamtsignals, weil die Fenster unterschiedlich viele Werte haben und quadratisch eingehen. Quadratsumme und Anzahl je Fenster mitführen; RMS = √(Σ Quadratsummen / Σ Anzahl).
+:::
+
+::: {.callout-tip collapse="true"}
+## Aufgabe 4: Wann ist SCD Typ 2 nötig, wann genügt Typ 1?
+Typ 2, wenn Auswertungen die zum Messzeitpunkt gültige Dimension brauchen (Sensor ausgetauscht, Firmware gewechselt). Typ 1 bei Korrekturen ohne fachliche Historie, etwa Tippfehlern.
+:::
+
+::: {.callout-tip collapse="true"}
+## Aufgabe 5: Wie viele Hashes enthält der Nachweis für einen Eintrag in einem Merkle-Baum mit 8 Blättern?
+Drei, also log₂(8). Der Nachweis wächst logarithmisch mit der Zahl der Einträge.
+:::
+
+## Literatur und Quellen
+
+- Armbrust et al.: *Lakehouse: A New Generation of Open Platforms that Unify Data Warehousing and Advanced Analytics*, CIDR 2021†.
+- Dehghani: *Data Mesh*†; Inmon; Kimball.
+- SWMT: *A Sliding Window Merkle Tree with Delayed Writes*, SIGMOD 2026.
+- Curator und Honeybee: Vektorsuche mit Filtern, SIGMOD 2026.
+
+Mit † markierte Quellen sind vor der Weitergabe zu verifizieren.

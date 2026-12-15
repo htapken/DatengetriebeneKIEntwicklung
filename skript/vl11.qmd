@@ -1,12 +1,181 @@
 ---
 title: "Termin 11 · Anwendungen, Grenzen, Recht und Abschluss"
-subtitle: "Lernskript: alle Folien als eine Seite zum Nachlesen, Durchsuchen und Drucken"
+subtitle: "Lernskript"
 format:
   html:
     toc: true
     toc-depth: 2
+    number-sections: true
 ---
 
-[▶ Folien](../vorlesung/vl11.html) · [⬇ PDF](../vorlesung/downloads/vl11.pdf) · [⬇ PPTX](../vorlesung/downloads/vl11.pptx)
+[▶ Folien](../vorlesung/vl11.html) · [📄 Folien als Anhang](folien-vl11.html) · [🧩 Lernpfad 11](../uebung/ub11.html) · [🛠 Praktikum: Projektbericht](../praktikum/index.html#projektbericht) · [📚 Tutorials](../tutorials/index.html)
 
-{{< include ../vorlesung/_vl11-inhalt.qmd >}}
+::: {.callout-note}
+## Leitfrage
+Was darf, was kann und was soll ein datengetriebenes System im Produkt leisten, und wie dokumentiert man das so, dass andere es prüfen können?
+:::
+
+**Lernziele.** Sie können die Module des Semesters zu einer Ende-zu-Ende-Architektur verbinden; Fallstudien aus Antrieb, Batterie, Netz, Flotte und Edge-Sensorik einordnen; Grenzen, Sicherheits- und Robustheitsfragen benennen; den rechtlichen Rahmen (AI Act, Data Act, DSGVO, Lizenzen) auf ein Projekt anwenden; Datasheet und Model Card erstellen; KI-Assistenten beim Programmieren verantwortungsvoll einsetzen; und Projektbericht, Erläuterung und Abschlusspräsentation vorbereiten.
+
+## Rückblick: Das Modul als Ende-zu-Ende-Architektur
+
+Das Semester folgte einer Kette: Daten erfassen und speichern (Termine 2 bis 3), integrieren und dokumentieren (4 bis 5), analysieren und Merkmale bilden (6), lernen und bewerten (7 bis 9), auf das Gerät bringen (10) und im Betrieb verantworten (11). Die Leitidee: Jede Stufe hat Qualitätskriterien, und Fehler früh in der Kette werden spät und teuer sichtbar. Am Beispiel der Architektur des AntriebsMonitors lautet eine nützliche Prüffrage: An welcher Stelle würde ein Fehler am längsten unbemerkt bleiben? Dort gehört eine Prüfung hin (ein Plausibilitätstest bei der Erfassung, ein Qualitätsbericht bei der Integration, ein gruppierter Split bei der Evaluation, ein Drift-Monitor im Betrieb).
+
+Das Modul 11M2000 ist für Fahrzeugtechnik, Mechatronic Systems Engineering und Elektrotechnik (Master) verwendbar; die Fallstudien greifen deshalb Anwendungen aus allen drei Richtungen auf.
+
+## Fallstudien
+
+Die folgenden fünf Fälle fassen zusammen, wie die Bausteine zusammenwirken. Zu jedem gehören Problem, Daten, Methoden und eine Evaluation, die zur Anwendung passt.
+
+**Zustandsüberwachung eines Antriebs.** Lagerschäden an Asynchronmotoren sollen früh erkannt werden. Daten sind Motorstrom, Vibration und Temperatur aus Prüfstand und Feld. Methoden: Spektral- und Hüllkurvenmerkmale, Gradient Boosting für bekannte Fehler und ein Isolation Forest für unbekannte. Die Evaluation trennt nach Maschine (Leave-one-machine-out) und bewertet mit Recall, PR-AUC und Kosten.
+
+**Alterung einer Batterie.** Gesucht ist die Restkapazität (State of Health) aus Betriebsdaten: Spannung, Strom, Temperatur, Zyklenzahl, mit Zelle-zu-Zelle-Streuung. Methoden: Merkmale aus Ladekurven (etwa die Kapazitätsänderung über der Spannung), Regression und Unsicherheitsangaben. Gesplittet wird nach Zelle, nicht nach Zyklus.
+
+**Last- und Erzeugungsprognose.** Die Last einer Anlage soll 24 Stunden im Voraus prognostiziert werden; Daten sind Viertelstundenwerte, Kalender und eine Wetterprognose als Kovariate. Methoden: Saison-Naive, Boosting mit Lag- und Kalendermerkmalen und ein Zeitreihen-Foundation-Model zero-shot, ausgewertet per Rolling Origin mit MASE und Quantilfehlern.
+
+**Flotten- und Ladedaten.** Ladeinfrastruktur soll ausgelastet und Ausfälle sollen erkannt werden. Es sind raum-zeitliche Daten (Positionen, Ladevorgänge, Zeitstempel). Methoden: PostGIS-Abfragen, Clustering von Ladeorten und Prognose der Auslastung; gesplittet wird nach Fahrzeug oder Zeit.
+
+**Edge-Sensorik am Motor.** Ein Sensor wertet am Gerät aus und überträgt nur Ereignisse; Daten sind Beschleunigung mit 4 bis 20 kHz am Gehäuse. Methoden: Merkmale plus kleiner Klassifikator, Quantisierung, Duty Cycling. Bewertet werden mit dem Golden Dataset, der Energie je Inferenz und der Laufzeit der Batterie.
+
+### Fehlerkultur: Post-Mortem
+
+Systeme fallen aus. Ein *Post-Mortem* hat das Ziel, aus Ausfällen zu lernen, nicht Schuldige zu suchen (blameless). Der Ablauf umfasst eine Zeitleiste, die Auswirkungen, eine Ursachenanalyse (Daten, Modell, Betrieb) und Maßnahmen mit Verantwortlichen. Typische Ursachen in KI-Systemen sind Datenfehler, Drift und ein Unterschied zwischen Training und Betrieb (Training-Serving-Skew).
+
+## Grenzen, Sicherheit und Erklärbarkeit
+
+### Grenzen datengetriebener Systeme
+
+Vier Grenzen begegnen Ihnen immer wieder. *Domain Shift*: Neue Maschinen, Sensoren oder Betriebspunkte verändern die Verteilungen. *Seltene Ereignisse*: Defekte sind selten, kleine Klassen führen zu hoher Varianz der Schätzung. *Kausalität*: Korrelation in Daten ist kein Wirkungsnachweis. *Extrapolation*: Außerhalb des Trainingsbereichs ist das Verhalten eines Modells nicht abgesichert.
+
+### Funktionale Sicherheit und IT-Sicherheit
+
+Normen wie IEC 61508 (allgemein), ISO 26262 (Straßenfahrzeuge) und ISO 21448 (SOTIF) behandeln die Sicherheit von Systemen. Maschinelles Lernen ist schwer vollständig zu verifizieren, und das Verhalten außerhalb der Trainingsverteilung ist unklar; deshalb kombiniert man Lernverfahren mit einfachen, prüfbaren Überwachungen (Plausibilitätsgrenzen, Rückfallebenen).
+
+Hinzu kommt die IT-Sicherheit: *Eingabemanipulation* (gezielt veränderte Signale lösen falsche Klassifikationen aus), *Datenvergiftung* (manipulierte Trainingsdaten verändern das Modell; die Lieferkette der Daten ist Teil der Angriffsfläche) sowie *Modelldiebstahl und Extraktion* (Abfragen rekonstruieren das Modell).
+
+### Erklärbarkeit nach Anwendung
+
+Wie viel Erklärung nötig ist, hängt vom Zweck ab. Für die Zustandsüberwachung muss die Diagnose für die Instandhaltung nachvollziehbar sein (Merkmals-Wichtigkeit, Spektren, Beispielfälle). Bei einer Sicherheitsfunktion muss die Entscheidung prüfbar und die Komplexität begrenzt sein (regelbasierte Überwachung, Bäume). Bei Prognosen für die Planung genügen oft Intervalle und Fehlermaße.
+
+## Rechtlicher Rahmen
+
+*Dieses Kapitel ist eine Orientierung und keine Rechtsberatung.* Im Projekt bindet man die Fachabteilung ein und prüft Originaltexte und Behördenhinweise.
+
+### Der EU AI Act
+
+Der AI Act (Verordnung (EU) 2024/1689) ordnet KI-Systeme vier Risikoklassen zu. *Unannehmbares Risiko* ist verboten (bestimmte Formen von Social Scoring und manipulativer KI). *Hohes Risiko* verlangt strenge Anforderungen und eine Konformitätsbewertung (Sicherheitsbauteile von Produkten, kritische Infrastruktur, Beschäftigung). *Begrenztes Risiko* löst Transparenzpflichten aus (Chatbots, Kennzeichnung synthetischer Inhalte). *Minimales Risiko* bringt keine zusätzlichen Pflichten (viele industrielle Analysefunktionen ohne Sicherheitsbezug). Je höher die Stufe, desto strenger die Anforderungen. Zustandsüberwachung zur Instandhaltungsplanung ist meist keine Hochrisiko-Anwendung; ein KI-Sicherheitsbauteil in einer Maschine dagegen schon, hier ist der Einzelfall zu prüfen.
+
+![Abbildung 11.1: Risikopyramide des AI Act.](../vorlesung/bilder/f11_pyramid.png)
+
+Der Zeitplan (Stand Dezember 2026, laut Recherche aus Kanzleiveröffentlichungen; Originaltext prüfen) sieht so aus: Der AI Act trat am 1. August 2024 in Kraft; die verbotenen Praktiken gelten seit dem 2. Februar 2025, die Pflichten für KI-Modelle mit allgemeinem Verwendungszweck seit dem 2. August 2025. Der Digital Omnibus (Verordnung (EU) 2026/1744) trat am 27. Juli 2026 in Kraft. Die Transparenzpflichten nach Art. 50 gelten seit dem 2. August 2026, für ältere Systeme bis zum 2. Dezember 2026, an diesem Tag kommen zusätzliche Verbote hinzu. Die Hochrisiko-Pflichten für eigenständige Systeme (Anhang III) sind auf den 2. Dezember 2027 verschoben, für in regulierte Produkte eingebettete KI (Anhang I, zum Beispiel Maschinen) auf den 2. August 2028. Für Antriebs- und Anlagenprojekte ist besonders der Anhang-I-Termin relevant.
+
+![Abbildung 11.2: Zeitstrahl des AI Act (Stand Dezember 2026).](../vorlesung/bilder/f11_timeline.png)
+
+Bei Hochrisiko-KI nennt der AI Act unter anderem Pflichten zu Risikomanagement (Art. 9), Daten-Governance mit Qualität, Repräsentativität und Bias-Prüfung (Art. 10), technischer Dokumentation, Protokollierung, Transparenz, menschlicher Aufsicht und Genauigkeit, Robustheit und Cybersicherheit. Im Projektbericht begegnen Ihnen diese Pflichten als Risikotabelle, Datasheet und Qualitätsbericht, Model Card und Ereignisprotokoll. Bei Maschinen und Fahrzeugen gilt: Konformität erfordert Prozess- und Produktnachweise, nicht nur Modellmetriken. Die Maschinenverordnung (EU) 2023/1230 stellt Sicherheitsanforderungen auch an lernende Systeme (Anwendung ab 20. Januar 2027); Fahrzeuge haben eigene Typgenehmigungsvorschriften.
+
+### Data Act, DSGVO, Lizenzen
+
+Der *Data Act* regelt Zugangs- und Nutzungsrechte an Daten vernetzter Produkte und Pflichten zum Datenteilen. Die *DSGVO* gilt, sobald Messdaten Personenbezug haben (Wearables, Fahrzeug- und Ladedaten, Standort). Ihre Grundsätze sind Rechtmäßigkeit, Fairness und Transparenz, Zweckbindung, Datenminimierung und Speicherbegrenzung, Richtigkeit sowie Integrität und Vertraulichkeit. Das Digital-Omnibus-Paket ändert Teile von DSGVO und Data Act: Man prüft die aktuelle Fassung.
+
+Dazu kommen Lizenzen. Bei *Daten* prüft man die Datensatzlizenz (Namensnennung, nicht-kommerziell) und das Datenbankrecht. Bei *Modellen* kann die Lizenz der Gewichte die kommerzielle Nutzung ausschließen. Bei *Code* sind Open-Source-Lizenzen zu beachten, etwa Copyleft.
+
+### Nachhaltigkeit
+
+Das Training ist teils sehr energieintensiv, doch Foundation Models werden einmal trainiert und vielfach genutzt. Bei großen Flotten dominiert die Summe der Inferenzen. Kleine Modelle am Sensor sparen Datenübertragung und Energie. Wer Energie und Rechenaufwand berichtet, macht die Wahl des Modells transparent.
+
+## Dokumentation, Betrieb und Ausblick
+
+### Datasheet und Model Card
+
+Im Projektbericht liefert jede Gruppe ein *Datasheet* (zu den Daten) und eine *Model Card* (zum Modell) als Anhang; sie dienen als Prüfgrundlage in der Erläuterung. Eine Model Card gliedert sich zum Beispiel in Modelldetails (Version, Architektur, Datum, Verantwortliche, Lizenz), Verwendungszweck (vorgesehene und ausgeschlossene Einsätze), Daten (Trainings- und Testdaten, Split-Strategie, Verweis auf das Datasheet), Leistung (Metriken je Maschine und Betriebspunkt, Unsicherheit), Grenzen und Risiken sowie Betrieb und Wartung (Überwachung, Update-Plan).
+
+### MLOps-Reifegrad
+
+Übliche Stufenmodelle unterscheiden Stufe 0 (manuell: Skripte und Notebooks, Übergabe per Hand), Stufe 1 (Pipeline-Automatisierung) und höhere Stufen mit automatisiertem Training, Test und Rollout. Im Semesterprojekt erreichen Sie Stufe 1: eine wiederholbare Pipeline, versionierte Daten und Modelle und eine dokumentierte Evaluation.
+
+### LLMs im Datenmanagement
+
+Sprachmodelle halten auch im Datenmanagement Einzug. Bei NL2SQL werden natürlichsprachige Fragen in SQL übersetzt (NL2SQLBench, VLDB 2026, vergleicht Lösungen modular). Schemawissen verbessert die Treffer (SchemaRAG, SIGMOD 2026), und Verfahren wie PRISM wägen Kosten gegen Genauigkeit ab. Für den Einsatz gilt dasselbe wie für Agenten (Termin 9): Die Ergebnisse brauchen Tests, und Schreibzugriffe brauchen Freigaben.
+
+### KI-gestützt programmieren
+
+Das Spektrum der KI-Unterstützung reicht von der Vervollständigung (Zeile für Zeile) über Chat im Editor und Agenten, die Dateien ändern und Tests ausführen, bis zu weitgehend autonomen Läufen. Je höher die Stufe, desto wichtiger werden Tests, kleine Aufgaben und ein gründliches Review.
+
+Die Evidenz ist gemischt, und Wahrnehmung ist nicht Messung. Eine Studie von METR (Juli 2025) fand, dass erfahrene Open-Source-Entwickler mit KI 19 % länger brauchten (Konfidenzintervall +2 % bis +39 %), obwohl sie eine Beschleunigung erwarteten (Einschränkung: Anfang 2025, eigene große Repositories, 16 Personen). Ein Update von Februar 2026 zeigt in den Rohdaten −18 % und −4 %, METR selbst nennt die Evidenz aber sehr schwach (Auswahleffekte). Der DORA-Bericht 2025 (Befragung, Selbstauskunft) meldet, dass 90 % KI nutzen und über 80 % Produktivitätsgewinne sehen; der Durchsatz steigt, die Stabilität bleibt eine Herausforderung, KI wirkt als Verstärker. Eine Veracode-Studie 2025 fand in 45 % der KI-generierten Lösungen eine Sicherheitslücke (in Java über 70 %). Qualität und Sicherheit sind deshalb gesondert zu prüfen.
+
+Eine robuste Arbeitsweise ist *Test-first mit KI*: Die Tests sind die Spezifikation, die der Assistent nicht umdeuten kann; ohne Tests prüfen Sie nur Ihr Gefühl. Kontext gibt man mit wenigen, prüfbaren Regeln in einer `AGENTS.md`: Befehle für Build und Test an den Anfang, Grenzen nennen (was nie geändert werden darf). Ein Beispiel im Modul: Eine naive, vom Assistenten erzeugte Funktion hatte drei Fehler (Schwelle 1/f_s, unbemerkte Duplikate, leere Reihe); die Tests deckten jeden Fehler auf, bevor der Code ins Projekt kam. Man prüft immer die Randfälle: leer, ein Wert, Duplikat, NaN.
+
+Die Review-Checkliste für erzeugten Code fragt nach Korrektheit (Randfälle, Einheiten, Indizes, Zeitbezug, Leckage im Split), Sicherheit (Eingaben, Geheimnisse, Abhängigkeiten), Verständlichkeit und Tests. Ohne Review kein Merge: Auch Code vom Assistenten wandert nur über einen Pull Request mit Tests in das Projekt. Fachwissen wird wichtiger, nicht unwichtiger: Wer Aufgaben präzise stellen und Ergebnisse beurteilen kann, nutzt Assistenten am besten.
+
+Für Projektbericht und Code gehört eine *Transparenzerklärung* dazu: Werkzeug und Version, Zeitraum der Nutzung, Zweck (etwa Code-Entwurf, Tests, Texthilfe), und was davon übernommen und geprüft wurde. Formale Regeln (Prüfungsordnung, Hochschulrichtlinie, Prüferinnen und Prüfer) gehen vor: Im Zweifel klärt man sie vorher.
+
+### Forschungsausblick
+
+Aktuelle Entwicklungen sind Zeitreihen-Foundation-Models mit Kovariaten und besserer Domänenübertragung, bessere Kompression und neue Edge-Frameworks (ExecuTorch, generative Kompression) und Datenräume, in denen KI-Dienste über Unternehmensgrenzen hinweg Daten nutzen, ohne sie herauszugeben.
+
+## Prüfung: Projektbericht, Erläuterung, Abschlusspräsentation
+
+### Bausteine
+
+Die Prüfungsleistung besteht aus dem *Projektbericht* (benotet, 10 bis 20 Seiten, Gruppenarbeit mit kenntlich gemachten individuellen Beiträgen), der *Erläuterung* (etwa 20 Minuten Fachgespräch zu Methoden und Ergebnissen) und der Abschlusspräsentation. Die Versuche 1 bis 5 sind unbenotet und müssen bestanden sein. Inhalte sind Daten, Architektur, Methoden, Evaluation, Edge und Diskussion; Datasheet und Model Card liegen im Anhang. Gütekriterien sind Reproduzierbarkeit, leckagefreie Evaluation, kritische Einordnung und Code im Repository. Die Auswahl der Prüfungsform liegt bei der Lehrperson im Rahmen der Studienordnung.
+
+### Gliederung und Bewertung
+
+Als Gliederung empfehlen sich 1 Einleitung (1 Seite: Problem, Ziel, Beitrag, Aufbau), 2 Daten (2 bis 3 Seiten: Datasheet, Qualitätsbericht, Split-Strategie), 3 Architektur (2 Seiten: Pipeline, Speicherwahl mit Begründung), 4 Methoden und Ergebnisse (5 bis 8 Seiten: Baselines, Modelle, Evaluation, Fehleranalyse), 5 Edge-Deployment (2 bis 3 Seiten: Budget, Quantisierung, Messung, Entscheidung) und 6 Diskussion, Recht und Grenzen (1 bis 2 Seiten) mit dem Anhang (Model Card). Die Seitenangaben sind Richtwerte.
+
+Das Bewertungsraster gewichtet *Problem und Daten* mit 20 % (klare Fragestellung, Datasheet, Qualitätsbefund), *Methodik* mit 30 % (Baselines, leckagefreie Evaluation, begründete Wahl), *Ergebnisse und Einordnung* mit 20 % (Metriken mit Streuung, Fehleranalyse, Grenzen), *Edge und Betrieb* mit 15 % (Budget, Messung, Entscheidung, Drift und Updates) und *Form und Reproduzierbarkeit* mit 15 % (Gliederung, Quellen, Repository).
+
+### Berichts-Check und Abgabe
+
+Vor der Abgabe prüfen Sie: Ist die Fragestellung klar, die Zielgröße definiert? Sind Quelle, Lizenz, Qualität und Split-Strategie dokumentiert? Gibt es Baselines, eine begründete Wahl und Wiederholbarkeit? Sind Metriken passend, Unsicherheit angegeben und Grenzen benannt? Sind Budget, Messung und Entscheidung nachvollziehbar? Stimmen Gliederung, Abbildungen, Quellenangaben und der Umfang von 10 bis 20 Seiten? Zur Abgabe gehören außerdem der Anhang (Datasheet, Model Card), das Repository (README, requirements, Ausführung in drei Schritten), Tabellen, die aus Skripten erzeugt wurden, und die dokumentierten, bestandenen Versuche 1 bis 5. Der Bericht wird nach Termin 11 abgegeben; die Frist steht im Prüfungsplan.
+
+### Erläuterung und Abschlusspräsentation
+
+Die Erläuterung ist ein Fachgespräch, in dem individuelle Beiträge erkennbar werden. Typische Fragen sind: Warum dieser Split? Welche Leckage-Risiken bestehen? Wie wurde die Schwelle gewählt? Sie bereiten sich vor, indem Sie Ihre eigenen Kapitel erklären können und die Grenzen Ihrer Ergebnisse kennen.
+
+Jede Gruppe präsentiert 12 Minuten, danach folgen 5 Minuten Fachdiskussion. Inhalt sind Fragestellung, Daten, Ergebnisse, Edge-Entscheidung und Grenzen. Tipps: die Kernaussage zuerst (ein Satz), Abbildungen statt Textwände (eine Aussage je Folie), Ergebnisse mit Streuung statt Einzelzahlen und die Grenzen offen zeigen. In der betreuten Kleingruppe üben Sie das als Probelauf und halten Rückmeldungen in einem Feedbackbogen fest (Kernaussage, Struktur und Zeit, Abbildungen und Lesbarkeit, Umgang mit Fragen, Grenzen und Risiken).
+
+## Zusammenfassung
+
+- Datengetriebene Entwicklung verbindet Datenmanagement, Lernverfahren und Deployment; jede Stufe hat Qualitätskriterien.
+- Grenzen und Recht (AI Act, Data Act, DSGVO, Lizenzen) bestimmen, was im Produkt zulässig ist.
+- Dokumentation (Datasheet, Model Card) macht Ergebnisse prüfbar.
+- KI-Assistenten beschleunigen nur mit Tests, Review und Transparenz.
+- Projektbericht und Erläuterung belegen Reproduzierbarkeit und kritische Einordnung.
+
+## Selbsttest
+
+::: {.callout-tip collapse="true"}
+## Aufgabe 1: Warum ist die Datenbasis der Enabler für KI-Entwicklung? Nennen Sie je Termin ein Beispiel.
+Modelle sind nur so gut wie ihre Daten: Schema und Speicher (T2/T3), Integration und Metadaten (T4), Pipelines (T5), Merkmale (T6), leckagefreie Splits (T7), Kennzahlen im Betrieb (T10) und Datasheet und Model Card (T11).
+:::
+
+::: {.callout-tip collapse="true"}
+## Aufgabe 2: Welche Risikoklasse des AI Act hat ein KI-Sicherheitsbauteil in einer Maschine, welche eine Zustandsüberwachung zur Instandhaltungsplanung?
+Das Sicherheitsbauteil in einem regulierten Produkt ist Hochrisiko (Anhang I, Anwendung ab 2. August 2028 nach dem Omnibus). Die Instandhaltungsplanung ist meist minimales Risiko. Beides ist im Einzelfall zu prüfen.
+:::
+
+::: {.callout-tip collapse="true"}
+## Aufgabe 3: Warum sagt eine Studie mit erfahrenen Entwicklern etwas anderes als eine Umfrage?
+Die Studie misst Zeit und Ergebnis unter Kontrolle, die Umfrage erfasst die Wahrnehmung (Selbstauskunft). Gefühlte und gemessene Produktivität können auseinanderliegen.
+:::
+
+::: {.callout-tip collapse="true"}
+## Aufgabe 4: Was gehört in eine Transparenzerklärung für den Projektbericht?
+Werkzeug und Version, Zeitraum, Zweck der Nutzung sowie was übernommen und wie geprüft wurde, unter Beachtung der Prüfungsordnung.
+:::
+
+::: {.callout-tip collapse="true"}
+## Aufgabe 5: Nennen Sie drei Punkte der Review-Checkliste für erzeugten Code mit je einem konkreten Beispiel.
+Korrektheit (Off-by-one-Fehler, falsche Schwelle, Leckage im Split), Sicherheit (Eingaben nicht geprüft, Geheimnisse im Code, unsichere Abhängigkeit), Tests (leere Reihe, Duplikate, NaN nicht abgedeckt).
+:::
+
+## Literatur und Quellen
+
+- Verordnung (EU) 2024/1689 (AI Act) und Digital Omnibus, Verordnung (EU) 2026/1744; Originaltext prüfen†.
+- Mitchell et al.: *Model Cards for Model Reporting*, FAT* 2019†.
+- Gebru et al.: *Datasheets for Datasets*, CACM 2021†.
+- NL2SQLBench (VLDB 2026); SchemaRAG (SIGMOD 2026); PRISM (SIGMOD 2026).
+- METR (2025, Update 2026); DORA-Bericht 2025; Veracode 2025†.
+
+Mit † markierte Quellen sind vor der Weitergabe zu verifizieren. Die rechtlichen Angaben ersetzen keine Rechtsberatung.

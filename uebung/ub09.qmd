@@ -1,7 +1,11 @@
 ---
-title: "Übung 9: Prognose und Agenten"
-subtitle: "Termin 9 · Modul 11M2000"
+title: "Lernpfad 9: Prognose und Agenten"
+subtitle: "Termin 9 · Modul 11M2000 · freiwillig, keine Abgabe"
 ---
+
+[▶ Folien](../vorlesung/vl09.html) · [📖 Kapitel 9](../skript/vl09.html) · [🛠 Praktikum](../praktikum/index.html) · [📚 Tutorials](../tutorials/index.html)
+
+**Dauer:** ca. 50 Minuten · **Voraussetzung:** Kapitel 9 des Lernskripts gelesen · **Freiwillig:** keine Abgabe, aber die beste Vorbereitung auf das Praktikum.
 
 **Lernziele:** Baselines; Rolling-Origin und MASE; Intervallabdeckung; Austauschbare Schnittstelle; Agentenwerkzeug.
 
@@ -16,6 +20,11 @@ Implementiere naive und saisonnaive Prognose (Periode 24).
 Letzter Wert; Wert vor einer Periode
 :::
 
+::: {.callout-note collapse="true"}
+## Ergebniskontrolle
+Diese Aufgabe erzeugt keinen Zahlenwert; prüfen Sie Ihr Ergebnis an der Aufgabenstellung (Skript läuft ohne Fehler, Annahmen sind begründet).
+:::
+
 ## Aufgabe 2: Rolling-Origin
 
 Bewerte beide Verfahren über mehrere Ursprünge mit dem MASE (Skalierung: In-Sample-Fehler der saisonnaiven Prognose).
@@ -23,6 +32,15 @@ Bewerte beide Verfahren über mehrere Ursprünge mit dem MASE (Skalierung: In-Sa
 ::: {.callout-tip collapse="true"}
 ## Hinweis
 MASE < 1: besser als die Skala
+:::
+
+::: {.callout-note collapse="true"}
+## Ergebniskontrolle
+Mit den Daten dieses Moduls (feste Startwerte) liefert die Musterlösung:
+
+```text
+MASE naiv 6.05, saisonnaiv 0.98
+```
 :::
 
 ## Aufgabe 3: Intervall
@@ -34,6 +52,15 @@ Bilde ein 80-%-Intervall aus empirischen Residuen und prüfe die Abdeckung.
 Quantile 10 % und 90 %
 :::
 
+::: {.callout-note collapse="true"}
+## Ergebniskontrolle
+Mit den Daten dieses Moduls (feste Startwerte) liefert die Musterlösung:
+
+```text
+Abdeckung 0.85 (Soll 0,80)
+```
+:::
+
 ## Aufgabe 4: Schnittstelle
 
 Definiere eine Schnittstelle `Prognose`, hinter der später ein Foundation Model (z. B. Chronos-2) stehen kann, und bewerte die Baseline damit.
@@ -43,6 +70,11 @@ Definiere eine Schnittstelle `Prognose`, hinter der später ein Foundation Model
 `typing.Protocol`
 :::
 
+::: {.callout-note collapse="true"}
+## Ergebniskontrolle
+Diese Aufgabe erzeugt keinen Zahlenwert; prüfen Sie Ihr Ergebnis an der Aufgabenstellung (Skript läuft ohne Fehler, Annahmen sind begründet).
+:::
+
 ## Aufgabe 5: Agentenwerkzeug
 
 Erweitere [code/python/agent.py](../code/python/agent.py){download="agent.py"} (Java: [Agent.java](../code/java/Agent.java){download="Agent.java"}) um ein neues, nur lesendes Werkzeug. Muss es freigegeben werden?
@@ -50,6 +82,15 @@ Erweitere [code/python/agent.py](../code/python/agent.py){download="agent.py"} (
 ::: {.callout-tip collapse="true"}
 ## Hinweis
 Lesen ja/nein bestimmt die Freigabe
+:::
+
+::: {.callout-note collapse="true"}
+## Ergebniskontrolle
+Mit den Daten dieses Moduls (feste Startwerte) liefert die Musterlösung:
+
+```text
+Werkzeug registriert
+```
 :::
 
 

@@ -1,12 +1,167 @@
 ---
-title: "Termin 9 · Ausgewählte Algorithmen: Zeitreihen-Foundation-Models"
-subtitle: "Lernskript: alle Folien als eine Seite zum Nachlesen, Durchsuchen und Drucken"
+title: "Termin 9 · Zeitreihen-Foundation-Models und KI-Agenten"
+subtitle: "Lernskript"
 format:
   html:
     toc: true
     toc-depth: 2
+    number-sections: true
 ---
 
-[▶ Folien](../vorlesung/vl09.html) · [⬇ PDF](../vorlesung/downloads/vl09.pdf) · [⬇ PPTX](../vorlesung/downloads/vl09.pptx)
+[▶ Folien](../vorlesung/vl09.html) · [📄 Folien als Anhang](folien-vl09.html) · [🧩 Lernpfad 9](../uebung/ub09.html) · [🛠 Praktikum](../praktikum/index.html) · [📚 Tutorials](../tutorials/index.html)
 
-{{< include ../vorlesung/_vl09-inhalt.qmd >}}
+::: {.callout-note}
+## Leitfrage
+Wann lohnt sich ein großes, vortrainiertes Modell gegenüber einer einfachen Baseline, und wie setzt man Agenten verantwortungsvoll für Daten- und Entwicklungsaufgaben ein?
+:::
+
+**Lernziele.** Sie können Prognoseaufgaben (Ausgabe, Horizont, Reihen) beschreiben; klassische Modelle und Lag-Feature-Baselines aufsetzen; neuronale Architekturen (LSTM, TCN, Transformer, Patching) einordnen; Foundation Models zero-shot, few-shot und feingetunt einsetzen und fair evaluieren (Rolling Origin, MASE, Quantilverlust, Coverage); Grenzen und Risiken benennen; und den Unterschied zwischen Workflow und Agent sowie die Bausteine, Protokolle und Sicherheitsrisiken von Agentensystemen erklären.
+
+## Prognoseaufgaben und Modellfamilien
+
+### Was ist zu prognostizieren?
+
+Eine Prognoseaufgabe wird durch drei Entscheidungen festgelegt. Die *Ausgabe* ist eine Punktprognose oder eine Verteilung (Quantile), etwa der Median und das 90-%-Intervall des Stroms. Der *Horizont* ist ein Schritt oder mehrere Schritte (nächste Minute oder nächste 24 Stunden). Die *Reihen* sind univariat oder multivariat, mit oder ohne Kovariaten wie Drehzahl, Last oder Umgebungstemperatur.
+
+### Von ARIMA zu Foundation Models
+
+Die Historie reicht von ARIMA und exponentieller Glättung (bis etwa 2000) über Boosting mit Lag-Features und rekurrente Netze bis zu Transformern und Foundation Models. Jede Stufe hat die vorherige nicht abgelöst, ARIMA und Boosting bleiben unverzichtbare Referenzen. Die Regel lautet: immer von einfach nach komplex, also Saison-Naive, dann ein Feature-Modell, dann ein tiefes Modell, dann ein Foundation Model. Ein komplexeres Modell muss seinen Mehrwert gegenüber der einfacheren Stufe belegen.
+
+## Klassische und neuronale Modelle
+
+### Saison-Naive, ARIMA und ETS
+
+Die *Saison-Naive*-Prognose verwendet den Wert der gleichen Phase der letzten Periode und ist als Referenz unverzichtbar. *ARIMA(p, d, q)* kombiniert einen autoregressiven Anteil, die Differenzierung und einen gleitenden Mittelwert über vergangene Fehler; *ETS* glättet Niveau, Trend und Saison exponentiell. Beide sind schnell und erklärbar, aber lokal: Sie werden je Reihe angepasst.
+
+### Lag-Features mit Boosting
+
+Eine starke Baseline entsteht, wenn man die Prognose als tabellarisches Problem formuliert: Werte der Vergangenheit (Lags), Kalendermerkmale und Kovariaten sind Eingaben, der künftige Wert ist das Ziel. Ein Gradient-Boosting-Modell darauf schlägt viele tiefe Modelle. Mehrschritt-Prognosen entstehen rekursiv (die Prognose wird zur Eingabe) oder direkt (je Horizont ein Modell). Wichtig ist die zeitliche Trennung: Nie zufällig mischen (Programm `lag_boosting.py`).
+
+### RNN, LSTM, TCN, Attention und Patching
+
+Rekurrente Netze geben einen verborgenen Zustand von Schritt zu Schritt weiter; LSTM und GRU steuern über Gatter, was gespeichert, vergessen und ausgegeben wird, und mildern so verschwindende Gradienten. Ein *Temporal Convolutional Network* verwendet kausale, dilatierte Faltungen: Die Ausgabe zum Zeitpunkt t sieht nur Werte bis t, und der Abstand der Kernelpunkte wächst exponentiell (1, 2, 4, 8, …), wodurch das Gesichtsfeld schnell wächst.
+
+Die *Self-Attention* ist die Kernoperation des Transformers: Attention(Q, K, V) = softmax(Q · Kᵀ / √d_k) · V. Jede Position gewichtet alle anderen nach Ähnlichkeit und bildet daraus eine Summe; eine Positionskodierung liefert die Reihenfolge. Der Aufwand wächst quadratisch mit der Sequenzlänge. Das *Patching* fasst aufeinanderfolgende Werte (zum Beispiel 16 oder 32) zu einem Token zusammen: Die Sequenzlänge sinkt um den Patchfaktor, der Aufwand um dessen Quadrat. Aus 128 Einzelwerten werden so 8 Patches mit je 16 Werten, das Modell verarbeitet nur 8 Tokens; der Preis ist eine gröbere zeitliche Auflösung innerhalb eines Patches.
+
+![Abbildung 9.1: Patching: 128 Werte werden zu 8 Patches mit je 16 Werten.](../vorlesung/bilder/f09_patching.png)
+
+Selbstüberwachtes Vortraining erzeugt die Lernaufgabe aus den Daten: Bei der *maskierten Rekonstruktion* werden Teile des Signals verborgen und ergänzt, beim *kontrastiven Lernen* gelten Fenster derselben Reihe als ähnlich und andere als verschieden. Eine Studie von 2026 argumentiert, dass ein generischer Transformer mit gutem Trainingsrezept bereits Spitzenergebnisse erreicht: Das Rezept zählt.
+
+## Foundation Models für Zeitreihen
+
+### Überblick und Größenordnungen
+
+Foundation Models sind auf riesigen Sammlungen von Zeitreihen vortrainiert und prognostizieren auf neuen Reihen ohne weiteres Training. Beispiele (Stand Ende 2026) sind Chronos-2 (Amazon; auch multivariat und mit Kovariaten), TimesFM 2.5 (Google; Decoder-Modell), Moirai 2.0 (Salesforce), TiRex, Toto (Datadog; auf Infrastruktur-Metriken vortrainiert) sowie MOMENT und Tiny Time Mixers, die auch Klassifikation und Anomalieerkennung adressieren. Rankings ändern sich monatlich: Vor der Vorlesung prüft man den Stand im GIFT-Eval-Leaderboard und beachtet die Lizenz der Gewichte.
+
+Die Modelle unterscheiden sich in der Eingabedarstellung (Chronos skaliert die Reihe und quantisiert die Werte zu Tokens, andere nutzen Patches) und stark in der Größe: Chronos-T5 reicht von 8 Mio. bis 710 Mio. Parametern, Chronos-2 hat 120 Mio., TimesFM 2.5 200 Mio., Moirai 1.1 bis 1,24 Mrd. Auf Mikrocontrollern mit Hunderten KB sind selbst die kleinsten zu groß: Der Abstand beträgt mindestens zwei, bei den größten Modellen über vier Größenordnungen. Foundation Models laufen deshalb auf dem Gateway oder Server, nicht am Sensor.
+
+![Abbildung 9.2: Modellgrößen im Vergleich zu einem typischen Mikrocontroller-Modell.](../vorlesung/bilder/f09_params.png)
+
+### Zero-Shot, Few-Shot und Feintuning
+
+*Zero-Shot* heißt: Das Modell prognostiziert ohne Training auf Ihren Daten, die letzten Werte der eigenen Reihe (und gegebenenfalls Kovariaten) sind die Eingabe. Das ist sofort einsetzbar, aber eine Domänenlücke ist möglich. *Few-Shot* und *Feintuning* passen wenige Schichten oder Adapter an; zu starkes Feintuning kann das Vorwissen überschreiben („Vergessen“). Hochfrequente Vibrationssignale unterscheiden sich stark von den Verbrauchs- und Wirtschaftsreihen im Vortraining: Hier ist die Domänenlücke besonders groß.
+
+Kovariaten sind zusätzliche Größen, die die Zielreihe erklären (Drehzahl, Last, Umgebungstemperatur). Sollwerte und Pläne dürfen in die Zukunft reichen, Messwerte nicht, sonst entsteht Leckage.
+
+### Probabilistische Prognose
+
+Ein *Quantil* τ ist der Wert, unter dem ein Anteil τ der Beobachtungen liegt. Der *Pinball-Verlust* L_τ(y, q) = max(τ · (y − q), (τ − 1) · (y − q)) bestraft Über- und Unterschätzung je nach τ unterschiedlich stark; τ = 0,5 entspricht dem halbierten absoluten Fehler. Wer mehrere Quantile trainiert, erhält ein Intervall. Dessen *Coverage* prüft man: Ein 90-%-Intervall (5. bis 95. Quantil) sollte rund 90 % der Beobachtungen enthalten, zu enge Intervalle sind überzuversichtlich, zu weite wenig nützlich.
+
+![Abbildung 9.3: Pinball-Verlust für verschiedene Quantile τ.](../vorlesung/bilder/f09_pinball.png)
+
+## Fair evaluieren
+
+### Metriken und MASE
+
+Übliche Prognosemetriken sind der MAE (gleiche Einheit wie die Reihe), der RMSE (bestraft große Fehler stark) und prozentuale Fehler (problematisch bei Werten nahe null). Der *MASE* teilt den MAE der Prognose durch den MAE der Naive-Prognose auf den Trainingsdaten und ist deshalb skalenfrei und direkt interpretierbar. Rechenbeispiel: Die Trainingsreihe lautet 10, 12, 11, 13, 12. Der Naive-Fehler (m = 1) ist (2 + 1 + 2 + 1) / 4 = 1,5. Hat die Prognose einen MAE von 0,9, ist MASE = 0,9 / 1,5 = 0,6. Ein Wert unter 1 heißt: besser als die Naive-Prognose; bei Saisonalität verwendet man die Saisonlänge m.
+
+Im Beispiel einer synthetischen stündlichen Last mit Tages- und Wochenzyklus und einem Horizont von 48 h erreicht das Saison-Mittel über 7 Tage MASE 0,72 gegenüber 1,49 für Saison-Naive; das 90-%-Intervall aus Residuenquantilen deckt 94 % der Werte. (Das ist kein Foundation-Model-Ergebnis, sondern zeigt, wie stark einfache Verfahren sein können.)
+
+![Abbildung 9.4: Prognose mit Intervall gegen Baseline (synthetische Last, Horizont 48 h).](../vorlesung/bilder/f09_forecast.png)
+
+### Rolling Origin
+
+Bei der *Rolling-Origin*-Auswertung wird der Prognosebeginn schrittweise nach vorn geschoben. Jeder Fold sieht nur die Vergangenheit bis zum Prognosebeginn, die Trainingsdauer wächst von Fold zu Fold. So ahmt die Auswertung den Einsatz nach: Zu jedem Zeitpunkt sieht das Modell nur die Vergangenheit. Praktisch kapselt man jedes Modell als Funktion `forecast_fn(Vergangenheit, Horizont)`, damit alle Modelle dieselben Folds sehen (Programme `rolling_origin.py`, `RollingOrigin.java`, `rolling_origin.cpp`). Horizont h und Saisonlänge m werden begründet, Ergebnisse mit Streuung über die Folds berichtet.
+
+![Abbildung 9.5: Rolling-Origin-Folds: wachsender Trainingsbereich, wandernder Prognosebeginn.](../vorlesung/bilder/f09_rolling.png)
+
+### Benchmarks, Kontamination und Anomalie über Prognosefehler
+
+GIFT-Eval bündelt 97 Aufgabenkonfigurationen aus 55 Datensätzen mit einem Leaderboard. Ein Problem ist die Leckage: Trainingskorpora können Testdaten enthalten. Für das eigene Experiment fragt man sich, ob die Daten im Vortrainingskorpus enthalten sein könnten (öffentliche Datensätze oft ja, unveröffentlichte Eigenmessungen garantiert nicht) und trennt zeitlich.
+
+Prognosemodelle lassen sich auch für die Anomalieerkennung nutzen: Der Prognosefehler (Rest) gegenüber einem gesunden Referenzfenster ist der Score, die Schwelle wird begründet festgelegt und die Alarmrate je Zeit ausgewertet. Das funktioniert mit Saison-Naive, Boosting oder Foundation Models gleichermaßen. Embeddings von Modellen wie MOMENT dienen als Merkmale für einfache Klassifikatoren.
+
+### Transfer, generative und physikalisch informierte Modelle
+
+Bei einer neuen Maschine, einem neuen Sensor oder Betriebsbereich verschieben sich die Verteilungen (*Domain Shift*); mit wenigen Daten passt man nur wenige Schichten oder Adapter an. Generative Modelle (Diffusion) erzeugen bedingte synthetische Zeitreihen, um seltene Fehlerfälle zu ergänzen oder Datenschutz zu wahren; das Risiko sind unrealistische Daten, die Fehlerbilder verfälschen. Physikalisch informierte Netze (PINN) ergänzen den Verlust um das Residuum einer physikalischen Gleichung, hybride Modelle lassen ein physikalisches Modell die Grundlinie liefern und ein Lernverfahren den Rest. Grenzen von Foundation Models sind die Domänenlücke, die begrenzte Kontextlänge, die Rechenkosten und die Gefahr, dass ihre Ergebnisse ohne eigene Baseline-Prüfung überschätzt werden.
+
+## KI-Agenten für Daten- und Entwicklungsaufgaben
+
+### Vom Sprachmodell zum Agenten
+
+Man unterscheidet vier Stufen. Beim *Sprachmodell* im Chat fragt der Mensch, das Modell antwortet (Risiko: falsche Antwort). Ein *Workflow* ist ein fester Ablauf im Code, in dem das Modell Einzelschritte erledigt (Messprotokoll zusammenfassen; Risiko: Fehler pflanzt sich fort). Ein *Agent* wählt Werkzeuge und Schritte selbst und läuft in einer Schleife bis zum Ziel (Datenqualität prüfen, Abfragen schreiben und ausführen, Bericht entwerfen; Risiko: falsche Aktionen, Kosten, Sicherheit). Bei *mehreren Agenten* übergeben Rollen einander Aufgaben, etwa ein Prüfer-Agent, der einen Analyse-Agenten kontrolliert; Fehler können sich verstärken, und das System ist schwer testbar. Die Faustregel: so wenig Autonomie wie nötig. Ein fester Workflow ist billiger, schneller und leichter zu prüfen.
+
+### Die Agentenschleife und ihre Bausteine
+
+Die Schleife ist gewöhnlicher Programmcode: Das Modell schlägt eine Aktion vor, der Code prüft sie gegen eine *Allowlist* erlaubter Werkzeuge, führt sie aus, protokolliert den Schritt und gibt das Ergebnis zurück, bis das Ziel erreicht oder eine *Obergrenze für Schritte* erreicht ist. Das Modell ist austauschbar: Im Test ersetzt ein Offline-Regelmodell das Sprachmodell, so lassen sich Obergrenze und Allowlist mit Tests prüfen (Programme `agent_loop.py`, `AgentLoop.java`, `agent_loop.cpp`).
+
+Ein Agentensystem besteht aus dem Modell, den Werkzeugen (Datenbankabfrage, Dateizugriff, Codeausführung), einem Gedächtnis (Kontext, Notizen), Anweisungen und Leitplanken. Je mehr Rechte ein Werkzeug hat, desto wichtiger sind Leitplanken: Lesen ist billig, Schreiben und Löschen brauchen Freigaben.
+
+### Protokolle und Konventionen
+
+Das *Model Context Protocol (MCP)* bindet Werkzeuge, Daten und Prompts einheitlich an Modelle an (Anthropic, November 2024; seit Dezember 2025 bei der Agentic AI Foundation der Linux Foundation). Es kennt drei Rollen: Host (die Anwendung), Client (die Verbindung) und Server (stellt Werkzeuge, Ressourcen und Prompts bereit); lokal läuft der Transport per stdio, entfernt per Streamable HTTP. *AGENTS.md* beschreibt Projektanweisungen für Coding-Agenten (Build, Tests, Konventionen). Agent2Agent (A2A) behandelt die Kommunikation zwischen Agenten verschiedener Anbieter, OpenTelemetry GenAI vereinheitlicht Messgrößen und Spuren für Modellaufrufe. Diese Spezifikationen ändern sich schnell: Version und Datum angeben, im Projekt festhalten und die aktuelle Fassung vor dem Einsatz prüfen.
+
+### Chancen, Grenzen und Sicherheit
+
+Agenten können Datenaufgaben beschleunigen: Datenqualität prüfen, Abfragen schreiben, Berichte entwerfen. Sie ersetzen aber nicht die Evaluation, sie brauchen eine: Ein Agent ist nur so gut wie die Tests, die seine Ergebnisse prüfen. Bewertet werden nicht nur Ergebnisse, sondern auch Schritte, Fehlversuche, Kosten und Dauer (Trajektorien); zur Zuverlässigkeit wiederholt man dieselbe Aufgabe k-mal und zählt, ob alle Läufe gelingen.
+
+Die OWASP Top 10 für agentische Anwendungen (Dezember 2025) nennen zentrale Risiken: Zielübernahme durch versteckte Anweisungen in Daten (Prompt Injection), Werkzeugmissbrauch, überweite Identität und Rechte, Lieferkette (manipulierte MCP-Server oder Plugins), Gedächtnis-Vergiftung und Kaskadenfehler. Die Gegenmaßnahmen sind kleinste Rechte, Allowlists, Trockenläufe, Freigaben, kurzlebige Tokens und Obergrenzen. Die Grundregel: Alles, was ein Agent liest (Datei, Webseite, Messwert-Beschriftung), kann eine Anweisung enthalten, deshalb sind Eingaben nicht vertrauenswürdig.
+
+## Das Experiment im Projekt
+
+In der betreuten Kleingruppe vergleichen Sie ein Foundation Model mit lokalen Modellen (Ergebnis fließt in das Kapitel „Methoden“ des Projektberichts, kein separater Versuch). Schritte: Prognoseziel und Horizont festlegen (etwa Motortemperatur, Strombetrag), Baselines bilden (Saison-Naive und Boosting auf Lag-Features), ein Foundation Model zero-shot einsetzen (Gewichte und Lizenz dokumentieren), per Rolling Origin mit MASE und möglichst Quantilfehlern auswerten und diskutieren, wo welches Modell gewinnt und warum. Modellstand, Hardware, Horizont und Zahl der Folds stehen über der Ergebnistabelle.
+
+## Zusammenfassung
+
+- Beginnen Sie mit Baselines; komplexere Modelle müssen ihren Mehrwert belegen.
+- Foundation Models ermöglichen starke Zero-Shot-Prognosen, aber nur gegen faire Benchmarks, und sie sind nicht am Sensor einsetzbar.
+- Rolling Origin, MASE und Coverage sind die Standardwerkzeuge der Evaluation.
+- Ein fester Workflow ist einem Agenten vorzuziehen, solange er genügt; Agenten brauchen Allowlist, Obergrenze, Protokoll und Tests.
+- Eingaben von Agenten sind nicht vertrauenswürdig; Rechte werden minimal vergeben.
+
+## Selbsttest
+
+::: {.callout-tip collapse="true"}
+## Aufgabe 1: Berechnen Sie MASE für Naive-Fehler 2,0 und Modellfehler 1,5.
+MASE = 1,5 / 2,0 = 0,75, also besser als die Naive-Prognose.
+:::
+
+::: {.callout-tip collapse="true"}
+## Aufgabe 2: Warum arbeiten Zeitreihen-Transformer mit Patches? Nennen Sie Vorteil und Nachteil.
+Vorteil: Die Sequenzlänge sinkt, der quadratische Aufwand der Attention noch stärker; lokale Muster werden gebündelt. Nachteil: gröbere zeitliche Auflösung innerhalb eines Patches.
+:::
+
+::: {.callout-tip collapse="true"}
+## Aufgabe 3: Was bedeutet Zero-Shot, und wann würden Sie dennoch feintunen?
+Prognose ohne Training auf eigenen Daten. Feintunen bei großer Domänenlücke (zum Beispiel hochfrequente Vibration) und ausreichend Daten, aber mit Kontrolle gegen Vergessen und Vergleich mit einer Baseline.
+:::
+
+::: {.callout-tip collapse="true"}
+## Aufgabe 4: Worin unterscheiden sich Workflow und Agent, und wann ist der Workflow besser?
+Beim Workflow legt der Code den Ablauf fest, beim Agenten wählt das Modell Werkzeuge und Schritte. Der Workflow ist besser, wenn die Aufgabe feste Schritte hat: billiger, schneller, leichter zu testen.
+:::
+
+::: {.callout-tip collapse="true"}
+## Aufgabe 5: Welche drei Schutzmaßnahmen enthält die Agentenschleife im Beispielcode?
+Eine Obergrenze für die Zahl der Schritte, eine Allowlist erlaubter Werkzeuge und ein Protokoll jedes Schritts (mit Fehlerbehandlung).
+:::
+
+## Literatur und Quellen
+
+- Ansari et al.: *Chronos-2: From Univariate to Universal Forecasting*, arXiv:2510.15821.
+- Liu et al.: *Moirai 2.0: When Less Is More for Time Series Forecasting*, arXiv:2511.11698.
+- Aksu et al.: *GIFT-Eval: A Benchmark for General Time Series Forecasting Model Evaluation*.
+- OWASP: *Top 10 for Agentic Applications* (Dezember 2025)†.
+- Model Context Protocol, Spezifikation (Version und Datum im Projekt festhalten)†.
+
+Mit † markierte Quellen sind vor der Weitergabe zu verifizieren.

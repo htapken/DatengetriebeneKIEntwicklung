@@ -12,6 +12,8 @@ project:
     - "vorlesung/vl*.qmd"
     - "skript/*.qmd"
     - "uebung/*.qmd"
+    - "praktikum/*.qmd"
+    - "tutorials/*.qmd"
     - "loesungen/*.qmd"
     - "en/index.qmd"
     - "en/plan.qmd"
@@ -24,11 +26,13 @@ project:
   resources:
     - vorlesung/downloads/
     - uebung/downloads/
+    - praktikum/downloads/
     - uebung/daten/
     - en/vorlesung/downloads/
     - en/uebung/downloads/
     - code/
     - requirements.txt
+    - compose.yml
 
 lang: de
 website:

@@ -23,9 +23,11 @@ Alle Dateien lassen sich herunterladen. Python ab 3.10 (`pip install -r requirem
 | 10 | [vl10.pdf](vorlesung/downloads/vl10.pdf){download="vl10.pdf"} | [vl10.pptx](vorlesung/downloads/vl10.pptx){download="vl10.pptx"} |
 | 11 | [vl11.pdf](vorlesung/downloads/vl11.pdf){download="vl11.pdf"} | [vl11.pptx](vorlesung/downloads/vl11.pptx){download="vl11.pptx"} |
 
-## Übungsblätter und Daten
+## Praktikum, Lernpfade und Daten
 
-| Blatt | Aufgabenblatt |
+[Abgabebogen.docx](praktikum/downloads/Abgabebogen.docx){download="Abgabebogen.docx"} (Praktikum)
+
+| Lernpfad | Aufgabenblatt |
 |---|---|
 | 1 | [Uebung01_Aufgabenblatt.docx](uebung/downloads/Uebung01_Aufgabenblatt.docx){download="Uebung01_Aufgabenblatt.docx"} |
 | 2 | [Uebung02_Aufgabenblatt.docx](uebung/downloads/Uebung02_Aufgabenblatt.docx){download="Uebung02_Aufgabenblatt.docx"} |
@@ -123,6 +125,12 @@ Alle Dateien lassen sich herunterladen. Python ab 3.10 (`pip install -r requirem
 | [code/python/test_hampel.py](code/python/test_hampel.py){download="test_hampel.py"} | Python | Termin 4 |
 | [code/python/test_luecken.py](code/python/test_luecken.py){download="test_luecken.py"} | Python | Termin 11 |
 | [code/python/tflite_export.py](code/python/tflite_export.py){download="tflite_export.py"} | Python | Termin 10 |
+| [code/python/tutorial_numpy_pandas.py](code/python/tutorial_numpy_pandas.py){download="tutorial_numpy_pandas.py"} | Python | Termin 1, 4, 6 |
+| [code/python/tutorial_onnx.py](code/python/tutorial_onnx.py){download="tutorial_onnx.py"} | Python | Termin 10 |
+| [code/python/tutorial_pytest.py](code/python/tutorial_pytest.py){download="tutorial_pytest.py"} | Python | Termin 4, 9, 11 |
+| [code/python/tutorial_scipy_signal.py](code/python/tutorial_scipy_signal.py){download="tutorial_scipy_signal.py"} | Python | Termin 6 |
+| [code/python/tutorial_sklearn.py](code/python/tutorial_sklearn.py){download="tutorial_sklearn.py"} | Python | Termin 6, 7, 8 |
+| [code/python/tutorial_sql_python.py](code/python/tutorial_sql_python.py){download="tutorial_sql_python.py"} | Python | Termin 2, 3, 5 |
 | [code/python/umgebung_pruefen.py](code/python/umgebung_pruefen.py){download="umgebung_pruefen.py"} | Python | Termin 1 |
 | [code/python/welch.py](code/python/welch.py){download="welch.py"} | Python | Termin 6 |
 | [code/python/zeitversatz.py](code/python/zeitversatz.py){download="zeitversatz.py"} | Python | Termin 4 |

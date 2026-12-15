@@ -1,0 +1,55 @@
+---
+title: "Tutorial: NumPy und pandas: Messreihen laden und aufbereiten"
+subtitle: "Termine 1, 4 und 6 · ca. 25 Minuten · freiwillig"
+---
+
+[Tutorials](index.html) · [📖 Lernskript](../skript/vl01.html) · [🧩 Übungen: Lernpfad 1 und 6](../uebung/index.html) · [🛠 Praktikum](../praktikum/index.html)
+
+Zeitreihen sind in der Praxis Tabellen mit Zeitindex. NumPy liefert schnelle Arrays, pandas Beschriftung, Zeitfunktionen und Gruppierung. Dieses Tutorial führt in vier Schritten durch den Alltag: Laden, Zeitbasis prüfen, Resampling, gleitende Kennzahlen.
+
+## Das Programm
+
+[tutorial_numpy_pandas.py](../code/python/tutorial_numpy_pandas.py){download="tutorial_numpy_pandas.py"} (vollständig und lauffähig, aus dem Projektordner mit `python code/python/tutorial_numpy_pandas.py` bzw. `pytest -q code/python/tutorial_numpy_pandas.py` aufrufen)
+
+```python
+"""Tutorial NumPy und pandas: Messreihe laden, Zeitbasis prüfen, resamplen, gleitende Kennzahlen.
+Aufruf (im Projektordner): python code/python/tutorial_numpy_pandas.py"""
+from pathlib import Path
+import numpy as np
+import pandas as pd
+
+DATEI = Path(__file__).resolve().parents[2] / "uebung" / "daten" / "antrieb_messung.csv"
+
+# 1. Laden und Zeit als Index
+df = pd.read_csv(DATEI)
+df["zeit"] = pd.to_timedelta(df["zeit_s"], unit="s")
+df = df.set_index("zeit")
+print(df.shape, list(df.columns))
+
+# 2. Zeitbasis prüfen: Median der Abstände ist robuster als der Mittelwert
+dt = df["zeit_s"].diff().median()
+print(f"Abtastrate: {1 / dt:.0f} Hz")
+
+# 3. Resampling: 1000 Hz auf 10 Hz, Mittelwert je Intervall
+kurz = df[["strom_a", "vib_g", "temp_c"]].resample("100ms").mean()
+print(len(kurz), "Zeilen nach dem Resampling")
+
+# 4. Gleitende Kennzahlen: RMS der Vibration über 250 ms (NumPy für die Wurzel)
+rms = np.sqrt((df["vib_g"] ** 2).rolling("250ms").mean())
+print("RMS-Bereich:", round(rms.min(), 3), "bis", round(rms.max(), 3))
+```
+
+## Was Sie mitnehmen
+
+- `pd.to_timedelta` macht aus Sekunden einen Zeitindex; erst damit funktionieren `resample` und zeitbasierte Fenster wie `rolling("250ms")`.
+- Der Median der Abstände (`diff().median()`) ist robust gegen Lücken, der Mittelwert wird von ihnen verfälscht.
+- `resample` aggregiert, ohne Werte zu erfinden. Wer auf eine höhere Rate hochrechnet, interpoliert und muss das dokumentieren.
+- Fehlwerte (`NaN`) werden von `mean` ignoriert; prüfen Sie die Fehlquote mit `df.isna().mean()` vorher.
+
+## Zum Selbermachen
+
+Berechnen Sie die Fehlquote je Kanal und den Spitzenwert der Vibration je Sekunde.
+
+## Weiterlesen
+
+[pandas: Time series](https://pandas.pydata.org/docs/user_guide/timeseries.html), [NumPy: Absolute basics](https://numpy.org/doc/stable/user/absolute_beginners.html)

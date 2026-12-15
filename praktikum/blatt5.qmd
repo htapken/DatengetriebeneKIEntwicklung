@@ -1,0 +1,88 @@
+---
+title: "Praktikum Blatt 5: Edge-Deployment"
+subtitle: "Versuch 5 · Termin 10 · Pflicht, mit Abgabe"
+---
+
+[◀ Blatt 4](blatt4.html) · [Praktikum-Übersicht](index.html) · [Projektbericht ▶](index.html#projektbericht)
+
+[▶ Folien Termin 10](../vorlesung/vl10.html) · [📖 Kapitel 10](../skript/vl10.html) · [🧩 Lernpfad 10](../uebung/ub10.html) · [📚 Tutorials](../tutorials/index.html)
+
+**Im Tandem** bzw. in Ihrer Gruppe (3 bis 4 Personen) · **Bearbeitung:** ca. 3 Stunden (Termin 10) plus Nacharbeit · **Abgabe:** bis Termin 11 † als ZIP mit [Abgabebogen](downloads/Abgabebogen.docx){download="Abgabebogen.docx"}
+
+## Ziel
+
+Sie legen Zielhardware und Ressourcenbudget fest, quantisieren und exportieren Ihr bestes Modell aus Blatt 4, messen Genauigkeit, Latenz, Speicher und möglichst Energie und treffen eine begründete Einsatzentscheidung.
+
+**Daten:** [Feature-Tabelle lager_merkmale.csv](../uebung/daten/lager_merkmale.csv) · [Daten-Übersicht](../uebung/daten/erzeuge_daten.py){download="erzeuge_daten.py"}
+
+## Teilaufgaben
+
+| Schritt | Aufgabe | Ergebnis |
+|---|---|---|
+| 1 | Zielhardware und Budget festlegen (Latenz, RAM, Energie) | Budgettabelle |
+| 2 | Bestes Modell aus Blatt 4 quantisieren (INT8) und exportieren | Modelldatei(en) |
+| 3 | Genauigkeit gegenüber FP32 messen (gleiche Testdaten) | Metrikvergleich |
+| 4 | Latenz, Speicher und, wenn möglich, Energie auf Zielhardware oder Simulator messen | Messprotokoll |
+| 5 | Entscheidungsvorlage: einsatzfähig, anpassen oder verwerfen? | Begründung (1 Seite) |
+
+::: {.callout-important}
+## Nachweis
+Messprotokoll und Entscheidungsvorlage; ohne Hardware: Simulator oder Emulator mit dokumentierter Annahme.
+:::
+
+## Vorlage: Messprotokoll
+
+*Hardware, Taktfrequenz, Compiler- und Framework-Version über der Tabelle angeben.*
+
+| Messgröße | FP32 | INT8 | Budget |
+|---|---|---|---|
+| Modellgröße (KB) | | | |
+| Spitzen-RAM (KB) | | | |
+| Latenz Median (ms) | | | |
+| Latenz p95 (ms) | | | |
+| Genauigkeit (macro-F1) | | | |
+| Energie je Inferenz (mJ) | | | |
+
+## Vorlage: Entscheidung (1 Seite)
+
+| Frage | Antwort |
+|---|---|
+| Erfüllt das Modell das Budget (Latenz, Speicher, Energie)? | Tabelle mit Messwerten |
+| Wie groß ist der Genauigkeitsverlust gegenüber FP32? | Metrik, Streuung |
+| Welche Risiken verbleiben (Drift, Sicherheit, Update)? | Liste mit Gegenmaßnahmen |
+| Empfehlung | einsatzfähig, anpassen oder verwerfen mit Begründung |
+
+## Bewertungskriterien
+
+- **Budget:** aus Anforderungen abgeleitet, vor der Messung festgelegt
+- **Genauigkeit:** gleiche Testdaten und Metrik für FP32 und INT8, Streuung angegeben
+- **Messung:** Aufwärmläufe verworfen, Median und p95, Zielhardware und Versionen genannt
+- **Entscheidung:** folgt aus den Messwerten, Risiken (Drift, Sicherheit, Update) benannt
+
+Bestanden, wenn alle Pflichtbestandteile vorliegen und die Kriterien in den Kernpunkten erfüllt sind †.
+
+## Fallstricke
+
+- Messungen auf dem Laptop sind keine Messungen auf dem Gerät: Zielhardware angeben
+- Ohne Hardware: Simulator oder Emulator mit dokumentierter Annahme
+- Ohne Messgerät: Datenblattwerte nennen und als Annahme kennzeichnen
+
+## Vorlagen und Beispielprogramme
+
+[quantisierung.py](../code/python/quantisierung.py){download="quantisierung.py"} · [onnx_export.py](../code/python/onnx_export.py){download="onnx_export.py"} · [tflite_export.py](../code/python/tflite_export.py){download="tflite_export.py"} · [latenz_onnx.py](../code/python/latenz_onnx.py){download="latenz_onnx.py"}
+
+Weitere Programme: [alle Downloads](../downloads.html).
+
+## Abgabe
+
+**Inhalt der ZIP-Datei** `gruppeX_blatt5.zip`:
+
+- `budget.csv`
+- `modell_fp32 und modell_int8 (.onnx oder .tflite)`
+- `messprotokoll.csv (Hardware, Takt, Versionen über der Tabelle)`
+- `entscheidung.pdf (1 Seite)`
+- `Abgabebogen.docx` (ausgefüllt, siehe [Praktikum-Übersicht](index.html#abgabe))
+
+**Frist:** Termin 11 †. Das Zeichen † kennzeichnet organisatorische Vorgaben, die vor Semesterbeginn bestätigt werden.
+
+[Abgabebogen (Word)](downloads/Abgabebogen.docx){download="Abgabebogen.docx"}

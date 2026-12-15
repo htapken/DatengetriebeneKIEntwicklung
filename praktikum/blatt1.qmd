@@ -1,0 +1,79 @@
+---
+title: "Praktikum Blatt 1: Relationale Modellierung und SQL"
+subtitle: "Versuch 1 · Termin 2 · Pflicht, mit Abgabe"
+---
+
+[Praktikum-Übersicht](index.html) · [Blatt 2 ▶](blatt2.html)
+
+[▶ Folien Termin 2](../vorlesung/vl02.html) · [📖 Kapitel 2](../skript/vl02.html) · [🧩 Lernpfad 2](../uebung/ub02.html) · [📚 Tutorials](../tutorials/index.html)
+
+**Im Tandem** bzw. in Ihrer Gruppe (3 bis 4 Personen) · **Bearbeitung:** ca. 3 Stunden (Termin 2, betreute Kleingruppe) plus Nacharbeit · **Abgabe:** bis Termin 3 † als ZIP mit [Abgabebogen](downloads/Abgabebogen.docx){download="Abgabebogen.docx"}
+
+## Ziel
+
+Sie modellieren die Messdaten Ihres Datensatzes relational, importieren sie reproduzierbar in PostgreSQL, berechnen Kennzahlen mit SQL und belegen die Wirkung eines Index mit EXPLAIN ANALYZE.
+
+**Daten:** [SQL-Skripte für den Datensatz (ZIP)](../uebung/daten/antriebsmonitor_datenbankskripte.zip) · [Daten-Übersicht](../uebung/daten/erzeuge_daten.py){download="erzeuge_daten.py"}
+
+## Teilaufgaben
+
+| Schritt | Aufgabe | Ergebnis |
+|---|---|---|
+| 1 | ER-Skizze und DDL für den eigenen Datensatz entwerfen | schema.sql |
+| 2 | Messdaten importieren (COPY oder Python-Treiber) | Importskript, Zeilenzahlen |
+| 3 | Kennzahlen je Zustand und Betriebspunkt berechnen (Mittel, RMS, Std) | Abfragen mit Ausgabe |
+| 4 | Gleitenden Mittelwert und Ausreißer (über 3 Sigma) bestimmen | Fensterfunktion-Abfragen |
+| 5 | Index anlegen und mit EXPLAIN ANALYZE vergleichen | Plan vorher/nachher, Laufzeiten |
+
+::: {.callout-important}
+## Nachweis
+Skript und Protokoll (1 bis 2 Seiten) im Repository; Laufzeiten mit Hardwareangabe.
+:::
+
+## Punkteplan
+
+| Teil | Inhalt | Punkte |
+|---|---|---|
+| A | Schema (Schlüssel, Beschränkungen, Begründung) | 20 |
+| B | Import (wiederholbar, Zeitmessung COPY gegen INSERT) | 20 |
+| C | Abfragen (Kennzahlen, Fensterfunktion, Ausreißer) | 30 |
+| D | Index und EXPLAIN (vorher/nachher, Deutung) | 20 |
+| E | Protokoll (Hardware, Versionen, Reflexion) | 10 |
+| | **Summe** | **100** |
+
+Bestanden ab 50 Punkten †. 
+
+## Bewertungskriterien
+
+- **Schema:** Schlüssel, Fremdschlüssel und Beschränkungen sind begründet
+- **Import:** wiederholbar, Fehlerfälle behandelt, Zeilenzahl geprüft
+- **Abfragen:** korrekt, lesbar, ohne unnötige Teilergebnisse
+- **Messung:** mehrfach ausgeführt (Cache!), Median angegeben
+
+Bestanden, wenn alle Pflichtbestandteile vorliegen und die Kriterien in den Kernpunkten erfüllt sind †.
+
+## Fallstricke
+
+- **Zeitzonen:** `TIMESTAMPTZ` verwenden und die Zeitbasis dokumentieren
+- **Fließkomma:** Summen langer Reihen können abweichen, Genauigkeit angeben
+- **Cache:** erste Ausführung verwerfen, Median aus mehreren Läufen
+
+## Vorlagen und Beispielprogramme
+
+[massenimport.py](../code/python/massenimport.py){download="massenimport.py"} · [abfrage_parametrisiert.py](../code/python/abfrage_parametrisiert.py){download="abfrage_parametrisiert.py"}
+
+Weitere Programme: [alle Downloads](../downloads.html).
+
+## Abgabe
+
+**Inhalt der ZIP-Datei** `gruppeX_blatt1.zip`:
+
+- `schema.sql`
+- `import.py (oder import.sql)`
+- `abfragen.sql`
+- `protokoll.pdf (1 bis 2 Seiten)`
+- `Abgabebogen.docx` (ausgefüllt, siehe [Praktikum-Übersicht](index.html#abgabe))
+
+**Frist:** Termin 3 †. Das Zeichen † kennzeichnet organisatorische Vorgaben, die vor Semesterbeginn bestätigt werden.
+
+[Abgabebogen (Word)](downloads/Abgabebogen.docx){download="Abgabebogen.docx"}

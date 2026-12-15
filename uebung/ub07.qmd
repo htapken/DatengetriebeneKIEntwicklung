@@ -1,7 +1,11 @@
 ---
-title: "Übung 7: Klassifikation ehrlich bewerten"
-subtitle: "Termin 7 · Modul 11M2000"
+title: "Lernpfad 7: Klassifikation ehrlich bewerten"
+subtitle: "Termin 7 · Modul 11M2000 · freiwillig, keine Abgabe"
 ---
+
+[▶ Folien](../vorlesung/vl07.html) · [📖 Kapitel 7](../skript/vl07.html) · [🛠 Praktikum Blatt 4](../praktikum/blatt4.html) · [📚 Tutorials](../tutorials/index.html)
+
+**Dauer:** ca. 40 Minuten · **Voraussetzung:** Kapitel 7 des Lernskripts gelesen · **Freiwillig:** keine Abgabe, aber die beste Vorbereitung auf das Praktikum.
 
 **Lernziele:** Baseline; Zufalls- und Gruppensplit; Konfusionsmatrix; Schwellwert nach Kosten.
 
@@ -16,6 +20,15 @@ Wie gut ist die Mehrheitsklasse? Alles darunter ist wertlos.
 `value_counts(normalize=True)`
 :::
 
+::: {.callout-note collapse="true"}
+## Ergebniskontrolle
+Mit den Daten dieses Moduls (feste Startwerte) liefert die Musterlösung:
+
+```text
+Majority-Baseline: 0.33
+```
+:::
+
 ## Aufgabe 2: Splits
 
 Trainiere einen Random Forest nur mit Crest und Kurtosis, einmal mit Zufallssplit und einmal mit Split nach Messreihe. Prüfe, dass keine Messreihe in beiden Teilen liegt. Warum ist der Gruppensplit die ehrliche Variante?
@@ -23,6 +36,17 @@ Trainiere einen Random Forest nur mit Crest und Kurtosis, einmal mit Zufallsspli
 ::: {.callout-tip collapse="true"}
 ## Hinweis
 `GroupShuffleSplit`; Java: [gruppen_split.py](../code/python/gruppen_split.py){download="gruppen_split.py"} als Vorlage
+:::
+
+::: {.callout-note collapse="true"}
+## Ergebniskontrolle
+Mit den Daten dieses Moduls (feste Startwerte) liefert die Musterlösung:
+
+```text
+Zufallssplit 0.79  Gruppensplit 0.97
+```
+
+Hinweis: Bei diesem kleinen, sauber getrennten Datensatz (12 Messreihen) liegt der Gruppensplit nicht unter dem Zufallssplit; in Abbildung 7.1 des Kapitels sehen Sie den umgekehrten Fall. Entscheidend ist die Begründung, warum nur der Gruppensplit die Verallgemeinerung auf neue Messreihen misst.
 :::
 
 ## Aufgabe 3: Konfusionsmatrix
@@ -34,6 +58,17 @@ Gib die Konfusionsmatrix für den Gruppensplit aus und lies Fehlerarten ab.
 `confusion_matrix`
 :::
 
+::: {.callout-note collapse="true"}
+## Ergebniskontrolle
+Mit den Daten dieses Moduls (feste Startwerte) liefert die Musterlösung:
+
+```text
+[[40  0  0]
+ [ 0 20  0]
+ [ 0  2 18]]
+```
+:::
+
 ## Aufgabe 4: Kosten
 
 Ein Fehlalarm kostet 1, ein verpasster Schaden 20. Bestimme den kostenoptimalen Schwellwert für die Schadenswahrscheinlichkeit.
@@ -41,6 +76,17 @@ Ein Fehlalarm kostet 1, ein verpasster Schaden 20. Bestimme den kostenoptimalen 
 ::: {.callout-tip collapse="true"}
 ## Hinweis
 Schwellwerte 0,05 bis 0,95 durchlaufen
+:::
+
+::: {.callout-note collapse="true"}
+## Ergebniskontrolle
+Mit den Daten dieses Moduls (feste Startwerte) liefert die Musterlösung:
+
+```text
+kostenoptimaler Schwellwert 0.10 (Kosten 0 statt 0 bei 0,5)
+```
+
+Hinweis: Mit diesem Modell sind die Kosten bei jeder vernünftigen Schwelle gleich null; üben Sie das Verfahren, die Zahl ist nicht übertragbar.
 :::
 
 

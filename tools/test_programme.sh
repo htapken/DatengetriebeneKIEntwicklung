@@ -21,6 +21,7 @@ for f in "$ROOT"/code/python/*.py; do
   esac
   PYTHONPATH="$ROOT/code/python" python3 "$f" ${args:-} >/dev/null 2>/tmp/prog_err.txt && ok "$n" || bad "$n"; args=""
 done
+python3 -m pytest -q "$ROOT/code/python/tutorial_pytest.py" >/tmp/prog_err.txt 2>&1 && ok "tutorial_pytest.py (pytest)" || bad "tutorial_pytest.py"
 if command -v g++ >/dev/null; then
   for f in "$ROOT"/code/cpp/*.cpp; do
     n=$(basename "$f" .cpp)

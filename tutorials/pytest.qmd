@@ -1,0 +1,68 @@
+---
+title: "Tutorial: pytest: Datenpipelines und KI-Code testen"
+subtitle: "Termine 4, 9 und 11 · ca. 25 Minuten · freiwillig"
+---
+
+[Tutorials](index.html) · [📖 Lernskript](../skript/vl01.html) · [🧩 Übungen: Lernpfade 4 und 11](../uebung/index.html) · [🛠 Praktikum](../praktikum/index.html)
+
+Tests sind die Spezifikation, die ein Assistent nicht umdeuten kann (Termin 11). Mit pytest prüfen Sie Randfälle von Datenfunktionen: leere Reihe, ein Wert, Duplikat, `NaN`.
+
+## Das Programm
+
+[tutorial_pytest.py](../code/python/tutorial_pytest.py){download="tutorial_pytest.py"} (vollständig und lauffähig, aus dem Projektordner mit `python code/python/tutorial_pytest.py` bzw. `pytest -q code/python/tutorial_pytest.py` aufrufen)
+
+```python
+"""Tutorial pytest: eine Datenfunktion mit Randfalltests. Aufruf: pytest -q code/python/tutorial_pytest.py"""
+import math
+import pytest
+
+
+def luecken(zeiten, fs):
+    """Index-Paare (i, i+1), zwischen denen mehr als 1,5 Abtastperioden liegen."""
+    if fs <= 0:
+        raise ValueError("fs muss positiv sein")
+    grenze = 1.5 / fs
+    return [(i, i + 1) for i in range(len(zeiten) - 1) if zeiten[i + 1] - zeiten[i] > grenze]
+
+
+def test_keine_luecke():
+    assert luecken([0.0, 0.001, 0.002], 1000) == []
+
+
+def test_eine_luecke():
+    assert luecken([0.0, 0.001, 0.010], 1000) == [(1, 2)]
+
+
+@pytest.mark.parametrize("zeiten", [[], [0.0]])
+def test_leere_und_einzelne_reihe(zeiten):
+    assert luecken(zeiten, 1000) == []
+
+
+def test_duplikat_ist_keine_luecke():
+    assert luecken([0.0, 0.0, 0.001], 1000) == []
+
+
+def test_ungueltige_rate():
+    with pytest.raises(ValueError):
+        luecken([0.0, 1.0], 0)
+
+
+def test_nan_wird_nicht_als_luecke_gemeldet():
+    # NaN-Vergleiche sind immer False: bewusst dokumentiertes Verhalten
+    assert luecken([0.0, math.nan, 0.002], 1000) == []
+```
+
+## Was Sie mitnehmen
+
+- Jede Datenfunktion bekommt Tests für leer, ein Wert, Duplikat, `NaN` und ungültige Parameter.
+- `pytest.mark.parametrize` führt denselben Test mit mehreren Eingaben aus; `pytest.raises` prüft erwartete Fehler.
+- Tests laufen vor jedem Commit; in den Projekten dieses Moduls übernimmt das ein CI-Workflow.
+- Bei KI-erzeugtem Code zuerst die Tests schreiben (oder prüfen), dann den Code zulassen.
+
+## Zum Selbermachen
+
+Schreiben Sie einen Test, der zeigt, dass ein Duplikat bei `fs = 1000` nicht als Lücke zählt, und einen für negative Zeiten.
+
+## Weiterlesen
+
+[pytest](https://docs.pytest.org/en/stable/getting-started.html)

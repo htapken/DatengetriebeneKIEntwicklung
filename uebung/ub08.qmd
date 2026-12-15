@@ -1,7 +1,11 @@
 ---
-title: "Übung 8: Unüberwachtes Lernen und Anomalien"
-subtitle: "Termin 8 · Modul 11M2000"
+title: "Lernpfad 8: Unüberwachtes Lernen und Anomalien"
+subtitle: "Termin 8 · Modul 11M2000 · freiwillig, keine Abgabe"
 ---
+
+[▶ Folien](../vorlesung/vl08.html) · [📖 Kapitel 8](../skript/vl08.html) · [🛠 Praktikum](../praktikum/index.html) · [📚 Tutorials](../tutorials/index.html)
+
+**Dauer:** ca. 40 Minuten · **Voraussetzung:** Kapitel 8 des Lernskripts gelesen · **Freiwillig:** keine Abgabe, aber die beste Vorbereitung auf das Praktikum.
 
 **Lernziele:** KMeans; DBSCAN; Isolation Forest; CUSUM.
 
@@ -16,6 +20,15 @@ Clustere die standardisierten Merkmale mit k = 3 und vergleiche mit den Zuständ
 `adjusted_rand_score`
 :::
 
+::: {.callout-note collapse="true"}
+## Ergebniskontrolle
+Mit den Daten dieses Moduls (feste Startwerte) liefert die Musterlösung:
+
+```text
+KMeans ARI 0.82
+```
+:::
+
 ## Aufgabe 2: DBSCAN
 
 Wähle eps über den Abstand zum 5. Nachbarn (90. Perzentil). Wie viele Cluster und Rauschpunkte entstehen?
@@ -23,6 +36,15 @@ Wähle eps über den Abstand zum 5. Nachbarn (90. Perzentil). Wie viele Cluster 
 ::: {.callout-tip collapse="true"}
 ## Hinweis
 `NearestNeighbors`
+:::
+
+::: {.callout-note collapse="true"}
+## Ergebniskontrolle
+Mit den Daten dieses Moduls (feste Startwerte) liefert die Musterlösung:
+
+```text
+DBSCAN eps=0.37: 2 Cluster, 9 Rauschpunkte
+```
 :::
 
 ## Aufgabe 3: Isolation Forest
@@ -34,6 +56,15 @@ Trainiere nur auf gesunden Fenstern und bewerte mit der AUC gegen alle Fenster.
 `-score_samples`
 :::
 
+::: {.callout-note collapse="true"}
+## Ergebniskontrolle
+Mit den Daten dieses Moduls (feste Startwerte) liefert die Musterlösung:
+
+```text
+IsolationForest AUC 1.00
+```
+:::
+
 ## Aufgabe 4: CUSUM
 
 Erkenne einen Mittelwertsprung bei Index 200 mit einem CUSUM-Detektor (k = 0,75; h = 8).
@@ -41,6 +72,15 @@ Erkenne einen Mittelwertsprung bei Index 200 mit einem CUSUM-Detektor (k = 0,75;
 ::: {.callout-tip collapse="true"}
 ## Hinweis
 Summe der positiven Abweichungen, nie unter 0
+:::
+
+::: {.callout-note collapse="true"}
+## Ergebniskontrolle
+Mit den Daten dieses Moduls (feste Startwerte) liefert die Musterlösung:
+
+```text
+CUSUM-Alarm bei Index 211
+```
 :::
 
 

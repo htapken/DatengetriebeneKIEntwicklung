@@ -1,12 +1,175 @@
 ---
 title: "Termin 2 · Relationale DBMS, SQL und CRUD-Operationen"
-subtitle: "Lernskript: alle Folien als eine Seite zum Nachlesen, Durchsuchen und Drucken"
+subtitle: "Lernskript"
 format:
   html:
     toc: true
     toc-depth: 2
+    number-sections: true
 ---
 
-[▶ Folien](../vorlesung/vl02.html) · [⬇ PDF](../vorlesung/downloads/vl02.pdf) · [⬇ PPTX](../vorlesung/downloads/vl02.pptx)
+[▶ Folien](../vorlesung/vl02.html) · [📄 Folien als Anhang](folien-vl02.html) · [🧩 Lernpfad 2](../uebung/ub02.html) · [🛠 Praktikum Blatt 1](../praktikum/blatt1.html) · [📚 Tutorials](../tutorials/index.html)
 
-{{< include ../vorlesung/_vl02-inhalt.qmd >}}
+::: {.callout-note}
+## Leitfrage
+Wie speichere und frage ich Messkampagnen so ab, dass Stammdaten, Messwerte und Zustandslabels konsistent zusammenpassen?
+:::
+
+**Lernziele.** Sie können ein relationales Schema für Messdaten entwerfen und begründen (ER-Diagramm, Schlüssel, Beschränkungen); Daten mit CREATE, INSERT, SELECT, UPDATE und DELETE bearbeiten; Joins, Aggregationen, Common Table Expressions (CTE) und Fensterfunktionen auf Zeitreihen anwenden; Indizes und Ausführungspläne lesen und Laufzeiten ehrlich messen; die ACID-Eigenschaften und Isolationsstufen erklären; und beurteilen, wann ein Zeilenmodell bei hochfrequenten Signalen an seine Grenzen kommt.
+
+Alle SQL-Beispiele dieses Kapitels sind für PostgreSQL 16 geschrieben und mit Version 16.15 getestet; die Syntax gilt unverändert auch in den Versionen 17 und 18. Die Skripte zum Anlegen und Befüllen der Datenbank (für PostgreSQL und alle weiteren Systeme des Moduls) liegen in der Datei [antriebsmonitor_datenbankskripte.zip](../uebung/daten/antriebsmonitor_datenbankskripte.zip).
+
+## Ein relationales DBMS im Überblick
+
+SQL (Structured Query Language) besteht aus mehreren Sprachteilen. Die Data Definition Language (DDL) legt Strukturen an und ändert sie (`CREATE`, `ALTER`, `DROP`). Die Data Manipulation Language (DML) ändert Daten (`INSERT`, `UPDATE`, `DELETE`, in PostgreSQL auch `COPY`). Abfragen mit `SELECT` bilden die Data Query Language (DQL); Rechte steuert die Data Control Language (DCL) mit `GRANT` und `REVOKE`, Transaktionen die Transaction Control Language (TCL) mit `BEGIN`, `COMMIT` und `ROLLBACK`.
+
+Ein Datenbankmanagementsystem (DBMS) ist mehr als ein Datenspeicher. Zwischen der SQL-Anfrage und den Dateien auf der Platte arbeiten ein Parser, ein Optimierer, ein Ausführungsmodul, ein Transaktionsmanager und die Speicherverwaltung. Der Optimierer entscheidet, *wie* eine Anfrage abläuft. Das ist für die Praxis die wichtigste Einsicht des Kapitels: Statistiken und Indizes beeinflussen Laufzeiten stärker als der Stil, in dem man die SQL-Anfrage schreibt. Man beschreibt, *was* man haben will, und das System sucht den Weg.
+
+Relationale Systeme halten Struktur und Konsistenz. Im Szenario des AntriebsMonitors eignen sie sich ideal für Stammdaten, Messkampagnen, Labels und Kennzahlen; sehr große Signalmengen liegen dagegen oft in Dateien oder Spezialsystemen (dazu mehr in Termin 3).
+
+## Entwurf: vom ER-Diagramm zum Schema
+
+### Konzeptioneller Entwurf
+
+Am Anfang steht nicht SQL, sondern ein Modell der Sache. Wir verwenden das Entity-Relationship-Modell (ER) in der Notation von Elmasri und Navathe. Ein Rechteck steht für einen Entitätstyp (ANTRIEB, SENSOR, MESSREIHE), ein doppeltes Rechteck für einen *schwachen* Entitätstyp, der nur zusammen mit seinem Eigentümer identifizierbar ist. Ovale sind Attribute, Rauten Beziehungstypen, und Kardinalitäten wie 1 und N an den Kanten zeigen, wie viele Instanzen teilnehmen.
+
+Im AntriebsMonitor gilt: Ein Antrieb hat viele Sensoren, ein Sensor liefert viele Messreihen, jeweils 1:N. MESSWERT ist ein schwacher Entitätstyp: Ein einzelner Messwert ist erst durch seine Messreihe und den Teilschlüssel Zeitstempel (`ts`) identifiziert.
+
+### Das Relationenmodell
+
+Das Relationenmodell geht auf Codd (1970) zurück. Eine *Relation* ist eine Tabelle mit festem Schema, ein *Tupel* eine Zeile, ein *Attribut* eine Spalte mit Datentyp. Ein *Primärschlüssel* identifiziert jede Zeile eindeutig, ein *Fremdschlüssel* verweist auf den Primärschlüssel einer anderen Tabelle und erzwingt so referenzielle Integrität. Die relationale Algebra, die dahintersteht, ist auch die Grundlage der Anfrageoptimierung.
+
+### Das Schema AntriebsMonitor
+
+Das Schema besteht aus vier Tabellen. Die Stammdaten `antrieb` und `sensor` beschreiben, *was* gemessen wird; Metadaten wie Einheit und Abtastrate gehören ins Schema und nicht in Dateinamen. Beschränkungen wie `NOT NULL`, `CHECK (abtastrate_hz > 0)` oder `REFERENCES` fangen Fehler schon beim Import ab. Die Messdaten `messreihe` und `messwert` hängen daran: Betriebspunkt und Label gehören zur Messreihe, und der zusammengesetzte Primärschlüssel `(messreihe_id, ts)` des Messwerts verhindert doppelte Zeitpunkte. Die Frage, was bei zwei Sensoren mit identischem Zeitstempel geschieht, beantwortet der Entwurf von selbst: Jede Messreihe gehört über `sensor_id` zu genau einem Sensor, zwei Sensoren erzeugen also zwei Messreihen, und der Schlüssel `(messreihe_id, ts)` bleibt eindeutig.
+
+![Abbildung 2.1: Schema des AntriebsMonitors. Stammdaten (antrieb, sensor) und Messdaten (messreihe, messwert) sind über Fremdschlüssel verbunden; jede Beziehung ist 1:n.](../vorlesung/bilder/f02_schema.png)
+
+### Datentypen und NULL
+
+Die Wahl des Datentyps ist keine Formsache. `INTEGER` und `BIGINT` speichern ganze Zahlen exakt, `NUMERIC(p, s)` exakte Dezimalzahlen (langsamer, geeignet für Stammdaten), `REAL` und `DOUBLE PRECISION` Gleitkommazahlen für Messwerte, `TIMESTAMPTZ` einen Zeitpunkt mit Zeitzone (intern UTC). Messwerte als Text zu speichern führt dazu, dass Vergleiche und Sortierungen falsch laufen; Zeitstempel ohne Zeitzone erzeugen Sprünge bei der Sommerzeit.
+
+Fehlende Werte werden in SQL durch `NULL` ausgedrückt. Vergleiche mit `NULL` liefern weder wahr noch falsch, sondern „unbekannt“ (dreiwertige Logik); deshalb schreibt man `IS NULL` oder nutzt `COALESCE`. Ein Messwert 0 ist nicht dasselbe wie „nicht gemessen“. Verwenden Sie `NULL` und nicht 0 oder −999, die später als echte Werte durchrutschen.
+
+### CRUD
+
+Die vier Grundoperationen heißen Create, Read, Update, Delete (CRUD) und entsprechen `INSERT`, `SELECT`, `UPDATE` und `DELETE`. Beim Löschen ist die Wahl zwischen `ON DELETE CASCADE` und `RESTRICT` eine fachliche Entscheidung: Der `DELETE` einer Messreihe scheitert, solange Messwerte auf sie verweisen, genau weil der Fremdschlüssel das verhindert. Labels sollten nur versioniert geändert werden, damit nachvollziehbar bleibt, womit ein Modell trainiert wurde.
+
+## Abfragen
+
+### Joins
+
+Ein `INNER JOIN` liefert nur passende Paare, etwa Messwerte mit ihrer Messreihe. Ein `LEFT JOIN` behält alle Zeilen der linken Tabelle und ergänzt rechts `NULL`, wenn nichts passt, zum Beispiel für Messreihen ohne Label. `FULL JOIN` behält beide Seiten und eignet sich für den Abgleich zweier Quellen, `CROSS JOIN` bildet alle Kombinationen (ein Gitter aus Betriebspunkten). Ein *Semi-Join* mit `EXISTS` fragt nur, ob es einen Partner gibt, und hält beim ersten Treffer an. Sein Gegenstück, der *Anti-Join* mit `NOT EXISTS`, ist das Standardwerkzeug für Vollständigkeitsprüfungen. `NOT IN` ist dagegen riskant, weil ein einziger `NULL` in der Unterabfrage das Ergebnis leert.
+
+![Abbildung 2.2: Join-Arten als Mengenbilder. Blau markiert die Zeilen im Ergebnis.](../vorlesung/bilder/f02_joins.png)
+
+### Unterabfragen und CTE
+
+Zwischenschritte lassen sich mit `WITH` benennen. Mehrere Common Table Expressions (CTE) verketten sich, und rekursive CTEs durchlaufen Hierarchien wie einen Anlagenbaum. Je nach Version materialisiert PostgreSQL eine CTE oder bettet sie in die Abfrage ein, also lohnt ein Blick in den Plan.
+
+### Gruppieren und Aggregieren
+
+Die Auswertungsreihenfolge einer Abfrage lautet `FROM`, `WHERE`, `GROUP BY`, `HAVING`, `SELECT`, `ORDER BY`. Daraus folgt: `WHERE` filtert vor der Gruppierung, `HAVING` danach, und Spaltenaliase aus dem `SELECT` sind in `WHERE` und `HAVING` noch nicht bekannt. `FILTER` zählt bedingt ohne Unterabfrage. Ein klassisches Beispiel der Vibrationsanalyse ist der Effektivwert (RMS), die Wurzel aus dem Mittel der Quadrate. Ein `GROUP BY` je Zustand liefert erste Hinweise auf Trennschärfe. Solche Kennzahlen werden in Termin 6 zu Merkmalen für Lernverfahren.
+
+### Fensterfunktionen
+
+Fensterfunktionen berechnen Werte über einen Rahmen benachbarter Zeilen, ohne die Zeilen zu verdichten. Der gleitende Mittelwert glättet Rauschen: Ein längeres Fenster glättet stärker, reagiert aber verzögert. `LAG` und `LEAD` vergleichen mit Vorgänger und Nachfolger, `PARTITION BY` rechnet je Messreihe getrennt, `ROW_NUMBER`, `RANK` und `NTILE` ordnen und teilen, und `ROWS BETWEEN a AND b` legt den Rahmen fest. Fensterfunktionen ersetzen viele Schleifen in Python und laufen dort, wo die Daten liegen. Auch Perzentile und Korrelationen lassen sich direkt berechnen. Der Median ist robuster als der Mittelwert.
+
+![Abbildung 2.3: Gleitender Mittelwert über Sinus plus Rauschen (synthetisch) mit zwei Fensterlängen.](../vorlesung/bilder/f02_window.png)
+
+## Normalisierung und Schlüssel
+
+Normalisierung vermeidet Änderungs-, Einfüge- und Löschanomalien, die durch redundante Daten entstehen. Die *erste Normalform* verlangt atomare Werte (eine Spalte „Sensoren“ mit einer Liste wird zur Tabelle `sensor`). Die *zweite* verbietet Teilabhängigkeiten vom Schlüssel (der Sensortyp gehört nicht in die Messwerttabelle, sondern in `sensor`). Die *dritte* verbietet Abhängigkeiten zwischen Nichtschlüsselattributen.
+
+Für die Analytik wird bewusst wieder denormalisiert. Eine Merkmalstabelle für ein Lernverfahren braucht eine Zeile je Fenster mit vielen Spalten. Man leitet sie als Sicht (`VIEW`) oder materialisierte Sicht aus dem normalisierten Modell ab, zahlt dafür aber mit Redundanz und dem Risiko inkonsistenter Kopien. Die Regel: Das normalisierte Modell bleibt die Wahrheit, die denormalisierte Tabelle ist abgeleitet.
+
+Bei den Schlüsseln stehen künstliche Nummern (`SERIAL`, `UUID`) gegen natürliche Schlüssel. Künstliche sind stabil, kompakt und schnell zu verbinden, brauchen aber eine zusätzliche `UNIQUE`-Bedingung auf dem natürlichen Schlüssel. Die Empfehlung lautet: Surrogatschlüssel als Primärschlüssel und den natürlichen Schlüssel zusätzlich eindeutig machen.
+
+## Indizes, Optimierer und Ausführungspläne
+
+### Indexarten
+
+Ein Index ist eine zusätzliche Datenstruktur, die Zugriffe beschleunigt. Der B-Baum ist der Standard für Gleichheit, Bereiche und Sortierung. Ein Hash-Index kann nur Gleichheit. GiST und SP-GiST verallgemeinern die Suche für räumliche und andere Daten, GIN indiziert zusammengesetzte Werte wie JSON-Dokumente, und BRIN speichert nur Wertebereiche je Blockgruppe. Für zeitlich geordnete Messdaten ist BRIN besonders interessant, weil er nur einen Bruchteil der Größe eines B-Baums braucht.
+
+### Was ein Index bringt
+
+In einer Messung mit SQLite 3.45 (gemittelt über 20 Abfragen je Tabellengröße) beschleunigte ein Index eine Bereichsabfrage um etwa den Faktor 40 bis 60. Die absoluten Zeiten hängen vom System ab; die Größenordnung ist die Lehre. Zugleich gibt es Grenzen: Ein Index nützt nichts, wenn fast alle Zeilen gelesen werden, er kostet Schreibzeit und Speicher, und eine Funktion auf der indizierten Spalte (`WHERE date_trunc('day', ts) = ...`) verhindert seine Nutzung, weil der Optimierer die Spalte nicht mehr direkt vergleichen kann. Der Index auf jeder Spalte ist ein typischer Fehler: langsamer Import, großer Speicherbedarf.
+
+![Abbildung 2.4: Wirkung eines Index (eigene Messung mit SQLite 3.45).](../vorlesung/bilder/f02_index.png)
+
+### Optimierer und EXPLAIN
+
+Der Optimierer schätzt mit einem Kostenmodell die Seitenzugriffe und den CPU-Aufwand jeder Planalternative. Er stützt sich auf Statistiken (Zeilenzahl, Werteverteilung, Korrelation), die `ANALYZE` aktualisiert, und wählt Join-Reihenfolge und -Verfahren (Nested Loop, Hash Join, Merge Join). `EXPLAIN ANALYZE` zeigt den gewählten Plan mit geschätzten und tatsächlichen Zahlen. Weichen geschätzte und tatsächliche Zeilenzahlen stark voneinander ab, deutet das auf schlechte Statistiken hin. Achten Sie auf Seq Scan gegen Index Scan, auf die Zeilenschätzung und auf die tatsächliche Laufzeit.
+
+### Zeitliche Partitionierung
+
+Große Messtabellen teilt man nach Zeit in Partitionen. Abfragen lesen dann nur die passenden Partitionen (*Partition Pruning*), alte Partitionen lassen sich schnell löschen oder archivieren, und Indizes gibt es je Partition. Partitionen müssen automatisiert angelegt werden, sonst scheitert der Import am fehlenden Bereich.
+
+## Transaktionen, Betrieb und Zugriff aus Programmen
+
+### ACID
+
+Eine Transaktion bündelt Operationen zu einer Einheit. *Atomicity*: ganz oder gar nicht; schlägt der Import einer Messreihe mittendrin fehl, bleibt nichts zurück. *Consistency*: Integritätsbedingungen bleiben erfüllt, kein Messwert existiert ohne zugehörige Messreihe. *Isolation*: parallele Transaktionen stören sich nicht. *Durability*: Bestätigte Änderungen überleben einen Absturz. NoSQL-Systeme lockern einzelne Eigenschaften zugunsten der Skalierung (Termin 3).
+
+### Isolationsstufen, MVCC und Sperren
+
+Der SQL-Standard definiert vier Isolationsstufen, die zunehmend Anomalien (Dirty Read, Non-Repeatable Read, Phantom) ausschließen. PostgreSQL verwendet standardmäßig *Read Committed*; Read Uncommitted verhält sich wie Read Committed, und Repeatable Read verhindert dort auch Phantome. Technisch beruht das auf Mehrversionsverwaltung (MVCC): Jede Transaktion sieht einen konsistenten Schnappschuss, Leser blockieren Schreiber nicht. Alte Zeilenversionen räumt `VACUUM` auf; ohne Pflege wächst die Tabelle. `UPDATE` und `DELETE` sperren die betroffenen Zeilen bis zum Transaktionsende, und zwei Transaktionen, die gegenseitig aufeinander warten, bilden einen Deadlock.
+
+### Import, Sicherheit und Backup
+
+Für große Mengen ist `COPY` oft eine Größenordnung schneller als Einzel-`INSERT`s. Der Import läuft in einer Transaktion, Indizes legt man erst danach an. Im Praktikum messen Sie den Unterschied selbst (Programm `massenimport.py`).
+
+Aus Programmen greifen Sie mit parametrisierten Abfragen zu, in Python mit `psycopg`, in Java über JDBC und in C++ über `libpq`. Parameter werden getrennt übergeben, Werte nie per String-Formatierung in den SQL-Text eingesetzt. Sonst entsteht eine SQL-Injektion: Die Eingabe `1 OR 1=1` liefert bei zusammengesetztem Text alle Zeilen. Große Ergebnisse liest man in Blöcken über einen Server-Cursor. Die Programme dazu sind `abfrage_parametrisiert.py`, `JdbcZeitreihe.java` und `pg_zeitreihe.cpp`.
+
+Zur Sicherheit gehören Rollen (Lesezugriff für die Auswertung, Schreibzugriff nur für den Import), Rechte per `GRANT` und `REVOKE`, Row-Level-Security bei mandantenfähigen Daten und Verschlüsselung der Übertragung (TLS). Für Backup und Wiederherstellung dient das Write-Ahead-Log (WAL): Änderungen werden zuerst im Log festgehalten, aus dem nach einem Absturz der Zustand wiederhergestellt wird. Logische Sicherungen (Export als SQL) sind portabel, aber bei großen Daten langsam, physische Sicherungen kopieren die Dateien und erlauben Wiederherstellung zu einem Zeitpunkt (Point-in-Time-Recovery).
+
+## Grenzen bei hochfrequenten Messdaten
+
+Eine Zeile je Messwert funktioniert für Kennzahlen, aber nicht für Signale mit 20 kHz. Der Verwaltungsaufwand je Zeile übersteigt dann den Nutzdatenanteil. Praktische Auswege sind, Segmente als Array oder Datei zu speichern (zum Beispiel ein Fenster je Sekunde), Batch-Importe mit `COPY`, Zeitpartitionierung mit Kompression und schließlich spezialisierte Zeitreihen-Datenbanken (Termin 3). Die Forschung arbeitet an Analytik in der Datenbank, etwa dem In-Database Time Series Clustering (SIGMOD 2025).
+
+Typische Fehler sind schnell aufgezählt: Messwerte als Text, Zeitstempel ohne Zeitzone, fehlende Fremdschlüssel (Waisen-Messwerte), Index auf jeder Spalte, `SELECT *` in Auswertungen und Laufzeitmessungen ohne Wiederholung. Bei Messungen gilt: drei Läufe verwerfen (Cache-Effekt), fünf auswerten und den Median angeben.
+
+## Zusammenfassung
+
+- Das relationale Modell sichert die Konsistenz von Stamm-, Mess- und Labeldaten durch Schlüssel und Beschränkungen.
+- SQL deckt Anlegen, Abfragen, Aggregieren und Fensteranalysen ab; Joins, CTE und Fensterfunktionen sind die Werkzeuge für Zeitreihen.
+- Indizes und Ausführungspläne sind Pflichtwerkzeug für Laufzeitfragen; gemessen wird mehrfach, mit Median.
+- Transaktionen und MVCC geben Konsistenz im Mehrbenutzerbetrieb.
+- Bei hochfrequenten Signalen stoßen Zeilenmodelle an Grenzen; dort beginnt Termin 3.
+
+## Selbsttest
+
+::: {.callout-tip collapse="true"}
+## Aufgabe 1: Wann liefert ein Vergleich mit NULL kein TRUE oder FALSE, und wie vermeiden Sie Fehler?
+Immer: Jeder Vergleich mit `NULL` ergibt „unbekannt“. Mit `IS NULL`, `IS NOT NULL` und `COALESCE` arbeiten; in `NOT IN` keine Unterabfrage mit `NULL` zulassen, besser `NOT EXISTS`.
+:::
+
+::: {.callout-tip collapse="true"}
+## Aufgabe 2: Wie finden Sie Messreihen ohne Label?
+Mit einem Anti-Join: `LEFT JOIN` auf die Label-Tabelle und `WHERE label.id IS NULL`, oder `NOT EXISTS`. Beide sind gleichwertig; `NOT EXISTS` ist bei `NULL`-Werten die sichere Wahl.
+:::
+
+::: {.callout-tip collapse="true"}
+## Aufgabe 3: Warum kann ein Index bei WHERE date_trunc('day', ts) = … nicht genutzt werden?
+Der Index liegt auf `ts`, die Bedingung vergleicht aber `date_trunc(ts)`. Der Optimierer kann den Index daher nicht für den Vergleich verwenden. Abhilfe: Bereichsbedingung `ts >= … AND ts < …` oder ein Ausdrucksindex auf `date_trunc('day', ts)`.
+:::
+
+::: {.callout-tip collapse="true"}
+## Aufgabe 4: Welche Vor- und Nachteile hat Denormalisierung?
+Vorteil: schnelle, einfache Abfragen und Merkmalstabellen mit einer Zeile je Fenster. Nachteil: Redundanz, Aktualisierungsaufwand, Risiko inkonsistenter Kopien. Als Sicht oder materialisierte Sicht aus dem normalisierten Modell ableiten.
+:::
+
+::: {.callout-tip collapse="true"}
+## Aufgabe 5: Warum ist COPY schneller als Einzel-INSERTs?
+Weniger Parsen und Planen je Zeile, weniger Round-Trips, ein Strom von Zeilen in einer Transaktion. Indizes sollten erst nach dem Import angelegt werden.
+:::
+
+## Literatur und Quellen
+
+- Elmasri, Navathe: *Grundlagen von Datenbanksystemen* (2011).
+- Kleuker: *Grundkurs Datenbankentwicklung* (2016).
+- Codd: *A Relational Model of Data for Large Shared Data Banks*, CACM 1970†.
+- *In-Database Time Series Clustering*, SIGMOD 2025; MS-Index und DeXOR (VLDB 2026); SHoTClean (SIGMOD 2026).
+- Keshav: *How to Read a Paper*†.
+
+Mit † markierte Quellen sind vor der Weitergabe zu verifizieren.
