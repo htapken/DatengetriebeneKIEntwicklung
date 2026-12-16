@@ -3,7 +3,31 @@ title: "Praktikum: Übungsblätter"
 subtitle: "Modul 11M2000 · Pflicht, mit Abgabe"
 ---
 
+**Fünf Übungsblätter begleiten die Vorlesung.**
+
+[Lernpfade](../uebung/index.html){.pr-btn} [Tutorials](../tutorials/index.html){.pr-btn .alt} [Downloads](../downloads.html){.pr-btn .alt} [Abgabebogen](downloads/Abgabebogen.docx){.pr-btn .alt download="Abgabebogen.docx"}
+
 Das Praktikum besteht aus **fünf Versuchen (Blatt 1 bis 5)**, die in den betreuten Kleingruppen der Termine 2, 3, 4, 7 und 10 bearbeitet und anschließend abgegeben werden. Die Studienleistung lautet **„Versuch 1 bis 5 bestanden“**. Hinzu kommt der **[Projektbericht](#projektbericht)** als benotete Prüfungsleistung.
+
+## So läuft das Praktikum {#ablauf}
+
+::: {.steps .cols4}
+::: {.step}
+<span class="step-h">1 · Vorbereiten</span><br>Kapitel im [Lernskript](../skript/vl01.html) lesen, [Folien](../vorlesung/vl01.html) ansehen.
+:::
+::: {.step}
+<span class="step-h">2 · Üben</span><br>Den [Lernpfad](../uebung/index.html) zum Blatt in kleinen Modulen mit Ergebniskontrolle durchgehen.
+:::
+::: {.step}
+<span class="step-h">3 · Nachschlagen</span><br>[Tutorials](../tutorials/index.html) mit lauffähigem Code zu den Bibliotheken.
+:::
+::: {.step}
+<span class="step-h">4 · Abgeben</span><br>Ergebnisse als ZIP mit [Abgabebogen](downloads/Abgabebogen.docx){download="Abgabebogen.docx"} abgeben. Der 🎓 KI-Tutor hilft mit Hinweisen, nicht mit fertigen Lösungen.
+:::
+:::
+
+Die Blätter sind an die Termine gebunden: Bearbeitung im betreuten Teil des Termins, Abgabe bis zum nächsten bzw. übernächsten Termin, Besprechung im folgenden Termin. Code, Compose-Datei und Datensätze stehen unter [Downloads](../downloads.html).
+
 
 ::: {.callout-tip}
 ## Freiwillig dazu, keine Abgabe
@@ -18,6 +42,112 @@ Die **[Lernpfade](../uebung/index.html)** zerlegen den Stoff in kleine Aufgaben 
 | **Termine** | Bearbeitung im betreuten Teil des Termins; Abgabe bis zum nächsten bzw. übernächsten Termin |
 
 ## Die fünf Blätter
+
+<div class="pr-cards">
+
+::: {.pr-card}
+<div class="pr-nr">1</div>
+
+<div class="pr-body">
+
+<div class="pr-meta">Blatt 1 · zu Termin 2</div>
+
+### [Relationale Modellierung und SQL](blatt1.html)
+
+Sie modellieren die Messdaten Ihres Datensatzes relational, importieren sie reproduzierbar in PostgreSQL, berechnen Kennzahlen mit SQL und belegen die Wirkung eines Index mit EXPLAIN ANALYZE.
+
+<div class="pr-facts"><span>Bearbeitung: Termin 2</span><span>Abgabe: Termin 3 †</span><span>5 Lernmodule</span></div>
+
+**Abgabe:** `schema.sql`, `import.py (oder import.sql)`, `abfragen.sql`, `protokoll.pdf (1 bis 2 Seiten)`
+
+[Aufgaben](blatt1.html){.pr-btn} [Lernpfad 2](../uebung/ub02.html){.pr-btn .alt} [Kapitel 2](../skript/vl02.html){.pr-btn .alt} [Folien](../vorlesung/vl02.html){.pr-btn .alt}
+
+</div>
+:::
+
+::: {.pr-card}
+<div class="pr-nr">2</div>
+
+<div class="pr-body">
+
+<div class="pr-meta">Blatt 2 · zu Termin 3</div>
+
+### [Systemvergleich: relational, Zeitreihen, Dokument](blatt2.html)
+
+Sie setzen drei Datenbanksysteme in Containern auf, laden denselben Datensatz hinein, implementieren fünf Referenzabfragen und vergleichen Latenz, Speicherbedarf und Aufwand mit sauberer Messmethodik.
+
+<div class="pr-facts"><span>Bearbeitung: Termin 3</span><span>Abgabe: Termin 4</span><span>5 Lernmodule</span></div>
+
+**Abgabe:** `compose.yml`, `ingest_*.py`, `q1.sql … q5.sql (bzw. Äquivalente)`, `messtabelle.csv`
+
+[Aufgaben](blatt2.html){.pr-btn} [Lernpfad 3](../uebung/ub03.html){.pr-btn .alt} [Kapitel 3](../skript/vl03.html){.pr-btn .alt} [Folien](../vorlesung/vl03.html){.pr-btn .alt}
+
+</div>
+:::
+
+::: {.pr-card}
+<div class="pr-nr">3</div>
+
+<div class="pr-body">
+
+<div class="pr-meta">Blatt 3 · zu Termin 4</div>
+
+### [Integration und Metadaten](blatt3.html)
+
+Sie führen mindestens drei heterogene Quellen in einer reproduzierbaren Pipeline zusammen, vereinheitlichen die Zeitbasis, messen die Datenqualität, dokumentieren Metadaten und Lineage und skizzieren Ihr Projekt.
+
+<div class="pr-facts"><span>Bearbeitung: Termin 4</span><span>Abgabe: Termin 5 †</span><span>5 Lernmodule</span></div>
+
+**Abgabe:** `pipeline.py (oder Notebook)`, `qualitaetsbericht.pdf`, `metadaten.json (AAS) oder datasheet.md`, `projektskizze.pdf (1 Seite)`
+
+[Aufgaben](blatt3.html){.pr-btn} [Lernpfad 4](../uebung/ub04.html){.pr-btn .alt} [Kapitel 4](../skript/vl04.html){.pr-btn .alt} [Folien](../vorlesung/vl04.html){.pr-btn .alt}
+
+</div>
+:::
+
+::: {.pr-card}
+<div class="pr-nr">4</div>
+
+<div class="pr-body">
+
+<div class="pr-meta">Blatt 4 · zu Termin 7</div>
+
+### [Klassifikation mit leckagefreier Evaluation](blatt4.html)
+
+Sie trainieren Baselines und ein zweites Modell auf der Feature-Tabelle, vergleichen Zufalls- und Gruppensplit, bewerten mit passenden Metriken, prüfen die Kalibrierung und deuten wichtige Merkmale physikalisch.
+
+<div class="pr-facts"><span>Bearbeitung: Termin 7</span><span>Abgabe: Termin 8</span><span>4 Lernmodule</span></div>
+
+**Abgabe:** `versuch4.ipynb (ausführbar, mit Ausgaben)`, `metriken.csv`, `abbildungen/ (Konfusionsmatrix, PR-Kurve, Zuverlässigkeitsdiagramm)`, `bericht.pdf (2 Seiten)`
+
+[Aufgaben](blatt4.html){.pr-btn} [Lernpfad 7](../uebung/ub07.html){.pr-btn .alt} [Kapitel 7](../skript/vl07.html){.pr-btn .alt} [Folien](../vorlesung/vl07.html){.pr-btn .alt}
+
+</div>
+:::
+
+::: {.pr-card}
+<div class="pr-nr">5</div>
+
+<div class="pr-body">
+
+<div class="pr-meta">Blatt 5 · zu Termin 10</div>
+
+### [Edge-Deployment](blatt5.html)
+
+Sie legen Zielhardware und Ressourcenbudget fest, quantisieren und exportieren Ihr bestes Modell aus Blatt 4, messen Genauigkeit, Latenz, Speicher und möglichst Energie und treffen eine begründete Einsatzentscheidung.
+
+<div class="pr-facts"><span>Bearbeitung: Termin 10</span><span>Abgabe: Termin 11 †</span><span>4 Lernmodule</span></div>
+
+**Abgabe:** `budget.csv`, `modell_fp32 und modell_int8 (.onnx oder .tflite)`, `messprotokoll.csv (Hardware, Takt, Versionen über der Tabelle)`, `entscheidung.pdf (1 Seite)`
+
+[Aufgaben](blatt5.html){.pr-btn} [Lernpfad 10](../uebung/ub10.html){.pr-btn .alt} [Kapitel 10](../skript/vl10.html){.pr-btn .alt} [Folien](../vorlesung/vl10.html){.pr-btn .alt}
+
+</div>
+:::
+
+</div>
+
+### Übersicht als Tabelle
 
 | Blatt | Thema | Bearbeitung | Abgabe bis | Vorbereitung |
 |---|---|---|---|---|
@@ -63,6 +193,14 @@ Die Blätter werden mit **bestanden / nicht bestanden** bewertet †. Blatt 1 un
 ### Eigenständigkeit und KI-Nutzung
 
 Alle Abgaben sind eigenständige Gruppenleistungen. Hilfsmittel einschließlich KI-Assistenten sind erlaubt, wenn sie im Abgabebogen mit **Transparenzerklärung** (Werkzeug und Version, Zweck, was übernommen und geprüft wurde) genannt werden. Formale Regeln der Prüfungsordnung gehen vor.
+
+## Gute wissenschaftliche Praxis
+
+- Sie reichen **eigene Arbeit** ein; Beiträge der Gruppenmitglieder sind im Abgabebogen erkennbar.
+- **Hilfsmittel einschließlich KI-Werkzeugen** kennzeichnen (Werkzeug, Zweck, was übernommen und geprüft wurde).
+- **Keine Zugangsdaten** in Abgaben: Passwörter, Schlüssel und Tokens durch Platzhalter ersetzen.
+- Quellen, Datenlizenz und Versionen angeben; Ergebnisse müssen sich reproduzieren lassen.
+
 
 ## Projektbericht {#projektbericht}
 

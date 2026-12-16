@@ -2,3 +2,4 @@ format:
   html:
     toc: true
     include-before-body: ../assets/header.html
+    css: ../assets/praktikum.css
