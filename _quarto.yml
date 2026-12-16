@@ -33,6 +33,10 @@ project:
     - code/
     - requirements.txt
     - compose.yml
+    - assets/nav.js
+    - assets/tutor.js
+    - assets/tools.css
+    - assets/tutor/
 
 lang: de
 website:
@@ -43,6 +47,9 @@ website:
   page-footer: '© 2026 Prof. Dr. Heiko Tapken · Hochschule Osnabrück · Fakultät IuI · Lizenz: <a href="https://creativecommons.org/licenses/by/4.0/deed.de">CC BY 4.0</a>'
 
 format:
+  revealjs:
+    include-after-body: assets/loader.html
   html:
+    include-after-body: assets/loader.html
     theme: [cosmo, assets/hs-theme-web.scss]
     toc: true

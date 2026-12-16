@@ -13,7 +13,8 @@ Quarto-Projekt (reveal.js) mit Folien, Lernskripten, Übungen und Beispielcode f
 | `tutorials/` | Tutorials zu Bibliotheken (NumPy/pandas, SciPy, scikit-learn, SQL, ONNX, pytest); Programme `code/python/tutorial_*.py` |
 | `code/python`, `code/java`, `code/cpp` | Vollständige, lauffähige Programme zu den Code-Folien (Python für alle; Java und C++ parallel bei algorithmischen Beispielen) |
 | `loesungen/` | Musterlösungen (**nur im privaten Repo**) |
-| `tools/` | PDF-Erzeugung, Tests, Export |
+| `assets/` | `nav.js` (Navigationsleiste), `tutor.js` (KI-Tutor), `tools.css`, `loader.html`, `tutor/` (Suchindex, Konfiguration) |
+| `tools/` | PDF-Erzeugung, Tests, Export, `build_tutor_index.py`, `tutor-proxy/` |
 
 ## Lokal arbeiten
 
@@ -27,6 +28,16 @@ g++ -std=c++17 -O2 -Wall code/cpp/qualitaet.cpp -o qualitaet && ./qualitaet
 bash tools/test_programme.sh   # alle Programme starten
 python tools/make_sqlzip.py    # create-/insert-Skripte aller DBMS als ZIP (uebung/daten)
 ```
+
+## Navigationsleiste und KI-Tutor
+
+`assets/loader.html` wird über `_quarto.yml` (`include-after-body`) in jede Seite und jede Folie eingebunden und lädt `nav.js`.
+
+- **Navigation**: auf HTML-Seiten eine feste Leiste (Start, Vorlesung, Lernskript, Praktikum, Lernpfade, Tutorials, Ablaufplan, Downloads, DE/EN, KI-Tutor; mobil als Burger-Menü). In Folien erscheinen oben rechts die Schaltflächen ☰ (Menü mit allen Links) und 🎓. In `?print-pdf` wird nichts eingeblendet.
+- **KI-Tutor** (🎓, Tastenkürzel Alt+T): kennt Lernskript, Folien, Lernpfade, Praktikum und Tutorials (nie die Musterlösungen). Der Volltext des aktuellen Termins geht als Kontext mit, alle anderen Termine werden per Volltextsuche (BM25) im Browser durchsucht. Auf Folien kann er die aktuelle Folie oder eine Markierung erklären.
+- **KI-Antworten** brauchen Zugang zur Anthropic-API: entweder trägt jede Person unter ⚙ ihren eigenen Schlüssel ein (bleibt im Browser, `localStorage`), oder `assets/tutor/config.json` enthält eine `proxyUrl` (Beispiel: `tools/tutor-proxy/worker.js`, Cloudflare Worker, Schlüssel als Secret, Herkunfts- und Modellliste, Token-Limit). Ohne beides läuft nur die Suche.
+- **Index neu erzeugen** nach jeder inhaltlichen Änderung: `quarto render`, dann `python tools/build_tutor_index.py --site _site` (prüft die Ankerziele gegen die gerenderten Seiten und kopiert die Indexdateien), danach `assets/tutor/*.json` committen.
+- Datenschutz: Fragen und Auszüge aus dem Material gehen an Anthropic; das den Studierenden mitteilen.
 
 ## Zwei Repositories
 

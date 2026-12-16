@@ -1,0 +1,7 @@
+{
+  "proxyUrl": "",
+  "model": "claude-sonnet-5-5",
+  "models": ["claude-sonnet-5-5", "claude-haiku-5-5", "claude-opus-5-5"],
+  "maxTokens": 1500,
+  "allowUserKey": true
+}
